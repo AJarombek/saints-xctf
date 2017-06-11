@@ -16,6 +16,8 @@ class Comment: Mappable {
     var username: String!
     var first: String!
     var last: String!
+    var time: String!
+    var content: String!
     
     required init?(map: Map) {
         // pass
@@ -27,5 +29,7 @@ class Comment: Mappable {
         username <- map["username"]
         first <- map["first"]
         last <- map["last"]
+        time <- map["time"]
+        content <- map["content"]
     }
 }

@@ -12,6 +12,11 @@ class MainViewController: UIViewController {
     
     let logTag = "SignUpViewController: "
     
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        print("\(logTag) MainViewController Loaded.")
+    }
+    
     // Remove the keyboard when tapping the background
     @IBAction func backgroundTapped(_ sender: UITapGestureRecognizer) {
         view.endEditing(true)

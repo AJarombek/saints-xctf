@@ -14,7 +14,7 @@ import HomeNavBar from '../components/home/HomeNavBar';
 import SignInBody from '../components/sign-in/SignInBody';
 
 const mapStateToProps = state => ({
-  auth: state.auth,
+  auth: state.auth.auth,
   user: state.auth.user
 });
 
@@ -27,7 +27,7 @@ const SignIn = ({ auth = {}, user = {}, signInUser }) => {
   const history = useHistory();
 
   useEffect(() => {
-    if (userAuthenticated(user, signedIn   )) {
+    if (userAuthenticated(user, signedIn)) {
       history.push('/dashboard');
     }
   }, [user]);

@@ -26,5 +26,5 @@ terraform {
 
 module "kubernetes" {
   source = "../../modules/kubernetes"
-  prod = true
+  prod = false
 }

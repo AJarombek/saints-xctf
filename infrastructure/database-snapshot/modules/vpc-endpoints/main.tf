@@ -37,7 +37,7 @@ data "aws_route_table" "saints-xctf-com-route-table-public" {
 }
 
 #----------------------------------
-# SaintsXCTF VPC Ednpoint Resources
+# SaintsXCTF VPC Endpoint Resources
 #----------------------------------
 
 resource "aws_vpc_endpoint" "saints-xctf-secrets-manager-vpc-endpoint" {

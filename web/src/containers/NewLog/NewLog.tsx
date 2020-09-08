@@ -15,6 +15,7 @@ import styles from "./styles";
 import NavBar from '../../components/shared/NavBar';
 import LogBody from "../../components/new-edit-log/LogBody";
 import {invalidateLogCreated, postLog} from "../../redux/modules/logs";
+import HomeFooter from "../../components/home/HomeFooter/HomeFooter";
 
 const mapStateToProps = (state: RootState) => ({
     auth: state.auth.auth,
@@ -68,6 +69,7 @@ const NewLog: React.FunctionComponent<Props> = ({
                     user={users[signedInUser]}
                     newLog={newLog}
                 />
+                <HomeFooter showContactUs={false} />
             </div>
         );
     } else {

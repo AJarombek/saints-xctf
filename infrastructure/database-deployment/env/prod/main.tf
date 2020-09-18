@@ -23,11 +23,6 @@ terraform {
   }
 }
 
-module "s3" {
-  source = "../../modules/s3"
-  prod = true
-}
-
 module "lambda" {
   source = "../../modules/lambda"
   prod = true

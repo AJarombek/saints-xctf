@@ -6,10 +6,9 @@ Module for creating AWS Lambda functions.
 
 | Filename                        | Description                                                                                  |
 |---------------------------------|----------------------------------------------------------------------------------------------|
+| `func`                          | AWS Lambda function source code.                                                             |
 | `main.tf`                       | Main Terraform file that creates two AWS Lambda functions.                                   |
 | `var.tf`                        | Input variables for the AWS Lambda function module.                                          |
-| `role.json`                     | IAM Role for the AWS Lambda functions.                                                       |
-| `rds-backup-lambda-policy.json` | Policies specifying which resources the AWS Lambda functions have access to.                 |
 
 ### Resources
 

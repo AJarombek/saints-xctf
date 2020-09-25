@@ -4,7 +4,8 @@
 
 version: '3.7'
 services:
-  flask:
+  saints-xctf-api-flask:
+    domainname: flask
     build:
       context: ../../api/src/
       dockerfile: api.flask.dockerfile
@@ -15,7 +16,8 @@ services:
       - AWS_SHARED_CREDENTIALS_FILE=.aws/credentials
     networks:
       - saints-xctf-api-net
-  nginx:
+  saints-xctf-api-nginx:
+    domainname: nginx
     build:
       context: ../../api/src/
       dockerfile: api.nginx.dockerfile
@@ -25,7 +27,7 @@ services:
     networks:
       - saints-xctf-api-net
     depends_on:
-      - flask
+      - saints-xctf-api-flask
 
 networks:
   saints-xctf-api-net:

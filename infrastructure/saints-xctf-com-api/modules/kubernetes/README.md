@@ -1,6 +1,6 @@
 ### Overview
 
-Infrastructure for an ECR repository used by the SaintsXCTF API in the *DEV* and *PROD* environments.
+Kubernetes objects for the SaintsXCTF API in the *DEV* and *PROD* environments.
 
 ### Files
 

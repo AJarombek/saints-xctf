@@ -48,7 +48,7 @@ const TeamMembershipsModal: React.FunctionComponent<Props> = ({
           <div className={classes.title}>
             {showJoining && (
               <p>
-                Are you sure you want to join the team <b>{team?.title}</b>?
+                Are you sure you want to request to join the team <b>{team?.title}</b>?
               </p>
             )}
             {showLeaving && (

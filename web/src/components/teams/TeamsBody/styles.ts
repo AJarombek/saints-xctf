@@ -37,8 +37,14 @@ export default {
     marginBottom: 10,
     borderRadius: 4,
     boxShadow: 'rgba(170, 170, 170, 0.2) 0px 1px 3px',
-    backgroundColor: Colors.lightestBackground
+    backgroundColor: Colors.lightestBackground,
     /* ❤️ */
+    transition: 'background-color 0.5s ease, color 0.4s ease',
+
+    '&:hover': {
+      backgroundColor: Colors.spotPaletteBrown,
+      color: Colors.lightestBackground
+    }
   },
   groupTitle: {
     ...FontMixins.roboto(),

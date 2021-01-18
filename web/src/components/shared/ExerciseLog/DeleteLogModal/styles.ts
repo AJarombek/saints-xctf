@@ -5,8 +5,6 @@
  */
 
 import Mixins, { FontMixins } from '../../../../styles/mixins';
-import color from 'color';
-import Colors from '../../../../styles/colors';
 
 export default {
   deleteModal: {

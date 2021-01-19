@@ -4,22 +4,11 @@
  * @since 1/17/2020
  */
 
-import Mixins, { FontMixins } from '../../../../styles/mixins';
+import Mixins from '../../../../styles/mixins';
 
 export default {
   modal: {
-    display: 'flex',
-    flexDirection: 'column',
-    margin: '20px 40px',
-
-    '& > p': {
-      ...FontMixins.robotoSlab(),
-      fontSize: 18,
-
-      '& b': {
-        ...FontMixins.robotoSlabBold()
-      }
-    }
+    ...Mixins.modal()
   },
   modalButtons: {
     ...Mixins.modalButtons(),

@@ -5,7 +5,7 @@
  */
 
 const AWS = require('aws-sdk');
-const sendForgotPasswordEmail = require('aws-lambda-emails');
+const sendForgotPasswordEmail = require('./email');
 
 AWS.config.update({region: 'us-east-1'});
 

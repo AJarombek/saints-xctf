@@ -1,9 +1,9 @@
 {
-  "name": "saints-xctf-send-authentication-lambda-email",
+  "name": "saints-xctf-send-activation-lambda-email",
   "version": "1.0.0",
-  "description": "Function to Send an Authentication Code Email to Users",
+  "description": "Function to Send an Activation Code Email to Users",
   "main": "sendEmailNode.js",
-  "repository": "https://github.com/AJarombek/saints-xctf-functions/send-authentication",
+  "repository": "https://github.com/AJarombek/saints-xctf-functions/send-activation",
   "author": "Andrew Jarombek <andrew@jarombek.com>",
   "keywords": [
     "NodeJS",

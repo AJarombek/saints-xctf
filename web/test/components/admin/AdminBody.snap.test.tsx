@@ -17,7 +17,7 @@ import { andy } from '../../test-utils/userMocks';
 
 const mockStore = configureStore([thunk]);
 
-describe('Home Snapshot Tests', () => {
+describe('AdminBody Snapshot Tests', () => {
   let store: Store;
 
   beforeEach(() => {

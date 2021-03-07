@@ -1,5 +1,5 @@
 /**
- * Snapshot test for the PickGroups component.
+ * Snapshot test for the PickTeams component.
  * @author Andrew Jarombek
  * @since 3/7/2021
  */
@@ -16,7 +16,7 @@ import { saintsXCTFTeamMember } from '../../test-utils/teamMocks';
 
 const mockStore = configureStore([thunk]);
 
-describe('PickGroups Snapshot Tests', () => {
+describe('PickTeams Snapshot Tests', () => {
   let store: Store;
 
   beforeEach(() => {

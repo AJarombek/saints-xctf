@@ -13,6 +13,7 @@ import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { Store } from 'redux';
+import Mock = jest.Mock;
 
 const mockStore = configureStore([thunk]);
 
@@ -24,14 +25,18 @@ jest.mock('react-router-dom', () => {
 
   return {
     ...jest.requireActual('react-router-dom'),
-    useHistory: () => historyObj
+    useHistory: (): { push: Mock } => historyObj
   };
 });
 
+type MomentMock = {
+  dayOfYear: () => number;
+};
+
 jest.mock('moment', () => {
-  return () => {
+  return (): MomentMock => {
     return {
-      dayOfYear: () => 2
+      dayOfYear: (): number => 2
     };
   };
 });

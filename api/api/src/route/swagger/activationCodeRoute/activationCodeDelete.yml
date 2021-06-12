@@ -16,5 +16,9 @@ responses:
     description: Successfully deleted an activation code.
   400:
     description: There is no existing activation code object with the given code or the user doesn't have permission.
+  401:
+    $ref: '#/components/responses/UnauthorizedError'
+  403:
+    $ref: '#/components/responses/ForbiddenError'
   500:
     description: An error occurred while deleting an activation code.

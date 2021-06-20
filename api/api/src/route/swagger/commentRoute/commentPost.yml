@@ -12,7 +12,7 @@ parameters:
   - name: body
     in: body
     required: true
-    description: JSON request body containing a group identifier and email.
+    description: JSON request body containing comment details.
     schema:
       id: CommentPostBody
       required:

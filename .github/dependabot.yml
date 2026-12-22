@@ -18,9 +18,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: "npm"
-    directories:
-      - "/functions"
-      - "/auth/test"
+    directory: "/functions"
     schedule:
       interval: "monthly"
     groups:
@@ -77,6 +75,10 @@ updates:
       - "/auth/mock"
       - "/functions/mock"
       - "/web"
+    # New versions of a runtime or database are planned upgrades, so only patch versions are updated here.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     schedule:
       interval: "monthly"
     groups:

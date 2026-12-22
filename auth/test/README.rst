@@ -1,16 +1,16 @@
 Overview
 --------
 
-E2E tests written in Node.js and Jest for the SaintsXCTF Auth API.
+E2E tests for the SaintsXCTF Auth API. They use the test runner that is built into Node.js, so there are no packages to
+install. Without ``CLIENT_SECRET``, the tests that sign in are skipped.
 
 Commands
 --------
 
 .. code-block:: bash
 
-    nvm use v13.9.0
-    npm install
-    export TEST_ENV=dev
+    nvm use 24
+    export TEST_ENV=prod
     export CLIENT_SECRET=xxxx
     npm test
 
@@ -20,9 +20,7 @@ Files
 +-----------------------------+----------------------------------------------------------------------------------------------+
 | Filename                    | Description                                                                                  |
 +=============================+==============================================================================================+
-| ``package.json``            | Dependencies and commands for the E2E tests.                                                 |
+| ``package.json``            | Commands for the E2E tests.                                                                  |
 +-----------------------------+----------------------------------------------------------------------------------------------+
-| ``package-lock.json``       | Specific versions of npm dependencies installed for the E2E tests.                           |
-+-----------------------------+----------------------------------------------------------------------------------------------+
-| ``test.js``                 | Jest E2E tests which call the SaintsXCTF Auth API.                                           |
+| ``test.js``                 | E2E tests which call the SaintsXCTF Auth API.                                                |
 +-----------------------------+----------------------------------------------------------------------------------------------+

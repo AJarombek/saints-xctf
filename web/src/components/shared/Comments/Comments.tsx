@@ -15,13 +15,11 @@ import { parseTagsInText } from '../../../utils/logs';
 import DefaultErrorPopup from '../DefaultErrorPopup/DefaultErrorPopup';
 import { useDispatch, useSelector } from 'react-redux';
 import { addComment, addCommentToFeed, postComment } from '../../../redux/modules/logs';
-import { postNotification } from '../../../redux/modules/notifications';
 
 interface Props {
   comments: Comment[];
   feel: number;
   logId: number;
-  logUsername: string;
   user: User;
   inFeed: boolean;
   page?: number;
@@ -36,7 +34,6 @@ const Comments: React.FunctionComponent<Props> = ({
   comments,
   feel,
   logId,
-  logUsername,
   user,
   inFeed,
   page,
@@ -110,29 +107,7 @@ const Comments: React.FunctionComponent<Props> = ({
   const onCreateComment = async (content: string, user: User): Promise<void> => {
     if (content) {
       setIsCreating(true);
-      const added = await dispatch(postComment(logId, user.username, user.first, user.last, content));
-
-      if (added) {
-        if (user.username !== logUsername) {
-          dispatch(
-            postNotification(
-              logUsername,
-              `${user.first} ${user.last} commented on your exercise log.`,
-              `/log/view/${logId}`,
-            ),
-          );
-        }
-
-        const tagRegex = /@(?<username>[a-zA-Z0-9]+)/g;
-        let matches = [];
-
-        while ((matches = tagRegex.exec(content)) !== null) {
-          const username = matches.groups.username;
-          dispatch(
-            postNotification(username, `${user.first} ${user.last} mentioned you in a comment.`, `/log/view/${logId}`),
-          );
-        }
-      }
+      await dispatch(postComment(logId, user.username, user.first, user.last, content));
     }
   };
 

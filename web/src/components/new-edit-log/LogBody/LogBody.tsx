@@ -18,7 +18,6 @@ import { Log, RootState, User } from '../../../redux/types';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup/DefaultErrorPopup';
 import { useDispatch, useSelector } from 'react-redux';
 import { invalidateLogCreated, invalidateLogUpdated, postLog, putLog } from '../../../redux/modules/logs';
-import { postNotification } from '../../../redux/modules/notifications';
 import moment from 'moment';
 import AlertPopup from '../../shared/AlertPopup';
 import { removeUserRangeView } from '../../../redux/modules/rangeView';
@@ -229,7 +228,7 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
   };
 
   const onCreate = async (): Promise<void> => {
-    const logId = await dispatch(
+    await dispatch(
       postLog(
         user.username,
         user.first,
@@ -245,26 +244,10 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
         description.trim(),
       ),
     );
-
-    if (logId) {
-      const tagRegex = /@([a-zA-Z0-9]+)/g;
-      let matches = [];
-
-      while ((matches = tagRegex.exec(description)) !== null) {
-        const username = matches[1];
-        dispatch(
-          postNotification(
-            username,
-            `${user.first} ${user.last} mentioned you in an exercise log.`,
-            `/log/view/${logId}`,
-          ),
-        );
-      }
-    }
   };
 
   const onEdit = async (): Promise<void> => {
-    const logUpdated = await dispatch(
+    await dispatch(
       putLog(
         existingLog.log_id,
         name,
@@ -278,33 +261,6 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
         description,
       ),
     );
-
-    if (logUpdated) {
-      const tagRegex = /@(?<username>[a-zA-Z0-9]+)/g;
-      const existingTagMatches = new Set();
-      const updatedTagMatches = [];
-      let matches = [];
-
-      while ((matches = tagRegex.exec(existingLog.description)) !== null) {
-        existingTagMatches.add(matches.groups.username);
-      }
-
-      while ((matches = tagRegex.exec(description)) !== null) {
-        updatedTagMatches.push(matches.groups.username);
-      }
-
-      for (const updatedLogTag in updatedTagMatches) {
-        if (!existingTagMatches.has(updatedLogTag)) {
-          dispatch(
-            postNotification(
-              updatedLogTag,
-              `${user.first} ${user.last} mentioned you in an edited exercise log.`,
-              `/log/view/${existingLog.log_id}`,
-            ),
-          );
-        }
-      }
-    }
   };
 
   const onSubmit = (): void => {

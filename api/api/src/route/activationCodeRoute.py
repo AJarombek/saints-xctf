@@ -25,6 +25,7 @@ from utils.jwt import get_claims
 from utils.codes import generate_code
 from utils.emails import send_activation_code_email
 from dao.activationCodeDao import ActivationCodeDao
+from dao.groupMemberDao import GroupMemberDao
 from model.Code import Code
 from model.CodeData import CodeData
 
@@ -129,6 +130,18 @@ def activation_code_links() -> Response:
     return abort(404)
 
 
+def can_manage_code(code: Code) -> bool:
+    """
+    Determine if the signed in user can view and delete an activation code.  Admins of the code's group can, and so can
+    the person that the code was sent to.
+    :param code: An existing activation code.
+    :return: True if the user can manage the code, False otherwise.
+    """
+    claims: dict = get_claims(request)
+    own_code = code.email is not None and code.email == claims.get("email")
+    return own_code or GroupMemberDao.is_admin(code.group_id, claims.get("sub"))
+
+
 def activation_code_post() -> Response:
     """
     Create a new activation code.
@@ -163,10 +176,27 @@ def activation_code_post() -> Response:
         response.status_code = 400
         return response
 
+    jwt_username = get_claims(request).get("sub")
+
+    if not GroupMemberDao.is_admin(code_to_add.group_id, jwt_username):
+        current_app.logger.info(
+            f"User {jwt_username} is not authorized to create activation codes for group {code_to_add.group_id}."
+        )
+        response = jsonify(
+            {
+                "self": "/v2/activation_code",
+                "added": False,
+                "activation_code": None,
+                "error": f"User {jwt_username} is not authorized to create activation codes for this group.",
+            }
+        )
+        response.status_code = 400
+        return response
+
     # The created date must be accurate, don't trust the date coming from the client.
     code_to_add.created_date = datetime.now()
     code_to_add.created_app = "saints-xctf-api"
-    code_to_add.created_user = None
+    code_to_add.created_user = jwt_username
     code_to_add.modified_date = None
     code_to_add.modified_app = None
     code_to_add.modified_user = None
@@ -249,7 +279,7 @@ def activation_code_by_code_get(code: str) -> Response:
     """
     activation_code_object: Code = ActivationCodeDao.get_activation_code(code=code)
 
-    if activation_code_object is not None:
+    if activation_code_object is not None and can_manage_code(activation_code_object):
         activation_code_dict: dict = CodeData(activation_code_object).__dict__
 
         response = jsonify(
@@ -293,9 +323,8 @@ def activation_code_by_code_delete(code: str) -> Response:
 
     jwt_claims: dict = get_claims(request)
     jwt_username = jwt_claims.get("sub")
-    jwt_email = jwt_claims.get("email")
 
-    if existing_code.email == jwt_email:
+    if can_manage_code(existing_code):
         current_app.logger.info(
             f"User {jwt_username} is deleting activation code {existing_code.activation_code}."
         )
@@ -352,9 +381,8 @@ def activation_code_by_code_soft_delete(code: str) -> Response:
 
     jwt_claims: dict = get_claims(request)
     jwt_username = jwt_claims.get("sub")
-    jwt_email = jwt_claims.get("email")
 
-    if existing_code.email == jwt_email:
+    if can_manage_code(existing_code):
         current_app.logger.info(
             f"User {jwt_username} is soft deleting activation code {existing_code.activation_code}."
         )

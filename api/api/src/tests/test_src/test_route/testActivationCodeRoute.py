@@ -5,11 +5,20 @@ Date: 10/11/2019
 """
 
 import json
+from datetime import datetime, timedelta
 
 from flask import Response
 
 from tests.TestSuite import TestSuite
-from tests.test_src.test_route.utils import test_route_auth, AuthVariant
+from tests.test_src.test_route.utils import (
+    test_route_auth,
+    AuthVariant,
+    random_code,
+)
+from dao.activationCodeDao import ActivationCodeDao
+from database import db
+from model.Code import Code
+from model.GroupMember import GroupMember
 
 
 class TestActivationCodeRoute(TestSuite):
@@ -125,6 +134,70 @@ class TestActivationCodeRoute(TestSuite):
         self.assertEqual(1, activation_code_json.get("group_id"))
         self.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
         self.assertIn("expiration_date", activation_code_json)
+
+    def test_activation_code_only_for_admins(self) -> None:
+        """
+        Prove that only an accepted admin of a group can create, view and delete its activation codes.
+        """
+        headers = {"Authorization": f"Bearer {self.jwt}"}
+        # The user 'andy' is an admin of group 1.  The tests change their membership in group 7.
+        memberships = {
+            "none": None,
+            "pending admin": ("pending", "admin"),
+            "member": ("accepted", "user"),
+        }
+
+        for name, membership in memberships.items():
+            with self.subTest(name):
+                member = None
+                if membership:
+                    status, user = membership
+                    member = GroupMember(
+                        {
+                            "group_id": 7,
+                            "group_name": "wmensxc",
+                            "username": "andy",
+                            "status": status,
+                            "user": user,
+                            "deleted": False,
+                        }
+                    )
+                    # pylint: disable=no-member
+                    db.session.add(member)
+
+                code = Code(
+                    {
+                        "activation_code": random_code()[:8],
+                        "email": "someone.else@example.com",
+                        "group_id": 7,
+                        "expiration_date": datetime.now() + timedelta(days=1),
+                        "deleted": False,
+                    }
+                )
+                self.assertTrue(ActivationCodeDao.add_activation_code(code))
+                route = f"/v2/activation_code/{code.activation_code}"
+
+                response: Response = self.client.post(
+                    "/v2/activation_code/",
+                    data=json.dumps({"email": "a@example.com", "group_id": 7}),
+                    content_type="application/json",
+                    headers=headers,
+                )
+                self.assertEqual(400, response.status_code)
+                self.assertFalse(response.get_json().get("added"))
+                soft_route = route.replace("activation_code/", "activation_code/soft/")
+                for verb, url in (
+                    ("GET", route),
+                    ("DELETE", route),
+                    ("DELETE", soft_route),
+                ):
+                    response = self.client.open(url, method=verb, headers=headers)
+                    self.assertEqual(400, response.status_code, msg=f"{verb} {url}")
+
+                if member:
+                    # pylint: disable=no-member
+                    db.session.delete(member)
+                    db.session.commit()
 
     def test_activation_code_post_route_forbidden(self) -> None:
         """
@@ -303,39 +376,6 @@ class TestActivationCodeRoute(TestSuite):
             AuthVariant.UNAUTHORIZED,
         )
 
-    def test_activation_code_delete_route_400_other_users_code(self) -> None:
-        """
-        Test performing an HTTP DELETE request on the '/v2/activation_code/<code>' route.  This test proves that the
-        endpoint should return a 400 error status if the activation code exists, but it belongs to another user.
-        """
-        request_body = json.dumps({"email": "saintsxctf@jarombek.com", "group_id": 1})
-        post_response = self.client.post(
-            "/v2/activation_code/",
-            data=request_body,
-            content_type="application/json",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-        self.assertEqual(post_response.status_code, 200)
-
-        response_json: dict = post_response.get_json()
-        activation_code_json = response_json.get("activation_code")
-        activation_code = activation_code_json.get("activation_code")
-
-        response: Response = self.client.delete(
-            f"/v2/activation_code/{activation_code}",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(
-            response_json.get("self"), f"/v2/activation_code/{activation_code}"
-        )
-        self.assertFalse(response_json.get("deleted"))
-        self.assertEqual(
-            response_json.get("error"),
-            f"User andy is not authorized to delete activation code {activation_code}.",
-        )
-
     def test_activation_code_delete_route_400_no_existing(self) -> None:
         """
         Test performing an HTTP DELETE request on the '/v2/activation_code/<code>' route.  This test proves that the
@@ -450,39 +490,6 @@ class TestActivationCodeRoute(TestSuite):
         self.assertEqual(
             response_json.get("error"),
             "there is no existing activation code with this code",
-        )
-
-    def test_activation_code_soft_delete_route_400_other_users_code(self) -> None:
-        """
-        Test performing an HTTP DELETE request on the '/v2/activation_code/soft/<code>' route.  This test proves that
-        the endpoint should return a 400 error status if the activation code exists, but it belongs to another user.
-        """
-        request_body = json.dumps({"email": "saintsxctf@jarombek.com", "group_id": 1})
-        post_response = self.client.post(
-            "/v2/activation_code/",
-            data=request_body,
-            content_type="application/json",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-        self.assertEqual(post_response.status_code, 200)
-
-        response_json: dict = post_response.get_json()
-        activation_code_json = response_json.get("activation_code")
-        activation_code = activation_code_json.get("activation_code")
-
-        response: Response = self.client.delete(
-            f"/v2/activation_code/soft/{activation_code}",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(
-            response_json.get("self"), f"/v2/activation_code/soft/{activation_code}"
-        )
-        self.assertFalse(response_json.get("deleted"))
-        self.assertEqual(
-            response_json.get("error"),
-            f"User andy is not authorized to soft delete activation code {activation_code}.",
         )
 
     def test_activation_code_soft_delete_route_400_already_deleted(self) -> None:

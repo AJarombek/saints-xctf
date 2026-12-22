@@ -20,6 +20,7 @@ from flasgger import swag_from
 
 from decorators import auth_required
 from utils.jwt import get_claims
+from utils.notifications import notify_comment
 from dao.commentDao import CommentDao
 from model.Comment import Comment
 from model.CommentData import CommentData
@@ -229,6 +230,7 @@ def comment_post():
     if comment_added_successfully:
         comment_added = CommentDao.get_comment_by_id(comment_to_add.comment_id)
         comment_added_dict: dict = CommentData(comment_added).__dict__
+        notify_comment(comment_added)
 
         response = jsonify(
             {"self": "/v2/comments", "added": True, "comment": comment_added_dict}

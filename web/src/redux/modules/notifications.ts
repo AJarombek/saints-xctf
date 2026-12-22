@@ -15,9 +15,6 @@ import { AxiosError } from 'axios';
 const GET_USER_NOTIFICATIONS_REQUEST = 'saints-xctf-web/notifications/GET_USER_NOTIFICATIONS_REQUEST';
 const GET_USER_NOTIFICATIONS_SUCCESS = 'saints-xctf-web/notifications/GET_USER_NOTIFICATIONS_SUCCESS';
 const GET_USER_NOTIFICATIONS_FAILURE = 'saints-xctf-web/notifications/GET_USER_NOTIFICATIONS_FAILURE';
-const POST_NOTIFICATION_REQUEST = 'saints-xctf-web/notifications/POST_NOTIFICATION_REQUEST';
-const POST_NOTIFICATION_SUCCESS = 'saints-xctf-web/notifications/POST_NOTIFICATION_SUCCESS';
-const POST_NOTIFICATION_FAILURE = 'saints-xctf-web/notifications/POST_NOTIFICATION_FAILURE';
 const PUT_NOTIFICATION_REQUEST = 'saints-xctf-web/notifications/PUT_NOTIFICATION_REQUEST';
 const PUT_NOTIFICATION_SUCCESS = 'saints-xctf-web/notifications/PUT_NOTIFICATION_SUCCESS';
 const PUT_NOTIFICATION_FAILURE = 'saints-xctf-web/notifications/PUT_NOTIFICATION_FAILURE';
@@ -35,20 +32,6 @@ interface GetUserNotificationsSuccessAction {
 
 interface GetUserNotificationsFailureAction {
   type: typeof GET_USER_NOTIFICATIONS_FAILURE;
-  serverError: string;
-}
-
-interface PostNotificationRequestAction {
-  type: typeof POST_NOTIFICATION_REQUEST;
-}
-
-interface PostNotificationSuccessAction {
-  type: typeof POST_NOTIFICATION_SUCCESS;
-  created: boolean;
-}
-
-interface PostNotificationFailureAction {
-  type: typeof POST_NOTIFICATION_FAILURE;
   serverError: string;
 }
 
@@ -78,9 +61,6 @@ type NotificationsActionTypes =
   | GetUserNotificationsRequestAction
   | GetUserNotificationsSuccessAction
   | GetUserNotificationsFailureAction
-  | PostNotificationRequestAction
-  | PostNotificationSuccessAction
-  | PostNotificationFailureAction
   | PutNotificationRequestAction
   | PutNotificationSuccessAction
   | PutNotificationFailureAction
@@ -88,7 +68,6 @@ type NotificationsActionTypes =
 
 // Reducer
 const initialState: NotificationsState = {
-  newNotification: {},
   updateNotifications: {},
 };
 
@@ -124,45 +103,6 @@ function getUserNotificationsFailureReducer(
     lastUpdated: moment().unix(),
     items: [],
     serverError: action.serverError,
-  };
-}
-
-function postNotificationRequestReducer(state: NotificationsState): NotificationsState {
-  return {
-    ...state,
-    newNotification: {
-      isFetching: true,
-      lastUpdated: moment().unix(),
-    },
-  };
-}
-
-function postNotificationSuccessReducer(
-  state: NotificationsState,
-  action: PostNotificationSuccessAction,
-): NotificationsState {
-  return {
-    ...state,
-    newNotification: {
-      isFetching: false,
-      lastUpdated: moment().unix(),
-      created: action.created,
-    },
-  };
-}
-
-function postNotificationFailureReducer(
-  state: NotificationsState,
-  action: PostNotificationFailureAction,
-): NotificationsState {
-  return {
-    ...state,
-    newNotification: {
-      isFetching: false,
-      lastUpdated: moment().unix(),
-      created: false,
-      serverError: action.serverError,
-    },
   };
 }
 
@@ -237,12 +177,6 @@ export default function reducer(
       return getUserNotificationsSuccessReducer(state, action);
     case GET_USER_NOTIFICATIONS_FAILURE:
       return getUserNotificationsFailureReducer(state, action);
-    case POST_NOTIFICATION_REQUEST:
-      return postNotificationRequestReducer(state);
-    case POST_NOTIFICATION_SUCCESS:
-      return postNotificationSuccessReducer(state, action);
-    case POST_NOTIFICATION_FAILURE:
-      return postNotificationFailureReducer(state, action);
     case PUT_NOTIFICATION_REQUEST:
       return putUserNotificationsRequestReducer(state, action);
     case PUT_NOTIFICATION_SUCCESS:
@@ -273,26 +207,6 @@ export function getUserNotificationsSuccess(notifications: Notification[]): GetU
 export function getUserNotificationsFailure(serverError: string): GetUserNotificationsFailureAction {
   return {
     type: GET_USER_NOTIFICATIONS_FAILURE,
-    serverError,
-  };
-}
-
-export function postNotificationRequest(): PostNotificationRequestAction {
-  return {
-    type: POST_NOTIFICATION_REQUEST,
-  };
-}
-
-export function postNotificationSuccess(created: boolean): PostNotificationSuccessAction {
-  return {
-    type: POST_NOTIFICATION_SUCCESS,
-    created,
-  };
-}
-
-export function postNotificationFailure(serverError: string): PostNotificationFailureAction {
-  return {
-    type: POST_NOTIFICATION_FAILURE,
     serverError,
   };
 }
@@ -343,33 +257,6 @@ export function getUserNotifications(username: string): AppThunk<Promise<void>, 
       if (response?.status !== 403) {
         dispatch(getUserNotificationsFailure(serverError));
       }
-    }
-  };
-}
-
-export function postNotification(
-  username: string,
-  description: string,
-  link: string,
-): AppThunk<Promise<boolean>, NotificationsState> {
-  return async function (dispatch: Dispatch): Promise<boolean> {
-    dispatch(postNotificationRequest());
-
-    try {
-      const response = await api.post('notifications/', { username, description, link });
-      const { added } = response.data;
-
-      dispatch(postNotificationSuccess(added));
-      return added;
-    } catch (error) {
-      const { response } = error as AxiosError;
-      const serverError = response?.data?.error ?? 'An unexpected error occurred.';
-
-      if (response?.status !== 403) {
-        dispatch(postNotificationFailure(serverError));
-      }
-
-      return false;
     }
   };
 }

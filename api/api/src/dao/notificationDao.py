@@ -14,13 +14,15 @@ from model.Notification import Notification
 
 class NotificationDao:
     @staticmethod
-    def get_notifications() -> list:
+    def get_notifications(username: str) -> list:
         """
-        Retrieve all the notifications in the database.
+        Retrieve all the notifications of a user.
+        :param username: Unique identifier for a user.
         :return: The result of the query.
         """
         return (
             Notification.query.order_by(Notification.time)
+            .filter(Notification.username == username)
             .filter(Notification.deleted.is_(False))
             .all()
         )

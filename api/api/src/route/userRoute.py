@@ -919,6 +919,19 @@ def user_notifications_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
+    jwt_username = get_claims(request).get("sub")
+
+    if username != jwt_username:
+        response = jsonify(
+            {
+                "self": f"/v2/users/notifications/{username}",
+                "notifications": None,
+                "error": f"User {jwt_username} is not authorized to view the notifications of user {username}.",
+            }
+        )
+        response.status_code = 400
+        return response
+
     notifications: ResultProxy = NotificationDao.get_notification_by_username(
         username=username
     )

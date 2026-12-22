@@ -4,7 +4,7 @@ This directory contains Terraform infrastructure for running PhpMyAdmin as an EC
 
 ## Overview
 
-This infrastructure migrates the previous Kubernetes-based database client (located in `../database-client/`) to AWS ECS Fargate. The service is designed for adhoc access only and should not be kept running continuously.
+The service is designed for adhoc access only and should not be kept running continuously.
 
 ## Architecture
 
@@ -12,39 +12,36 @@ This infrastructure migrates the previous Kubernetes-based database client (loca
 - **ECS Service**: Running PhpMyAdmin container
 - **Load Balancer**: Application Load Balancer (ALB) with HTTPS support
 - **DNS**: `db.saintsxctf.com`
-- **Container**: `phpmyadmin/phpmyadmin:latest`
+- **Container**: `phpmyadmin`, pinned to a version
 - **Resources**: 256 CPU, 512 MB memory (minimal tier for adhoc use)
 
 ## Security
 
 - HTTPS/TLS required (HTTP redirects to HTTPS)
 - ALB security group restricts access via configurable CIDR block
-- Access control via `db_client_access_cidr` variable (defaults to open for local testing)
+- `db_client_access_cidr` has no default, and only accepts a block of 256 addresses or fewer
+- The client only connects to the production database, and MySQL asks for a username and password
 
 ## Usage
 
 ### Deploy
 
+Allow only your own address:
+
 ```bash
 cd database-client-ecs
 terraform init
+export TF_VAR_db_client_access_cidr="$(curl -s https://checkip.amazonaws.com)/32"
 terraform plan
 terraform apply
 ```
 
-### Restrict Access
-
-To restrict access to specific IP addresses/ranges:
-
-```bash
-terraform apply -var="db_client_access_cidr=203.0.113.0/24"
-```
+To use the GitHub Actions workflow instead, set the `DB_CLIENT_ACCESS_CIDR` secret on the `production` environment first.
+It is a secret because the workflow's logs are public.
 
 ### Access the Service
 
 Once deployed, navigate to: `https://db.saintsxctf.com`
-
-The PhpMyAdmin interface will be available with `PMA_ARBITRARY=1` enabled, allowing connection to any MySQL server.
 
 ### Destroy
 
@@ -57,7 +54,7 @@ terraform destroy
 ## Configuration
 
 Environment variables for PhpMyAdmin:
-- `PMA_ARBITRARY=1` - Allows connection to any MySQL server without predefined hostnames
+- `PMA_HOST` - Hostname of the production database
 
 See [PhpMyAdmin documentation](https://docs.phpmyadmin.net/en/latest/) for additional configuration options.
 
@@ -67,14 +64,3 @@ State is stored in S3 bucket:
 - Bucket: `andrew-jarombek-terraform-state`
 - Key: `saints-xctf-infrastructure/database-client-ecs`
 - Region: `us-east-1`
-
-## Historical Context
-
-Previously, database client access was managed via Kubernetes deployment. This ECS version provides:
-- Simpler infrastructure for adhoc use cases
-- No dependency on EKS cluster
-- Easier to start/stop for cost management
-- Consistent with other application deployments (UI/API)
-
-The original Kubernetes configuration can be found in `../database-client/main.tf`
-

@@ -97,7 +97,6 @@ updates:
       - "/infrastructure/acm/fn-saints-xctf"
       - "/infrastructure/database-backup/env/dev"
       - "/infrastructure/database-backup/env/prod"
-      - "/infrastructure/database-client"
       - "/infrastructure/database-client-ecs"
       - "/infrastructure/database-deployment"
       - "/infrastructure/database/env/prod"

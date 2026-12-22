@@ -38,7 +38,7 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `acm`                    | HTTPS Certificates for the application load balancer.                         |
 | `database`               | Infrastructure for the SaintsXCTF MySQL database.                             |
 | `database-backup`        | S3 buckets for storing RDS database backups.                                  |
-| `database-client`        | MySQL database client for access to the RDS database from a web GUI.          |
+| `database-client-ecs`    | MySQL database client for access to the RDS database from a web GUI.          |
 | `database-deployment`    | ECS task and GitHub Actions role for deploying SQL scripts to RDS.            |
 | `database-snapshot`      | Lambda functions for creating backups and restoring RDS databases.            |
 | `ecs`                    | ECS clusters and services and their corresponding load balancers.             |

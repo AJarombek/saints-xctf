@@ -5,7 +5,7 @@
  */
 
 // The snapshots contain dates.
-process.env.TZ = 'UTC';
+process.env.TZ ??= 'UTC';
 
 module.exports = {
   displayName: 'client',

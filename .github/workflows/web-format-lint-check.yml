@@ -78,7 +78,14 @@ jobs:
       fail-fast: false
       matrix:
         # The two largest suites run on their own.
-        suites: [GroupAdmin, Profile, "!(GroupAdmin|Profile)"]
+        include:
+          - suites: GroupAdmin
+            timezone: America/New_York
+          # Profiles have a calendar, so they are tested on the other side of GMT.
+          - suites: Profile
+            timezone: Asia/Tokyo
+          - suites: "!(GroupAdmin|Profile)"
+            timezone: America/New_York
     defaults:
       run:
         working-directory: web
@@ -87,8 +94,7 @@ jobs:
       SUITES: ${{ matrix.suites }}
       # The API is mocked, so any password works.
       CYPRESS_SXCTF_PASSWORD: mocked-password
-      # The calendar only shows logs on the right day in time zones west of GMT.
-      TZ: America/New_York
+      TZ: ${{ matrix.timezone }}
 
     steps:
       - name: Checkout Repository

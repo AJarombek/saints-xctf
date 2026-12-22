@@ -4,7 +4,6 @@
  * @since 7/23/2020
  */
 
-import moment from 'moment';
 
 export type RootState = {
   auth: AuthState;
@@ -489,12 +488,6 @@ export type RangeViewItems = {
 
 export type RangeViewItem = {
   date: string;
-  feel: number;
-  miles: number;
-};
-
-export type RangeViewItemMoment = {
-  date: moment.Moment;
   feel: number;
   miles: number;
 };

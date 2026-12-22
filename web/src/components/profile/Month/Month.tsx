@@ -4,15 +4,15 @@
  * @since 10/19/2020
  */
 
-import React, { memo, useMemo } from 'react';
+import React, { memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import Week from '../Week';
-import { RangeViewItemMoment, RangeViewItemsMeta } from '../../../redux/types';
+import { RangeViewItem } from '../../../redux/types';
 import moment from 'moment';
 
 interface Props {
-  rangeView: RangeViewItemsMeta;
+  rangeViewItems: RangeViewItem[];
   start: moment.Moment;
   monthStart: moment.Moment;
   monthEnd: moment.Moment;
@@ -20,44 +20,27 @@ interface Props {
 
 const useStyles = createUseStyles(styles);
 
-const Month: React.FunctionComponent<Props> = ({ rangeView, start, monthStart, monthEnd }) => {
+const Month: React.FunctionComponent<Props> = ({ rangeViewItems, start, monthStart, monthEnd }) => {
   const classes = useStyles();
 
-  const weeks = useMemo(() => {
-    const startDate = start.clone();
-    const endDate = start.clone().add(6, 'days');
-    const rangeViewItems: RangeViewItemMoment[] = rangeView?.items
-      ? rangeView.items.map((item) => ({ ...item, date: moment(item.date) }))
-      : [];
-
-    // The first item in weekList is the start date of the week.  The second item in weekList is the range view
-    // for the week.
-    const weekList = [] as any[];
-    for (let i = 0; i < 6; i++) {
-      const items = [];
-
-      while (rangeViewItems.length && rangeViewItems[0].date < endDate) {
-        const item = rangeViewItems.shift();
-        items.push({ ...item, date: item.date.utc(false).format('YYYY-MM-DD') });
-      }
-
-      weekList.push([startDate.clone(), items]);
-      startDate.add(1, 'week');
-      endDate.add(1, 'week');
-    }
-
-    return weekList;
-  }, [start, rangeView]);
+  const weeks = Array(6)
+    .fill(0)
+    .map((_, i) => {
+      const weekStart = start.clone().add(i, 'weeks');
+      const first = weekStart.format('YYYY-MM-DD');
+      const last = weekStart.clone().add(6, 'days').format('YYYY-MM-DD');
+      return { weekStart, items: rangeViewItems.filter(({ date }) => date >= first && date <= last) };
+    });
 
   return (
     <div className={classes.month}>
-      {weeks.map(([weekStart, rangeViewItems]) => (
+      {weeks.map(({ weekStart, items }) => (
         <Week
-          key={weekStart}
+          key={weekStart.format('YYYY-MM-DD')}
           start={weekStart}
           monthStart={monthStart}
           monthEnd={monthEnd}
-          rangeViewItems={rangeViewItems}
+          rangeViewItems={items}
         />
       ))}
     </div>

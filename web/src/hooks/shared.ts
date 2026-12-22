@@ -4,13 +4,21 @@
  * @since 11/12/2020
  */
 
-import { ExerciseFilters, GroupMember, RangeViewExerciseType, RootState } from '../redux/types';
-import { useEffect, useState } from 'react';
+import {
+  ExerciseFilters,
+  GroupMember,
+  RangeViewExerciseType,
+  RangeViewExerciseTypeFilters,
+  RangeViewItem,
+  RootState,
+} from '../redux/types';
+import { useEffect, useMemo, useState } from 'react';
 import { setUserFromStorage, signOut } from '../redux/modules/auth';
 import { userAuthenticated } from '../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
 import { useBlocker, useNavigate, useLocation } from 'react-router-dom';
 import { getGroupMemberships } from '../redux/modules/memberships';
+import { getRangeView } from '../redux/modules/rangeView';
 import moment from 'moment';
 
 /**
@@ -169,4 +177,56 @@ export const useUnsavedChangesPrompt = (message: string, when: boolean): void =>
 
     return (): void => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [when]);
+};
+
+/**
+ * Custom React hook which loads the exercise totals of each day in a date range.  They are loaded every time that the
+ * component is shown or its range changes, because logs can change at any time.
+ * @param rangeViews The range views of the user in the Redux store.
+ * @param username The user to load exercises for.
+ * @param filter The types of exercises to include.
+ * @param start The first day of the range.
+ * @param end The last day of the range.
+ * @return The days that have exercises, with dates formatted as YYYY-MM-DD, and whether loading them failed.
+ */
+export const useRangeView = (
+  rangeViews: RangeViewExerciseTypeFilters,
+  username: string,
+  filter: RangeViewExerciseType,
+  start: moment.Moment,
+  end: moment.Moment,
+): { items: RangeViewItem[]; error: boolean; clearError: () => void } => {
+  const dispatch = useDispatch();
+  const [error, setError] = useState(false);
+
+  const startDate = start.format('YYYY-MM-DD');
+  const endDate = end.format('YYYY-MM-DD');
+
+  useEffect(() => {
+    let current = true;
+
+    if (username) {
+      dispatch(getRangeView('users', username, filter, startDate, endDate)).then((success) => {
+        if (current) {
+          setError(!success);
+        }
+      });
+    }
+
+    return (): void => {
+      current = false;
+    };
+  }, [dispatch, username, filter, startDate, endDate]);
+
+  const items = rangeViews?.[filter]?.[`${startDate}:${endDate}`]?.items;
+
+  // The API returns each date as midnight in GMT, so the date is only right when it's read in GMT.
+  return {
+    items: useMemo(
+      () => (items ?? []).map((item) => ({ ...item, date: moment.utc(item.date).format('YYYY-MM-DD') })),
+      [items],
+    ),
+    error,
+    clearError: (): void => setError(false),
+  };
 };

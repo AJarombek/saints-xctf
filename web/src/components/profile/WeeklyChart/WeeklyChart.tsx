@@ -4,24 +4,15 @@
  * @since 10/18/2020
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import {
-  ExerciseFilters,
-  RangeViewExerciseType,
-  RangeViewExerciseTypeFilters,
-  RangeViewItemMoment,
-  RangeViewItemsMeta,
-  UserMeta,
-} from '../../../redux/types';
+import { ExerciseFilters, RangeViewExerciseType, RangeViewExerciseTypeFilters, UserMeta } from '../../../redux/types';
 import FilterButtons from '../../shared/FilterButtons';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { FeelColors } from '../../../styles/colors';
-import { useExerciseFilter } from '../../../hooks/shared';
+import { useExerciseFilter, useRangeView } from '../../../hooks/shared';
 import moment from 'moment';
-import { getRangeView } from '../../../redux/modules/rangeView';
-import { useDispatch } from 'react-redux';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 
 interface Props {
@@ -40,16 +31,12 @@ const useStyles = createUseStyles(styles);
 const WeeklyChart: React.FunctionComponent<Props> = ({ rangeViews, user }) => {
   const classes = useStyles();
 
-  const dispatch = useDispatch();
-
   const [selectedFilters, setSelectedFilters] = useState<ExerciseFilters>({
     run: true,
     bike: false,
     swim: false,
     other: false,
   });
-
-  const [error, setError] = useState(false);
 
   const filter: RangeViewExerciseType = useExerciseFilter(selectedFilters);
 
@@ -67,67 +54,26 @@ const WeeklyChart: React.FunctionComponent<Props> = ({ rangeViews, user }) => {
     return end.clone().subtract(8, 'weeks').add(1, 'day');
   }, [end]);
 
-  const currentRangeView: RangeViewItemsMeta = useMemo(() => {
-    if (rangeViews) {
-      const rangeViewsWithFilter = rangeViews[filter] ?? {};
-      return rangeViewsWithFilter[`${start.format('YYYY-MM-DD')}:${end.format('YYYY-MM-DD')}`];
-    } else {
-      return {};
-    }
-  }, [rangeViews, filter, start, end]);
+  const { items, error, clearError } = useRangeView(rangeViews, user?.username, filter, start, end);
 
-  const fetchRangeView = useCallback(async () => {
-    if (user?.username && !currentRangeView?.items && !currentRangeView?.isFetching && !currentRangeView?.serverError) {
-      const result = await dispatch(
-        getRangeView('users', user.username, filter, start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')),
-      );
+  const weeklyData: WeeklyChartData[] = useMemo(
+    () =>
+      Array(8)
+        .fill(0)
+        .map((_, i) => {
+          const weekStart = start.clone().add(i, 'weeks');
+          const first = weekStart.format('YYYY-MM-DD');
+          const last = weekStart.clone().add(6, 'days').format('YYYY-MM-DD');
+          const week = items.filter(({ date }) => date >= first && date <= last);
 
-      setError(!result);
-    }
-  }, [
-    currentRangeView?.isFetching,
-    currentRangeView?.items,
-    currentRangeView?.serverError,
-    dispatch,
-    end,
-    filter,
-    start,
-    user.username,
-  ]);
-
-  useEffect(() => {
-    fetchRangeView();
-  }, [fetchRangeView]);
-
-  const weeklyData = useMemo(() => {
-    const startDate = start.clone();
-    const endDate = start.clone().add(1, 'week').startOf('day');
-    const rangeViewItems: RangeViewItemMoment[] = currentRangeView?.items
-      ? currentRangeView.items.map((item) => ({ ...item, date: moment(item.date).add(1, 'day') }))
-      : [];
-
-    const weeklyDataList = [] as WeeklyChartData[];
-    for (let i = 0; i < 8; i++) {
-      let data = { name: startDate.format('MMM. Do'), miles: 0, feel: 0 };
-      let exerciseCount = 0;
-      let totalFeel = 0;
-
-      while (rangeViewItems.length && rangeViewItems[0].date < endDate) {
-        const item = rangeViewItems.shift();
-        data = { ...data, miles: data.miles + item.miles };
-        exerciseCount += 1;
-        totalFeel += item.feel;
-      }
-
-      data.feel = Math.round(totalFeel / exerciseCount);
-
-      weeklyDataList.push(data);
-      startDate.add(7, 'days');
-      endDate.add(7, 'days');
-    }
-
-    return weeklyDataList;
-  }, [currentRangeView, start]);
+          return {
+            name: weekStart.format('MMM. Do'),
+            miles: week.reduce((total, item) => total + item.miles, 0),
+            feel: Math.round(week.reduce((total, item) => total + item.feel, 0) / week.length),
+          };
+        }),
+    [items, start],
+  );
 
   return (
     <>
@@ -157,7 +103,7 @@ const WeeklyChart: React.FunctionComponent<Props> = ({ rangeViews, user }) => {
           </ResponsiveContainer>
         </div>
       </div>
-      {error && <DefaultErrorPopup message="Failed to retrieve chart data" onClose={(): void => setError(false)} />}
+      {error && <DefaultErrorPopup message="Failed to retrieve chart data" onClose={clearError} />}
     </>
   );
 };

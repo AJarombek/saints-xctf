@@ -124,6 +124,13 @@ docker-compose up --build
 
 ### Version History
 
+**v2.1.1 - Calendar and Sign In Fixes**
+
+> Release Date: December 22nd, 2026
+
+* The calendar and weekly chart show logs on the right day in every time zone, and always load the latest logs
+* The sign in page shows the right message for a wrong password
+
 **v2.1.0 - Node.js 24 and React 19**
 
 > Release Date: December 22nd, 2026

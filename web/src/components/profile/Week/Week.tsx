@@ -24,15 +24,13 @@ const useStyles = createUseStyles(styles);
 const Week: React.FunctionComponent<Props> = ({ start, monthStart, monthEnd, rangeViewItems }) => {
   const classes = useStyles();
 
-  const items = [...rangeViewItems];
-
   return (
     <div className={classes.week} data-cypress="week">
       {Array(7)
         .fill(0)
         .map((_, i) => {
           const date = start.clone().add(i, 'days');
-          const item = items.length && items[0].date === date.format('YYYY-MM-DD') ? items.shift() : null;
+          const item = rangeViewItems.find((rangeViewItem) => rangeViewItem.date === date.format('YYYY-MM-DD'));
           return (
             <Day
               key={i}

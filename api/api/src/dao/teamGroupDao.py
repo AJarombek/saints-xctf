@@ -5,13 +5,14 @@ Author: Andrew Jarombek
 Date: 11/29/2020
 """
 
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy import text
+from sqlalchemy.engine.cursor import CursorResult
 from database import db
 
 
 class TeamGroupDao:
     @staticmethod
-    def get_team_groups(team_name: str) -> ResultProxy:
+    def get_team_groups(team_name: str) -> CursorResult:
         """
         Get all the groups which are in a team
         :param team_name: Unique name for the team
@@ -19,13 +20,13 @@ class TeamGroupDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT id,`groups`.group_name,group_title,grouppic_name,description,week_start,`groups`.deleted
             FROM teamgroups 
             INNER JOIN `groups` ON teamgroups.group_name=`groups`.group_name 
             WHERE team_name=:team_name
             AND teamgroups.deleted IS FALSE 
             AND `groups`.deleted IS FALSE 
-            """,
+            """),
             {"team_name": team_name},
         )

@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 11/9/2019
 """
 
-from .GroupMember import GroupMember
+from model.GroupMember import GroupMember
 
 
 class GroupMemberData:

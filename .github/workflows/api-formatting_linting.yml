@@ -42,20 +42,19 @@ jobs:
 
   pylint:
     runs-on: ubuntu-latest
-    container: python:3.8-bookworm
+    container: python:3.14
     timeout-minutes: 5
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Pylint & Pipenv
+      - name: Install Pipenv
         run: |
           pip install --upgrade pip
-          pip install pylint==2.15.9
-          pip install pipenv==2022.12.19
+          pip install pipenv==2026.14.4
 
       - name: Analyzing the Code with Pylint
         working-directory: ./api/api/src
         run: |
-          pipenv install --ignore-pipfile --system
+          pipenv sync --dev --system
           pylint $(find . -name '*.py')

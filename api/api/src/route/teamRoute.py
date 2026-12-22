@@ -7,7 +7,7 @@ Date: 11/29/2020
 from typing import List
 
 from flask import Blueprint, Response, abort, request, redirect, url_for, jsonify
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy.engine.cursor import CursorResult
 from flasgger import swag_from
 
 from decorators import auth_required
@@ -185,7 +185,7 @@ def team_members_by_team_name_get(team_name) -> Response:
     :param team_name: Unique name of a team.
     :return: A response object for the GET API request.
     """
-    team_members_result: ResultProxy = TeamMemberDao.get_team_members(
+    team_members_result: CursorResult = TeamMemberDao.get_team_members(
         team_name=team_name
     )
 
@@ -231,7 +231,7 @@ def team_groups_by_team_name_get(team_name) -> Response:
     :param team_name: Unique name of a team.
     :return: A response object for the GET API request.
     """
-    team_groups_result: ResultProxy = TeamGroupDao.get_team_groups(team_name=team_name)
+    team_groups_result: CursorResult = TeamGroupDao.get_team_groups(team_name=team_name)
 
     if team_groups_result is None or team_groups_result.rowcount == 0:
         response = jsonify(

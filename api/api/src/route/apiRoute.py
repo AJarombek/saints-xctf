@@ -91,4 +91,4 @@ def error500() -> Response:
     Route for testing the logic of 500 HTTP errors.
     :return: Custom error handling JSON.
     """
-    raise Exception
+    raise RuntimeError("This route always fails.")

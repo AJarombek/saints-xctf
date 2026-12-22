@@ -6,6 +6,7 @@ Date: 6/16/2019
 
 from typing import List
 
+from sqlalchemy import text
 from sqlalchemy.orm import defer
 
 from database import db
@@ -45,7 +46,7 @@ class UserDao:
         return (
             User.query.filter_by(username=username)
             .filter(User.deleted.is_(False))
-            .options(defer("profilepic"), defer("profilepic_name"))
+            .options(defer(User.profilepic), defer(User.profilepic_name))
             .first()
         )
 
@@ -59,7 +60,7 @@ class UserDao:
         return (
             User.query.filter_by(email=email)
             .filter(User.deleted.is_(False))
-            .options(defer("profilepic"), defer("profilepic_name"))
+            .options(defer(User.profilepic), defer(User.profilepic_name))
             .first()
         )
 
@@ -73,7 +74,7 @@ class UserDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE users SET 
                 first=:first, 
                 last=:last, 
@@ -86,7 +87,7 @@ class UserDao:
                 week_start=:week_start 
             WHERE username=:username
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "first": user.first,
                 "last": user.last,
@@ -111,12 +112,12 @@ class UserDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE users 
             SET last_signin=SYSDATE() 
             WHERE username=:username
             AND deleted IS FALSE
-            """,
+            """),
             {"username": username},
         )
         return BasicDao.safe_commit()
@@ -130,11 +131,12 @@ class UserDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            "DELETE FROM teammembers WHERE username=:username", {"username": username}
+            text("DELETE FROM teammembers WHERE username=:username"),
+            {"username": username},
         )
         # pylint: disable=no-member
         db.session.execute(
-            "DELETE FROM users WHERE username=:username", {"username": username}
+            text("DELETE FROM users WHERE username=:username"), {"username": username}
         )
         return BasicDao.safe_commit()
 
@@ -147,7 +149,7 @@ class UserDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE users SET 
                 deleted=:deleted,
                 modified_date=:modified_date,
@@ -156,7 +158,7 @@ class UserDao:
                 deleted_app=:deleted_app
             WHERE username=:username
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "username": user.username,
                 "deleted": user.deleted,

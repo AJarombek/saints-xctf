@@ -6,7 +6,7 @@ Date: 7/10/2019
 
 from flask import Blueprint, abort, request, jsonify, Response
 from flasgger import swag_from
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy.engine.cursor import CursorResult
 
 from decorators import auth_required
 from model.CommentData import CommentData
@@ -61,7 +61,7 @@ def log_feed_get(filter_by, bucket, limit, offset) -> Response:
     :param offset: The number of logs to skip from the results of this filter before returning
     :return: A response object for the GET API request.
     """
-    logs: ResultProxy = None
+    logs: CursorResult = None
     count: int = 0
     limit = int(limit)
     offset = int(offset)
@@ -73,13 +73,13 @@ def log_feed_get(filter_by, bucket, limit, offset) -> Response:
         logs = LogDao.get_group_log_feed(
             group_id=int(bucket), limit=limit, offset=offset
         )
-        count = LogDao.get_group_log_feed_count(group_id=int(bucket)).first()["count"]
+        count = LogDao.get_group_log_feed_count(group_id=int(bucket)).scalar()
     elif filter_by in {"user", "users", "username"}:
         logs = LogDao.get_user_log_feed(username=bucket, limit=limit, offset=offset)
-        count = LogDao.get_user_log_feed_count(username=bucket).first()["count"]
+        count = LogDao.get_user_log_feed_count(username=bucket).scalar()
     elif filter_by == "all":
         logs = LogDao.get_log_feed(limit=limit, offset=offset, username=jwt_username)
-        count = LogDao.get_log_feed_count().first()["count"]
+        count = LogDao.get_log_feed_count().scalar()
 
     pages = int((count - 1) / limit) + 1
 

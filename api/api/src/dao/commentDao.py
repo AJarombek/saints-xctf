@@ -6,6 +6,7 @@ Date: 7/3/2019
 
 from datetime import datetime
 
+from sqlalchemy import text
 from sqlalchemy import desc
 
 from database import db
@@ -73,7 +74,7 @@ class CommentDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE comments SET 
                 time=:time, 
                 content=:content, 
@@ -81,7 +82,7 @@ class CommentDao:
                 modified_app=:modified_app
             WHERE comment_id=:comment_id
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "comment_id": comment.comment_id,
                 "time": comment.time,
@@ -101,7 +102,9 @@ class CommentDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            "DELETE FROM comments WHERE comment_id=:comment_id AND deleted IS FALSE",
+            text(
+                "DELETE FROM comments WHERE comment_id=:comment_id AND deleted IS FALSE"
+            ),
             {"comment_id": comment_id},
         )
         return BasicDao.safe_commit()
@@ -115,7 +118,7 @@ class CommentDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            "DELETE FROM comments WHERE log_id=:log_id AND deleted IS FALSE",
+            text("DELETE FROM comments WHERE log_id=:log_id AND deleted IS FALSE"),
             {"log_id": log_id},
         )
         return BasicDao.safe_commit()
@@ -129,7 +132,7 @@ class CommentDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE comments SET 
                 deleted=:deleted,
                 modified_date=:modified_date,
@@ -138,7 +141,7 @@ class CommentDao:
                 deleted_app=:deleted_app
             WHERE comment_id=:comment_id
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "comment_id": comment.comment_id,
                 "deleted": comment.deleted,
@@ -159,7 +162,7 @@ class CommentDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE comments SET 
                 deleted=:deleted,
                 modified_date=:modified_date,
@@ -168,7 +171,7 @@ class CommentDao:
                 deleted_app=:deleted_app
             WHERE log_id=:log_id
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "log_id": log_id,
                 "deleted": True,

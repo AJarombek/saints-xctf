@@ -7,7 +7,8 @@ Date: 7/2/2019
 
 from datetime import datetime
 
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy import text
+from sqlalchemy.engine.cursor import CursorResult
 from sqlalchemy import and_
 
 from database import db
@@ -77,7 +78,7 @@ class GroupMemberDao:
         )
 
     @staticmethod
-    def get_user_groups(username: str) -> ResultProxy:
+    def get_user_groups(username: str) -> CursorResult:
         """
         Get information about all the groups a user is a member of
         :param username: Unique identifier for the user
@@ -85,19 +86,19 @@ class GroupMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT `groups`.id, groupmembers.group_name, group_title, status, user
             FROM groupmembers 
             INNER JOIN `groups` ON `groups`.group_name=groupmembers.group_name 
             WHERE username=:username
             AND groupmembers.deleted IS FALSE 
             AND `groups`.deleted IS FALSE 
-            """,
+            """),
             {"username": username},
         )
 
     @staticmethod
-    def get_user_groups_in_team(username: str, team_name: str) -> ResultProxy:
+    def get_user_groups_in_team(username: str, team_name: str) -> CursorResult:
         """
         Get information about all the groups a user is a member of within a team
         :param username: Unique identifier for the user
@@ -106,7 +107,7 @@ class GroupMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT groupmembers.group_name,groupmembers.group_id,group_title,status,user 
             FROM groupmembers 
             INNER JOIN `groups` ON `groups`.group_name=groupmembers.group_name 
@@ -118,12 +119,12 @@ class GroupMemberDao:
             AND `groups`.deleted IS FALSE 
             AND teamgroups.deleted IS FALSE 
             AND teams.deleted IS FALSE 
-            """,
+            """),
             {"username": username, "team_name": team_name},
         )
 
     @staticmethod
-    def get_group_members(group_name: str, team_name: str) -> ResultProxy:
+    def get_group_members(group_name: str, team_name: str) -> CursorResult:
         """
         Get the users who are members of a group.
         :param group_name: Unique name of a group within a team.
@@ -132,7 +133,7 @@ class GroupMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT users.username,first,last,member_since,user,status 
             FROM groupmembers 
             INNER JOIN `groups` ON `groups`.group_name=groupmembers.group_name 
@@ -144,12 +145,12 @@ class GroupMemberDao:
             AND `groups`.deleted IS FALSE 
             AND teamgroups.deleted IS FALSE 
             AND users.deleted IS FALSE 
-            """,
+            """),
             {"group_name": group_name, "team_name": team_name},
         )
 
     @staticmethod
-    def get_group_members_by_id(group_id: str) -> ResultProxy:
+    def get_group_members_by_id(group_id: str) -> CursorResult:
         """
         Get the users who are members of a group.
         :param group_id: Unique id of a group.
@@ -157,14 +158,14 @@ class GroupMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT users.username,first,last,member_since,user,status 
             FROM groupmembers 
             INNER JOIN users ON groupmembers.username=users.username 
             WHERE groupmembers.group_id=:group_id
             AND groupmembers.deleted IS FALSE 
             AND users.deleted IS FALSE 
-            """,
+            """),
             {"group_id": group_id},
         )
 
@@ -182,7 +183,7 @@ class GroupMemberDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE groupmembers SET 
                 status=:status, 
                 user=:user,
@@ -191,7 +192,7 @@ class GroupMemberDao:
             WHERE group_id=:group_id 
             AND username=:username
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "group_id": group_id,
                 "username": username,
@@ -213,7 +214,7 @@ class GroupMemberDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE groupmembers SET 
                 deleted=:deleted,
                 deleted_date=:deleted_date,
@@ -221,7 +222,7 @@ class GroupMemberDao:
             WHERE group_id=:group_id 
             AND username=:username
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "group_id": group_id,
                 "username": username,

@@ -18,8 +18,8 @@ from flask import (
     current_app,
 )
 from flasgger import swag_from
-from sqlalchemy.engine.cursor import ResultProxy
-from sqlalchemy.engine.row import Row
+from sqlalchemy.engine.cursor import CursorResult
+from sqlalchemy.engine import RowMapping
 
 from decorators import auth_required
 from utils.jwt import get_claims
@@ -289,7 +289,7 @@ def group_by_group_name_get(team_name: str, group_name: str) -> Response:
     :param group_name: Unique name which identifies a group within a team.
     :return: A response object for the GET API request.
     """
-    group_row: Optional[Row] = GroupDao.get_group(
+    group_row: Optional[RowMapping] = GroupDao.get_group(
         team_name=team_name, group_name=group_name
     )
     current_app.logger.info(group_row)
@@ -319,7 +319,7 @@ def group_by_group_name_put(team_name: str, group_name: str) -> Response:
     :param group_name: Unique name which identifies a group within a team.
     :return: A response object for the PUT API request.
     """
-    old_group_row: Optional[Row] = GroupDao.get_group(
+    old_group_row: Optional[RowMapping] = GroupDao.get_group(
         team_name=team_name, group_name=group_name
     )
 
@@ -380,7 +380,7 @@ def group_by_group_name_put(team_name: str, group_name: str) -> Response:
         is_updated = GroupDao.update_group(group=new_group)
 
         if is_updated:
-            updated_group_row: Optional[Row] = GroupDao.get_group(
+            updated_group_row: Optional[RowMapping] = GroupDao.get_group(
                 team_name=team_name, group_name=new_group.group_name
             )
 
@@ -581,7 +581,7 @@ def group_members_by_group_name_get(team_name: str, group_name: str) -> Response
     :param group_name: Unique name which identifies a group within a team.
     :return: A response object for the GET API request.
     """
-    group_members_data: ResultProxy = GroupMemberDao.get_group_members(
+    group_members_data: CursorResult = GroupMemberDao.get_group_members(
         group_name=group_name, team_name=team_name
     )
 
@@ -626,7 +626,7 @@ def group_members_by_id_get(group_id: str) -> Response:
     :param group_id: Unique id which identifies a group.
     :return: A response object for the GET API request.
     """
-    group_members_data: ResultProxy = GroupMemberDao.get_group_members_by_id(
+    group_members_data: CursorResult = GroupMemberDao.get_group_members_by_id(
         group_id=group_id
     )
 
@@ -736,7 +736,7 @@ def group_members_by_group_id_and_username_put(
 
     if is_updated:
         team: Team = TeamDao.get_team_by_group_id(int(group_id))
-        team_membership: ResultProxy = TeamMemberDao.get_user_team_membership(
+        team_membership: CursorResult = TeamMemberDao.get_user_team_membership(
             username=username, team_name=team.name
         )
 
@@ -821,7 +821,7 @@ def group_members_by_group_id_and_username_delete(
 
     if membership_deleted:
         team: Team = TeamDao.get_team_by_group_id(int(group_id))
-        user_groups: ResultProxy = GroupMemberDao.get_user_groups_in_team(
+        user_groups: CursorResult = GroupMemberDao.get_user_groups_in_team(
             username, team.name
         )
 
@@ -904,7 +904,7 @@ def group_leaderboard_get(group_id: str, interval: str) -> Response:
         response.status_code = 400
         return response
 
-    leaderboard: ResultProxy = GroupDao.get_group_leaderboard(
+    leaderboard: CursorResult = GroupDao.get_group_leaderboard(
         group_id=group_object.id, interval=interval
     )
 
@@ -961,7 +961,7 @@ def group_snapshot_by_group_name_get(team_name: str, group_name: str) -> Respons
     :param group_name: Unique name which identifies a group within a team.
     :return: A response object for the GET API request.
     """
-    group_row: Optional[Row] = GroupDao.get_group(
+    group_row: Optional[RowMapping] = GroupDao.get_group(
         team_name=team_name, group_name=group_name
     )
 
@@ -980,7 +980,7 @@ def group_snapshot_by_group_name_get(team_name: str, group_name: str) -> Respons
     group_dict = dict(group_row)
     group_data = Group(group_dict)
 
-    group_members_data: ResultProxy = GroupMemberDao.get_group_members(
+    group_members_data: CursorResult = GroupMemberDao.get_group_members(
         group_name=group_name, team_name=team_name
     )
     group_members_list = [
@@ -1117,30 +1117,36 @@ def compile_group_statistics(group_object: Group):
     """
     group_name = group_object.group_name
 
-    miles: Row[Optional] = LogDao.get_group_miles(group_name)
-    miles_past_year: Row[Optional] = LogDao.get_group_miles_interval(group_name, "year")
-    miles_past_month: Row[Optional] = LogDao.get_group_miles_interval(
+    miles: Optional[RowMapping] = LogDao.get_group_miles(group_name)
+    miles_past_year: Optional[RowMapping] = LogDao.get_group_miles_interval(
+        group_name, "year"
+    )
+    miles_past_month: Optional[RowMapping] = LogDao.get_group_miles_interval(
         group_name, "month"
     )
-    miles_past_week: Row[Optional] = LogDao.get_group_miles_interval(
+    miles_past_week: Optional[RowMapping] = LogDao.get_group_miles_interval(
         group_name, "week", week_start=group_object.week_start
     )
-    run_miles: Row[Optional] = LogDao.get_group_miles_interval_by_type(
+    run_miles: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
         group_name, "run"
     )
-    run_miles_past_year: Row[Optional] = LogDao.get_group_miles_interval_by_type(
+    run_miles_past_year: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
         group_name, "run", "year"
     )
-    run_miles_past_month: Row[Optional] = LogDao.get_group_miles_interval_by_type(
-        group_name, "run", "month"
+    run_miles_past_month: Optional[RowMapping] = (
+        LogDao.get_group_miles_interval_by_type(group_name, "run", "month")
     )
-    run_miles_past_week: Row[Optional] = LogDao.get_group_miles_interval_by_type(
+    run_miles_past_week: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
         group_name, "run", "week"
     )
-    all_time_feel: Row[Optional] = LogDao.get_group_avg_feel(group_name)
-    year_feel: Row[Optional] = LogDao.get_group_avg_feel_interval(group_name, "year")
-    month_feel: Row[Optional] = LogDao.get_group_avg_feel_interval(group_name, "month")
-    week_feel: Row[Optional] = LogDao.get_group_avg_feel_interval(
+    all_time_feel: Optional[RowMapping] = LogDao.get_group_avg_feel(group_name)
+    year_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
+        group_name, "year"
+    )
+    month_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
+        group_name, "month"
+    )
+    week_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
         group_name, "week", week_start=group_object.week_start
     )
 

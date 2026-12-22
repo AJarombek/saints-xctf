@@ -7,8 +7,9 @@ Date: 7/2/2019
 
 from typing import Optional
 
-from sqlalchemy.engine.cursor import ResultProxy
-from sqlalchemy.engine.row import RowProxy, Row
+from sqlalchemy import text
+from sqlalchemy.engine.cursor import CursorResult
+from sqlalchemy.engine import RowMapping
 
 from database import db
 from dao.basicDao import BasicDao
@@ -38,7 +39,7 @@ class GroupDao:
         )
 
     @staticmethod
-    def get_group(team_name: str, group_name: str) -> Optional[RowProxy]:
+    def get_group(team_name: str, group_name: str) -> Optional[RowMapping]:
         """
         Retrieve a group with a given name from the database.
         :param team_name: Unique name which identifies a team.
@@ -46,8 +47,8 @@ class GroupDao:
         :return: The result of the query.
         """
         # pylint: disable=no-member
-        result: ResultProxy = db.session.execute(
-            """
+        result: CursorResult = db.session.execute(
+            text("""
             SELECT `groups`.id, `groups`.group_name, group_title, grouppic_name, description, week_start
             FROM `groups` 
             INNER JOIN teamgroups ON `groups`.id = teamgroups.group_id
@@ -55,36 +56,36 @@ class GroupDao:
             AND team_name=:team_name
             AND `groups`.deleted IS FALSE
             AND teamgroups.deleted IS FALSE
-            """,
+            """),
             {"team_name": team_name, "group_name": group_name},
         )
-        return result.first()
+        return result.mappings().first()
 
     @staticmethod
-    def get_newest_log_date(group_name: str) -> Optional[Row]:
+    def get_newest_log_date(group_name: str) -> Optional[RowMapping]:
         """
         Get the date of the newest exercise log in the group
         :param group_name: The unique name for the group
         :return: A date of an exercise log
         """
         # pylint: disable=no-member
-        result: ResultProxy = db.session.execute(
-            """
+        result: CursorResult = db.session.execute(
+            text("""
             SELECT MAX(time_created) AS newest 
             FROM logs 
             INNER JOIN groupmembers ON logs.username = groupmembers.username 
             WHERE group_name=:group_name and status='accepted'
             AND logs.deleted IS FALSE
             AND groupmembers.deleted IS FALSE
-            """,
+            """),
             {"group_name": group_name},
         )
-        return result.first()
+        return result.mappings().first()
 
     @staticmethod
     def get_group_leaderboard(
         group_id: int, interval: str = None, week_start: WeekStart = "monday"
-    ) -> ResultProxy:
+    ) -> CursorResult:
         """
         Get exercise statistics from users in a specific group.  These statistics are used to build a leaderboard in the
         application.
@@ -98,7 +99,7 @@ class GroupDao:
         if date is None:
             # pylint: disable=no-member
             return db.session.execute(
-                """
+                text("""
                 SELECT 
                     groupmembers.username,
                     MAX(logs.first) AS first,
@@ -116,13 +117,13 @@ class GroupDao:
                 AND groupmembers.deleted IS FALSE
                 GROUP BY groupmembers.username 
                 ORDER BY miles DESC
-                """,
+                """),
                 {"group_id": group_id},
             )
 
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT 
                 groupmembers.username,
                 MAX(logs.first) AS first,
@@ -141,7 +142,7 @@ class GroupDao:
             AND groupmembers.deleted IS FALSE
             GROUP BY groupmembers.username 
             ORDER BY miles DESC
-            """,
+            """),
             {"group_id": group_id, "date": date},
         )
 
@@ -154,7 +155,7 @@ class GroupDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE `groups` SET
                 grouppic_name=:grouppic_name, 
                 description=:description, 
@@ -163,7 +164,7 @@ class GroupDao:
                 modified_app=:modified_app
             WHERE id=:id
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "grouppic_name": group.grouppic_name,
                 "description": group.description,

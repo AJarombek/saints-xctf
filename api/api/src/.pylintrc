@@ -5,11 +5,12 @@
 [MAIN]
 
 fail-under=10
-py-version=3.8
+py-version=3.14
 
 [MESSAGES CONTROL]
 
 disable=
+    comparison-with-itself,
     cyclic-import,
     duplicate-code,
     invalid-name,

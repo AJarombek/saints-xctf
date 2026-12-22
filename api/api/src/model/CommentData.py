@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 10/8/2019
 """
 
-from .Comment import Comment
+from model.Comment import Comment
 
 
 class CommentData:

@@ -17,7 +17,7 @@ from flask import (
     url_for,
     current_app,
 )
-from sqlalchemy.schema import Column
+from sqlalchemy.engine import RowMapping
 from flasgger import swag_from
 
 from decorators import auth_required
@@ -247,7 +247,7 @@ def activation_code_exists_get(code: str) -> Response:
     :param code: The unique activation code.
     :return: A response object for the GET API request
     """
-    matching_codes: Column = ActivationCodeDao.activation_code_exists(code)
+    matching_codes: RowMapping = ActivationCodeDao.activation_code_exists(code)
     matching_code_exists: int = matching_codes["exists"]
 
     if matching_code_exists == 1:

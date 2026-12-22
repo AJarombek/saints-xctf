@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 12/9/2019
 """
 
-from .User import User
+from model.User import User
 
 
 class UserData:

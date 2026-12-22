@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 11/28/2020
 """
 
-from .Team import Team
+from model.Team import Team
 
 
 class TeamData:

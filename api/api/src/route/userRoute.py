@@ -19,8 +19,8 @@ from flask import (
     redirect,
     url_for,
 )
-from sqlalchemy.engine.row import Row
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy.engine import RowMapping
+from sqlalchemy.engine.cursor import CursorResult
 from sqlalchemy.exc import SQLAlchemyError
 from flasgger import swag_from
 from flaskBcrypt import flask_bcrypt
@@ -712,18 +712,20 @@ def user_snapshot_by_username_get(username) -> Response:
         user_dict["last_signin"] = str(user_dict["last_signin"])
 
     username = user_dict["username"]
-    groups: ResultProxy = GroupMemberDao.get_user_groups(username=username)
+    groups: CursorResult = GroupMemberDao.get_user_groups(username=username)
     group_list = []
 
     for group in groups:
         group_dict = {
-            "id": group["id"],
-            "group_name": group["group_name"],
-            "group_title": group["group_title"],
-            "status": group["status"],
-            "user": group["user"],
+            "id": group.id,
+            "group_name": group.group_name,
+            "group_title": group.group_title,
+            "status": group.status,
+            "user": group.user,
         }
-        newest_log: Optional[Row] = GroupDao.get_newest_log_date(group["group_name"])
+        newest_log: Optional[RowMapping] = GroupDao.get_newest_log_date(
+            group.group_name
+        )
         group_dict["newest_log"] = newest_log["newest"]
         group_dict["newest_message"] = None
 
@@ -740,7 +742,7 @@ def user_snapshot_by_username_get(username) -> Response:
     user_dict["flair"] = flair_dicts
 
     if is_own_account:
-        notifications: ResultProxy = NotificationDao.get_notification_by_username(
+        notifications: CursorResult = NotificationDao.get_notification_by_username(
             username=username
         )
 
@@ -748,12 +750,12 @@ def user_snapshot_by_username_get(username) -> Response:
         for notification in notifications:
             notification_dicts.append(
                 {
-                    "notification_id": notification["notification_id"],
-                    "username": notification["username"],
-                    "time": notification["time"],
-                    "link": notification["link"],
-                    "viewed": notification["viewed"],
-                    "description": notification["description"],
+                    "notification_id": notification.notification_id,
+                    "username": notification.username,
+                    "time": notification.time,
+                    "link": notification.link,
+                    "viewed": notification.viewed,
+                    "description": notification.description,
                 }
             )
 
@@ -773,17 +775,17 @@ def user_groups_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    groups: ResultProxy = GroupMemberDao.get_user_groups(username=username)
+    groups: CursorResult = GroupMemberDao.get_user_groups(username=username)
     group_list = []
 
     for group in groups:
         group_list.append(
             {
-                "id": group["id"],
-                "group_name": group["group_name"],
-                "group_title": group["group_title"],
-                "status": group["status"],
-                "user": group["user"],
+                "id": group.id,
+                "group_name": group.group_name,
+                "group_title": group.group_title,
+                "status": group.status,
+                "user": group.user,
             }
         )
 
@@ -798,16 +800,16 @@ def user_teams_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    teams: ResultProxy = TeamMemberDao.get_user_teams(username=username)
+    teams: CursorResult = TeamMemberDao.get_user_teams(username=username)
     team_list = []
 
     for team in teams:
         team_list.append(
             {
-                "team_name": team["team_name"],
-                "title": team["title"],
-                "status": team["status"],
-                "user": team["user"],
+                "team_name": team.team_name,
+                "title": team.title,
+                "status": team.status,
+                "user": team.user,
             }
         )
 
@@ -822,26 +824,26 @@ def user_memberships_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    teams: ResultProxy = TeamMemberDao.get_user_teams(username=username)
+    teams: CursorResult = TeamMemberDao.get_user_teams(username=username)
     membership_list = []
 
     for team in teams:
-        groups: ResultProxy = GroupMemberDao.get_user_groups_in_team(
-            username=username, team_name=team["team_name"]
+        groups: CursorResult = GroupMemberDao.get_user_groups_in_team(
+            username=username, team_name=team.team_name
         )
         membership_list.append(
             {
-                "team_name": team["team_name"],
-                "title": team["title"],
-                "status": team["status"],
-                "user": team["user"],
+                "team_name": team.team_name,
+                "title": team.title,
+                "status": team.status,
+                "user": team.user,
                 "groups": [
                     {
-                        "group_name": group["group_name"],
-                        "group_title": group["group_title"],
-                        "group_id": group["group_id"],
-                        "status": group["status"],
-                        "user": group["user"],
+                        "group_name": group.group_name,
+                        "group_title": group.group_title,
+                        "group_id": group.group_id,
+                        "status": group.status,
+                        "user": group.user,
                     }
                     for group in groups
                 ],
@@ -935,7 +937,7 @@ def user_notifications_by_username_get(username) -> Response:
         response.status_code = 400
         return response
 
-    notifications: ResultProxy = NotificationDao.get_notification_by_username(
+    notifications: CursorResult = NotificationDao.get_notification_by_username(
         username=username
     )
 
@@ -943,12 +945,12 @@ def user_notifications_by_username_get(username) -> Response:
     for notification in notifications:
         notification_dicts.append(
             {
-                "notification_id": notification["notification_id"],
-                "username": notification["username"],
-                "time": notification["time"],
-                "link": notification["link"],
-                "viewed": notification["viewed"],
-                "description": notification["description"],
+                "notification_id": notification.notification_id,
+                "username": notification.username,
+                "time": notification.time,
+                "link": notification.link,
+                "viewed": notification.viewed,
+                "description": notification.description,
             }
         )
 
@@ -1270,26 +1272,36 @@ def compile_user_statistics(user_data: UserData, username: str) -> dict:
     :param user_data: A user object containing information such as their preferred week start date.
     :param username: The username of the user to get statistics for.
     """
-    miles: Optional[Row] = LogDao.get_user_miles(username)
-    miles_past_year: Optional[Row] = LogDao.get_user_miles_interval(username, "year")
-    miles_past_month: Optional[Row] = LogDao.get_user_miles_interval(username, "month")
-    miles_past_week: Optional[Row] = LogDao.get_user_miles_interval(
+    miles: Optional[RowMapping] = LogDao.get_user_miles(username)
+    miles_past_year: Optional[RowMapping] = LogDao.get_user_miles_interval(
+        username, "year"
+    )
+    miles_past_month: Optional[RowMapping] = LogDao.get_user_miles_interval(
+        username, "month"
+    )
+    miles_past_week: Optional[RowMapping] = LogDao.get_user_miles_interval(
         username, "week", week_start=user_data.week_start
     )
-    run_miles: Optional[Row] = LogDao.get_user_miles_interval_by_type(username, "run")
-    run_miles_past_year: Optional[Row] = LogDao.get_user_miles_interval_by_type(
+    run_miles: Optional[RowMapping] = LogDao.get_user_miles_interval_by_type(
+        username, "run"
+    )
+    run_miles_past_year: Optional[RowMapping] = LogDao.get_user_miles_interval_by_type(
         username, "run", "year"
     )
-    run_miles_past_month: Optional[Row] = LogDao.get_user_miles_interval_by_type(
+    run_miles_past_month: Optional[RowMapping] = LogDao.get_user_miles_interval_by_type(
         username, "run", "month"
     )
-    run_miles_past_week: Optional[Row] = LogDao.get_user_miles_interval_by_type(
+    run_miles_past_week: Optional[RowMapping] = LogDao.get_user_miles_interval_by_type(
         username, "run", "week"
     )
-    all_time_feel: Optional[Row] = LogDao.get_user_avg_feel(username)
-    year_feel: Optional[Row] = LogDao.get_user_avg_feel_interval(username, "year")
-    month_feel: Optional[Row] = LogDao.get_user_avg_feel_interval(username, "month")
-    week_feel: Optional[Row] = LogDao.get_user_avg_feel_interval(
+    all_time_feel: Optional[RowMapping] = LogDao.get_user_avg_feel(username)
+    year_feel: Optional[RowMapping] = LogDao.get_user_avg_feel_interval(
+        username, "year"
+    )
+    month_feel: Optional[RowMapping] = LogDao.get_user_avg_feel_interval(
+        username, "month"
+    )
+    week_feel: Optional[RowMapping] = LogDao.get_user_avg_feel_interval(
         username, "week", week_start=user_data.week_start
     )
 

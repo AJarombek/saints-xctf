@@ -2,16 +2,16 @@
 # Author: Andrew Jarombek
 # Date: 10/13/2019
 
-FROM python:3.8-alpine
+FROM python:3.14-alpine
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \
       description="Dockerfile for the SaintsXCTF API that runs unit tests"
 
 RUN apk update \
-    && apk add --virtual .build-deps gcc python3-dev libc-dev libffi-dev g++ \
+    && apk add --virtual .build-deps gcc python3-dev libc-dev libffi-dev linux-headers g++ \
     && pip install --upgrade pip \
-    && pip install pipenv \
+    && pip install pipenv==2026.14.4 \
     && apk add --update mysql mysql-client
 
 RUN mkdir logs

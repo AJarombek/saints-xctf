@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 11/17/2019
 """
 
-from .Log import Log
+from model.Log import Log
 
 
 class LogData:

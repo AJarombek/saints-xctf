@@ -16,7 +16,9 @@ import ObjectMapper
  - Mappable: used to map an object to JSON
  - CustomStringConvertible: allows class instances to create a string representation of themself
  */
-class User: NSObject, Mappable, NSCoding {
+class User: NSObject, Mappable, NSSecureCoding {
+    
+    static let supportsSecureCoding = true
     
     var username: String!
     var first: String!
@@ -56,28 +58,28 @@ class User: NSObject, Mappable, NSCoding {
      Used in this method for decoding persisted data.
      */
     required init?(coder aDecoder: NSCoder) {
-        username = aDecoder.decodeObject(forKey: "username") as? String
-        first = aDecoder.decodeObject(forKey: "first") as? String
-        last = aDecoder.decodeObject(forKey: "last") as? String
-        email = aDecoder.decodeObject(forKey: "email") as! String?
-        salt = aDecoder.decodeObject(forKey: "salt") as! String?
-        password = aDecoder.decodeObject(forKey: "password") as! String?
-        profilepic = aDecoder.decodeObject(forKey: "profilepic") as! String?
-        profilepic_name = aDecoder.decodeObject(forKey: "profilepic_name") as! String?
-        user_description = aDecoder.decodeObject(forKey: "description") as! String?
-        activation_code = aDecoder.decodeObject(forKey: "activation_code") as! String?
-        member_since = aDecoder.decodeObject(forKey: "member_since") as? Date
-        class_year = aDecoder.decodeObject(forKey: "class_year") as! String?
-        location = aDecoder.decodeObject(forKey: "location") as! String?
-        favorite_event = aDecoder.decodeObject(forKey: "favorite_event") as! String?
-        forgot_password = aDecoder.decodeObject(forKey: "forgot_password") as! [String]?
-        flair = aDecoder.decodeObject(forKey: "flair") as! [String]?
-        notifications = aDecoder.decodeObject(forKey: "notifications") as! [Notification]?
-        groups = aDecoder.decodeObject(forKey: "groups") as! [GroupInfo]?
-        statistics = aDecoder.decodeObject(forKey: "statistics") as? [String:Double]
-        last_signin = aDecoder.decodeObject(forKey: "last_signin") as! String?
-        week_start = aDecoder.decodeObject(forKey: "week_start") as! String?
-        give_flair = aDecoder.decodeObject(forKey: "give_flair") as! String?
+        username = aDecoder.decodeObject(of: NSString.self, forKey: "username") as String?
+        first = aDecoder.decodeObject(of: NSString.self, forKey: "first") as String?
+        last = aDecoder.decodeObject(of: NSString.self, forKey: "last") as String?
+        email = aDecoder.decodeObject(of: NSString.self, forKey: "email") as String?
+        profilepic = aDecoder.decodeObject(of: NSString.self, forKey: "profilepic") as String?
+        profilepic_name = aDecoder.decodeObject(of: NSString.self, forKey: "profilepic_name") as String?
+        user_description = aDecoder.decodeObject(of: NSString.self, forKey: "description") as String?
+        activation_code = aDecoder.decodeObject(of: NSString.self, forKey: "activation_code") as String?
+        member_since = aDecoder.decodeObject(of: NSDate.self, forKey: "member_since") as Date?
+        class_year = aDecoder.decodeObject(of: NSString.self, forKey: "class_year") as String?
+        location = aDecoder.decodeObject(of: NSString.self, forKey: "location") as String?
+        favorite_event = aDecoder.decodeObject(of: NSString.self, forKey: "favorite_event") as String?
+        forgot_password = aDecoder.decodeArrayOfObjects(ofClass: NSString.self, forKey: "forgot_password") as [String]?
+        flair = aDecoder.decodeArrayOfObjects(ofClass: NSString.self, forKey: "flair") as [String]?
+        notifications = aDecoder.decodeArrayOfObjects(ofClass: Notification.self, forKey: "notifications")
+        groups = aDecoder.decodeArrayOfObjects(ofClass: GroupInfo.self, forKey: "groups")
+        statistics = aDecoder.decodeDictionary(
+            withKeyClass: NSString.self, objectClass: NSNumber.self, forKey: "statistics"
+        ) as? [String: Double]
+        last_signin = aDecoder.decodeObject(of: NSString.self, forKey: "last_signin") as String?
+        week_start = aDecoder.decodeObject(of: NSString.self, forKey: "week_start") as String?
+        give_flair = aDecoder.decodeObject(of: NSString.self, forKey: "give_flair") as String?
         
         super.init()
     }
@@ -106,8 +108,6 @@ class User: NSObject, Mappable, NSCoding {
         aCoder.encode(first, forKey: "first")
         aCoder.encode(last, forKey: "last")
         aCoder.encode(email, forKey: "email")
-        aCoder.encode(salt, forKey: "salt")
-        aCoder.encode(password, forKey: "password")
         aCoder.encode(profilepic, forKey: "profilepic")
         aCoder.encode(profilepic_name, forKey: "profilepic_name")
         aCoder.encode(user_description, forKey: "description")

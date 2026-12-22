@@ -41,12 +41,15 @@ struct ExerciseLogView: View {
                                 action: {
                                     createLog.error = false
                                     
-                                    if meta.isExistingLog {
-                                        createLog.updateExerciseLog(newLog: log, existingLog: existingLog.log ?? Log()) {}
-                                    } else {
-                                        createLog.createExerciseLog(exerciseLog: log) {
-                                            log.reset()
-                                            form.reset()
+                                    // Wait until this alert is closed.  Otherwise, a new alert isn't shown.
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                                        if meta.isExistingLog {
+                                            createLog.updateExerciseLog(newLog: log, existingLog: existingLog.log ?? Log()) {}
+                                        } else {
+                                            createLog.createExerciseLog(exerciseLog: log) {
+                                                log.reset()
+                                                form.reset()
+                                            }
                                         }
                                     }
                                 }

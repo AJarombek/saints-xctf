@@ -9,23 +9,39 @@
 import Foundation
 import XCTest
 
-func signIn(app: XCUIApplication) {
+/**
+ Sign in, unless a user is already signed in.
+ - parameters:
+ - app: the running app
+ - username: username to sign in with, by default from the environment of the tests
+ - password: password to sign in with, by default from the environment of the tests
+ */
+func signIn(
+    app: XCUIApplication,
+    username: String = ProcessInfo.processInfo.environment["SAINTS_XCTF_TEST_USERNAME"] ?? "",
+    password: String = ProcessInfo.processInfo.environment["SAINTS_XCTF_TEST_PASSWORD"] ?? ""
+) {
     let usernameTextField = app.textFields["Username"]
     let passwordSecureTextField = app.secureTextFields["Password"]
+    let homeTab = app.tabBars["Tab Bar"].buttons["Home"]
     
-    sleep(5)
-    let signedOut = usernameTextField.exists
+    // The app shows its start screen for two seconds, and then the sign in page or the home page
+    let deadline = Date().addingTimeInterval(15)
+    while !usernameTextField.exists && !homeTab.exists && Date() < deadline {
+        usleep(200_000)
+    }
     
-    if signedOut {
+    if usernameTextField.exists {
         usernameTextField.tap()
-        usernameTextField.typeText(ProcessInfo.processInfo.environment["SAINTS_XCTF_TEST_USERNAME"] ?? "")
+        usernameTextField.typeText(username)
         
         passwordSecureTextField.tap()
-        passwordSecureTextField.typeText(ProcessInfo.processInfo.environment["SAINTS_XCTF_TEST_PASSWORD"] ?? "")
+        passwordSecureTextField.typeText(password)
         
+        // Close the keyboard, since it can cover the button
+        app.toolbars.buttons["Done"].tap()
         app.staticTexts["Log In"].tap()
-        let homeTab = app.tabBars["Tab Bar"].buttons["Home"]
-        
-        XCTAssert(homeTab.waitForExistence(timeout: 10))
     }
+    
+    XCTAssert(homeTab.waitForExistence(timeout: 10))
 }

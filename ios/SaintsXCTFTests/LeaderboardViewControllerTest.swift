@@ -92,11 +92,11 @@ class LeaderboardViewControllerTest: XCTestCase {
                 "username": "andy",
                 "first": "Andy",
                 "last": "Jarombek",
-                "miles": "12.31",
-                "milesrun": "12.31",
-                "milesbiked": "0",
-                "milesswam": "0",
-                "milesother": "0"
+                "miles": 12.31,
+                "miles_run": 12.31,
+                "miles_biked": 0.0,
+                "miles_swam": 0.0,
+                "miles_other": 0.0
             ])!
         ]
         let expectedResult: [[String]] = [

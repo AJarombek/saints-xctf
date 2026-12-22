@@ -37,6 +37,5 @@ class SortView: UIView {
     func dismissPicker() {
         // Force the rangeSortField to resign as first responder
         self.endEditing(true)
-        print("remove")
     }
 }

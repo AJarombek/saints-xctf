@@ -21,7 +21,7 @@ class AuthClient {
         case .local, .localEmail:
             return "http://localhost:5001"
         case .development:
-            return "http://dev.auth.saintsxctf.com"
+            return "https://dev.auth.saintsxctf.com"
         case .production:
             return "https://auth.saintsxctf.com"
         }
@@ -59,8 +59,6 @@ class AuthClient {
             (json) -> Void in
             
             if let authResult: AuthResult = Mapper<AuthResult>().map(JSONString: json ?? "") {
-                os_log("%@", log: AuthClient.logTag, type: .debug, authResult.description)
-                
                 OperationQueue.main.addOperation {
                     completion(authResult)
                 }

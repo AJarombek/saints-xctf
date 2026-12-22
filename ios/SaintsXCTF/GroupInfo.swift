@@ -17,9 +17,11 @@ import ObjectMapper
  
  ## Implements the following protocols:
  - Mappable: used to map an object to JSON
- - NSCoding: allows an object to be persisted between app sessions
+ - NSSecureCoding: allows an object to be persisted between app sessions
  */
-class GroupInfo: NSObject, Mappable, NSCoding {
+class GroupInfo: NSObject, Mappable, NSSecureCoding {
+    
+    static let supportsSecureCoding = true
     
     var id: Int!
     var group_name: String!
@@ -49,13 +51,13 @@ class GroupInfo: NSObject, Mappable, NSCoding {
      Used in this method for decoding persisted data.
      */
     required init?(coder aDecoder: NSCoder) {
-        id = aDecoder.decodeObject(forKey: "id") as? Int
-        group_name = aDecoder.decodeObject(forKey: "group_name") as? String
-        group_title = aDecoder.decodeObject(forKey: "group_title") as? String
-        status = aDecoder.decodeObject(forKey: "status") as? String
-        user = aDecoder.decodeObject(forKey: "user") as? String
-        newest_log = aDecoder.decodeObject(forKey: "newest_log") as! String?
-        newest_message = aDecoder.decodeObject(forKey: "newest_message") as! String?
+        id = aDecoder.decodeObject(of: NSNumber.self, forKey: "id")?.intValue
+        group_name = aDecoder.decodeObject(of: NSString.self, forKey: "group_name") as String?
+        group_title = aDecoder.decodeObject(of: NSString.self, forKey: "group_title") as String?
+        status = aDecoder.decodeObject(of: NSString.self, forKey: "status") as String?
+        user = aDecoder.decodeObject(of: NSString.self, forKey: "user") as String?
+        newest_log = aDecoder.decodeObject(of: NSString.self, forKey: "newest_log") as String?
+        newest_message = aDecoder.decodeObject(of: NSString.self, forKey: "newest_message") as String?
     }
     
     // This class uses the CustomStringConvertible protocol.

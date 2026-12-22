@@ -17,9 +17,11 @@ import ObjectMapper
  
  ## Implements the following protocols:
  - Mappable: used to map an object to JSON
- - NSCoding: allows an object to be persisted between app sessions
+ - NSSecureCoding: allows an object to be persisted between app sessions
  */
-class Notification: NSObject, Mappable, NSCoding {
+class Notification: NSObject, Mappable, NSSecureCoding {
+    
+    static let supportsSecureCoding = true
     
     var notification_id: String!
     var username: String!
@@ -50,13 +52,12 @@ class Notification: NSObject, Mappable, NSCoding {
      Used in this method for decoding persisted data.
      */
     required init?(coder aDecoder: NSCoder) {
-        notification_id = aDecoder.decodeObject(forKey: "notification_id") as? String
-        username = aDecoder.decodeObject(forKey: "username") as? String
-        time = aDecoder.decodeObject(forKey: "time") as? String
-        link = aDecoder.decodeObject(forKey: "link") as? String
-        viewed = aDecoder.decodeObject(forKey: "viewed") as? String
-        notification_description = aDecoder.decodeObject(
-            forKey: "notification_description") as? String
+        notification_id = aDecoder.decodeObject(of: NSString.self, forKey: "notification_id") as String?
+        username = aDecoder.decodeObject(of: NSString.self, forKey: "username") as String?
+        time = aDecoder.decodeObject(of: NSString.self, forKey: "time") as String?
+        link = aDecoder.decodeObject(of: NSString.self, forKey: "link") as String?
+        viewed = aDecoder.decodeObject(of: NSString.self, forKey: "viewed") as String?
+        notification_description = aDecoder.decodeObject(of: NSString.self, forKey: "notification_description") as String?
     }
     
     // This class uses the CustomStringConvertible protocol.

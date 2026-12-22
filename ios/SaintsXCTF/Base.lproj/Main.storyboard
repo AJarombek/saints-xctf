@@ -2133,6 +2133,7 @@
                                 <rect key="frame" x="87.5" y="80" width="200" height="25"/>
                                 <subviews>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="h8W-Ft-0jw">
+                                        <accessibility key="accessibilityConfiguration" identifier="prev" label="Previous month"/>
                                         <rect key="frame" x="0.0" y="0.0" width="25" height="25"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="25" id="ECf-Nj-Eit"/>
@@ -2153,6 +2154,7 @@
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="gwm-6T-7kX">
+                                        <accessibility key="accessibilityConfiguration" identifier="next" label="Next month"/>
                                         <rect key="frame" x="175" y="0.0" width="25" height="25"/>
                                         <constraints>
                                             <constraint firstAttribute="height" constant="25" id="ei7-pn-nbV"/>

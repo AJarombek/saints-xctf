@@ -22,8 +22,6 @@ import IQKeyboardManagerSwift
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
-
     /**
      Executed when the application launch process is almost done and the app is almost ready to run.
      - parameters:
@@ -32,8 +30,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
      - returns: always true
      */
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        print(#function)
-        
         IQKeyboardManager.shared.enable = true
         IQKeyboardManager.shared.enableAutoToolbar = true
         
@@ -46,24 +42,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Override point for customization after application launch.
         return true
     }
+}
 
-    func applicationWillResignActive(_ application: UIApplication) {
-        print(#function)
-    }
+/**
+ Class which holds the window of the app.  The window is created from the main storyboard.
+ */
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
-    func applicationDidEnterBackground(_ application: UIApplication) {
-        print(#function)
-    }
-
-    func applicationWillEnterForeground(_ application: UIApplication) {
-        print(#function)
-    }
-
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        print(#function)
-    }
-
-    func applicationWillTerminate(_ application: UIApplication) {
-        print(#function)
-    }
+    var window: UIWindow?
 }

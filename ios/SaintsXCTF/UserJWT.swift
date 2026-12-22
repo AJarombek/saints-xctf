@@ -7,77 +7,100 @@
 //
 
 import Foundation
+import Security
 import os.log
 
+/**
+ Class with helper methods to save the JWT of the signed in user in the Keychain
+ */
 class UserJWT {
     
     static let logTag = OSLog(subsystem: "SaintsXCTF.App.UserJWT", category: "UserJWT")
     
-    // Hold the JWT to be saved to the filesystem
+    // The JWT of the signed in user, or an empty string
     static var jwt: String = ""
     
-    // Get the url to the document directory where the jwt object is stored
-    static let jwtArchiveURL: URL = {
-        UserJWT.getDocumentsDirectory().appendingPathComponent("jwt.archive")
-    }()
+    // Identifies the JWT in the Keychain
+    private static let item: [CFString: Any] = [
+        kSecClass: kSecClassGenericPassword,
+        kSecAttrService: "SaintsXCTF",
+        kSecAttrAccount: "jwt"
+    ]
+    
+    // Versions of the app before 2.3.0 saved the JWT in this file
+    static let oldArchiveURL: URL = FileManager.default
+        .urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("jwt.archive")
     
     /**
-     On initialization, check to see if an archived JWT exists
+     On initialization, load the saved JWT
      */
     init() {
-        if let nsData = NSData(contentsOf: UserJWT.jwtArchiveURL) {
-            do {
-                let data: Data = Data(referencing: nsData)
-                if let archivedJWT = try NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(data) as? String {
-                    UserJWT.jwt = archivedJWT
-                }
-            } catch {
-                os_log("Error getting JWT URL data", log: UserJWT.logTag, type: .debug)
+        UserJWT.moveOldArchive()
+        
+        var query = UserJWT.item
+        query[kSecReturnData] = true
+        
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        
+        if status == errSecSuccess, let data = result as? Data {
+            UserJWT.jwt = String(decoding: data, as: UTF8.self)
+        } else if status != errSecItemNotFound {
+            os_log("Error loading JWT: %d", log: UserJWT.logTag, type: .error, status)
+        }
+    }
+    
+    /**
+     Move a JWT saved by an old version of the app to the Keychain, and delete the file it was in
+     */
+    private static func moveOldArchive() {
+        guard let data = try? Data(contentsOf: oldArchiveURL) else {
+            return
+        }
+        
+        if let archivedJWT = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSString.self, from: data),
+           archivedJWT.length > 0 {
+            jwt = archivedJWT as String
+            
+            // Keep the file when saving fails, so that the user stays signed in
+            guard saveJWT() else {
                 return
             }
         }
+        
+        try? FileManager.default.removeItem(at: oldArchiveURL)
     }
     
     /**
-     Get the directory in the filesystem to write JWT data to
-     - returns: filesystem URL to hold the JWT data
-     */
-    static func getDocumentsDirectory() -> URL {
-        let paths = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
-        return paths[0]
-    }
-    
-    /**
-     Save the JWT to the filesystem
+     Save the JWT in the Keychain.  It can only be read on this device, while it's unlocked.
      - returns: `true` if the JWT was successfully saved, `false` otherwise
      */
     static func saveJWT() -> Bool {
-        os_log("Saving items to %@", log: UserJWT.logTag, type: .debug, jwtArchiveURL.path)
+        SecItemDelete(item as CFDictionary)
         
-        do {
-            let data: Data = try NSKeyedArchiver.archivedData(withRootObject: UserJWT.jwt, requiringSecureCoding: false)
-            try data.write(to: UserJWT.jwtArchiveURL)
-            return true
-        } catch {
-            os_log("Error saving JWT", log: UserJWT.logTag, type: .debug)
-            return false
+        var newItem = item
+        newItem[kSecValueData] = Data(jwt.utf8)
+        newItem[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        
+        let status = SecItemAdd(newItem as CFDictionary, nil)
+        
+        if status != errSecSuccess {
+            os_log("Error saving JWT: %d", log: UserJWT.logTag, type: .error, status)
         }
+        
+        return status == errSecSuccess
     }
     
     /**
-     Remove the JWT from the filesystem
-     - returns: `true` if the JWT was successfully removed, `false` otherwise
+     Remove the JWT from the Keychain
+     - returns: `true` if there is no longer a saved JWT, `false` otherwise
      */
     static func removeJWT() -> Bool {
-        os_log("Removing JWT from storage", log: UserJWT.logTag, type: .debug)
+        jwt = ""
+        try? FileManager.default.removeItem(at: oldArchiveURL)
         
-        do {
-            let data: Data = try NSKeyedArchiver.archivedData(withRootObject: "", requiringSecureCoding: false)
-            try data.write(to: UserJWT.jwtArchiveURL)
-            return true
-        } catch {
-            os_log("Error removing JWT", log: UserJWT.logTag, type: .debug)
-            return false
-        }
+        let status = SecItemDelete(item as CFDictionary)
+        return status == errSecSuccess || status == errSecItemNotFound
     }
 }

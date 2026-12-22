@@ -76,53 +76,8 @@ class NewCommentTableViewCell: UITableViewCell {
                         self.commentVC?.log = self.log
                         self.commentVC?.commentTableView.reloadData()
                         
-                        // Find all the tags in the new comment
-                        let tagRegex = "@[a-zA-Z0-9]+"
-                        let tags: [String] = Utils.matches(for: tagRegex, in: newcomment.content!)
-                        
-                        os_log("Comment Tags: %@", log: self.logTag, type: .debug, tags)
-                        
-                        // Go thorugh each tag and notify the user tagged
-                        tags.forEach {
-                            tag -> Void in
-                            
-                            let start = tag.index(tag.startIndex, offsetBy: 1)
-                            let end = tag.endIndex
-                            
-                            let tagUsername: String = String(tag[start..<end])
-                            
-                            // Build the notification
-                            let tagnotification = Notification()
-                            tagnotification.username = tagUsername
-                            tagnotification.link = "https://www.saintsxctf.com/log.php?logno=\(newcomment.log_id!)"
-                            tagnotification.notification_description = "\(newcomment.first!) \(newcomment.last!)"
-                                                                        + " Mentioned You in a Log."
-                            tagnotification.viewed = "N"
-                            
-                            self.commentTagNotification(tagnotification)
-                        }
-                        
                         // Reset the comment text field
                         self.commentField.text = ""
-                        
-                        // If the commenter isnt also the log owner, send the owner a notification
-                        let logUsername: String = self.log?.username ?? ""
-                        
-                        if newcomment.username != logUsername {
-                            
-                            let logId = self.log?.log_id ?? 0
-                            let first = newcomment.first ?? ""
-                            let last = newcomment.last ?? ""
-                            
-                            // Build the notification
-                            let notification = Notification()
-                            notification.username = logUsername
-                            notification.link = "https://www.saintsxctf.com/log.php?logno=\(logId)"
-                            notification.notification_description = "\(first) \(last) Commented on Your Log."
-                            notification.viewed = "N"
-                            
-                            self.commentNotification(notification)
-                        }
                     } else {
                         let title = "Failed to Create a New Comment"
                         
@@ -146,26 +101,4 @@ class NewCommentTableViewCell: UITableViewCell {
         }
     }
     
-    /**
-     Make an API Request to create a new comment notification
-     - parameters:
-     - notification: the notification object to send to the API
-     */
-    func commentNotification(_ notification: Notification) {
-        
-        APIClient.notificationPostRequest(withNotification: notification, fromController: self.parentContainerViewController()) {
-            (newnotification) -> Void in
-            
-            os_log("New Notification Sent: %@", log: self.logTag, type: .debug, newnotification.description)
-        }
-    }
-    
-    /**
-     Make an API request to create a tag in comment notification
-     - parameters:
-     - notification: the notification object to send to the API
-     */
-    func commentTagNotification(_ notification: Notification) {
-        self.commentNotification(notification)
-    }
 }

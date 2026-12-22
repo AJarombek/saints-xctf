@@ -11,17 +11,17 @@ target 'SaintsXCTF' do
   pod 'PopupDialog', '~> 1.1.0'
   pod 'DGCharts', '~> 5.1.0'
   pod 'IQKeyboardManagerSwift', '~> 6.4.2'
-end
 
-# Unit tests for the iOS application
-target 'SaintsXCTFTests' do
-  pod 'ObjectMapper', '~> 3.5.1'
-end
+  # Unit tests for the iOS application
+  target 'SaintsXCTFTests' do
+    inherit! :search_paths
+  end
 
-# UI tests for the iOS application
-target 'SaintsXCTFUITests' do
-  pod 'Swifter', '~> 1.5.0'
-  pod 'OHHTTPStubs/Swift', '~> 9.1.0'
+  # UI tests for the iOS application
+  target 'SaintsXCTFUITests' do
+    pod 'Swifter', '~> 1.5.0'
+    pod 'OHHTTPStubs/Swift', '~> 9.1.0'
+  end
 end
 
 post_install do |installer|

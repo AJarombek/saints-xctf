@@ -9,7 +9,7 @@ provider "aws" {
 }
 
 terraform {
-  required_version = "~> 1.12.2"
+  required_version = "~> 1.14.5"
 
   required_providers {
     aws = "~> 6.2.0"
@@ -29,7 +29,7 @@ locals {
   account_id           = data.aws_caller_identity.current.account_id
   domain_cert          = "saintsxctf.com"
   wildcard_domain_cert = "*.saintsxctf.com"
-  ui_version           = "2.0.9"
+  ui_version           = "2.0.10"
   api_version          = "2.0.6"
   api_nginx_version    = "2.0.5"
 }

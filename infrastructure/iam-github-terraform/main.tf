@@ -46,8 +46,9 @@ resource "aws_iam_role" "github_terraform" {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
+          # GitHub immutable subject: owner and repository IDs, so a recreated repository with the same name can't assume the role.
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:AJarombek/saints-xctf:*"
+            "token.actions.githubusercontent.com:sub" = "repo:AJarombek@12420525/saints-xctf@1507511278:*"
           }
         }
       }

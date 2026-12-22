@@ -1,0 +1,48 @@
+# GitHub Action for testing the AWS Lambda functions that check tokens.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+name: Auth Tests
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "auth/**"
+      - ".github/workflows/auth-tests.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "auth/**"
+      - ".github/workflows/auth-tests.yml"
+
+  schedule:
+    - cron: "0 5 * * 5"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: auth
+
+    steps:
+      - name: Check Out Repository Code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Dependencies
+        run: pip install boto3 -r authorizer/requirements.txt
+
+      - name: Test
+        run: python -m unittest discover -s test -v

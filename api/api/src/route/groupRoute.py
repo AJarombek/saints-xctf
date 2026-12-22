@@ -370,6 +370,8 @@ def group_by_group_name_put(team_name: str, group_name: str) -> Response:
     old_group = Group(old_group_dict)
     group_data: dict = request.get_json(silent=True)
     new_group = Group(group_data)
+    new_group.id = old_group.id
+    new_group.group_name = old_group.group_name
 
     if old_group != new_group:
         new_group.modified_date = datetime.now()
@@ -500,6 +502,8 @@ def group_by_id_put(group_id: str) -> Response:
 
     group_data: dict = request.get_json(silent=True)
     new_group = Group(group_data)
+    new_group.id = old_group.id
+    new_group.group_name = old_group.group_name
 
     if new_group != old_group:
         new_group.modified_date = datetime.now()

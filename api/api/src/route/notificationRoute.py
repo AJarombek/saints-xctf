@@ -294,6 +294,7 @@ def notification_by_id_put(notification_id) -> Response:
 
     notification_data: dict = request.get_json()
     new_notification = Notification(notification_data)
+    new_notification.notification_id = old_notification.notification_id
     new_notification.notification_id = notification_id
 
     jwt_claims: dict = get_claims(request)

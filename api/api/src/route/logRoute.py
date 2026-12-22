@@ -347,6 +347,7 @@ def log_by_id_put(log_id) -> Response:
 
     log_data: dict = request.get_json()
     new_log = Log(log_data)
+    new_log.log_id = old_log.log_id
 
     jwt_claims: dict = get_claims(request)
     jwt_username = jwt_claims.get("sub")

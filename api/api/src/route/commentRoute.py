@@ -326,6 +326,7 @@ def comment_with_id_put(comment_id):
 
     comment_data: dict = request.get_json()
     new_comment = Comment(comment_data)
+    new_comment.comment_id = old_comment.comment_id
 
     if old_comment != new_comment:
         new_comment.modified_date = datetime.now()

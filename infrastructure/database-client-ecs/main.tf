@@ -28,7 +28,8 @@ data "aws_caller_identity" "current" {}
 
 locals {
   account_id = data.aws_caller_identity.current.account_id
-  db_version = "1.0.0"
+
+  phpmyadmin_version = "5.2.3"
 }
 
 # VPC and Subnets
@@ -48,6 +49,11 @@ data "aws_subnet" "public_subnet_2" {
   tags = {
     Name = "kubernetes-grandmas-blanket-public-subnet"
   }
+}
+
+# The only database that the client connects to
+data "aws_db_instance" "database" {
+  db_instance_identifier = "saints-xctf-mysql-database-prod"
 }
 
 # ACM Certificates
@@ -258,7 +264,7 @@ resource "aws_ecs_task_definition" "database_client" {
   container_definitions = jsonencode([
     {
       name      = "saints-xctf-database-client"
-      image     = "phpmyadmin/phpmyadmin:latest"
+      image     = "phpmyadmin:${local.phpmyadmin_version}"
       essential = true
 
       portMappings = [
@@ -270,8 +276,8 @@ resource "aws_ecs_task_definition" "database_client" {
 
       environment = [
         {
-          name  = "PMA_ARBITRARY"
-          value = "1"
+          name  = "PMA_HOST"
+          value = data.aws_db_instance.database.address
         }
       ]
 

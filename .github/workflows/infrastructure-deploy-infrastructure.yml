@@ -37,6 +37,8 @@ jobs:
 
     env:
       TERRAFORM_DIR: infrastructure/${{ github.event.inputs.directory }}
+      # A secret of the "production" environment, since the logs of this repository are public.
+      TF_VAR_db_client_access_cidr: ${{ secrets.DB_CLIENT_ACCESS_CIDR }}
 
     steps:
       - name: Checkout

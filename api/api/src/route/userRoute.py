@@ -462,7 +462,7 @@ def user_post() -> Response:
             {
                 "self": "/v2/users",
                 "added": True,
-                "user": UserData(added_user).__dict__,
+                "user": UserData(added_user, include_private=True).__dict__,
                 "new_user": f"/v2/users/{added_user.username}",
             }
         )
@@ -509,7 +509,8 @@ def user_by_username_get(username) -> Response:
         response.status_code = 400
         return response
 
-    user_dict: dict = UserData(user_data).__dict__
+    is_own_account = get_claims(request).get("sub") == user_data.username
+    user_dict: dict = UserData(user_data, include_private=is_own_account).__dict__
 
     if user_dict.get("member_since") is not None:
         user_dict["member_since"] = str(user_dict["member_since"])
@@ -564,13 +565,18 @@ def user_by_username_put(username) -> Response:
     user_data: dict = request.get_json()
     new_user = User(user_data)
 
-    if new_user != old_user:
+    if any(
+        getattr(new_user, field) != getattr(old_user, field)
+        for field in UserDao.UPDATABLE_FIELDS
+    ):
         is_updated = UserDao.update_user(username, new_user)
 
         if is_updated:
             updated_user = UserDao.get_user_by_username(username)
 
-            updated_user_dict: dict = UserData(updated_user).__dict__
+            updated_user_dict: dict = UserData(
+                updated_user, include_private=True
+            ).__dict__
 
             response = jsonify(
                 {
@@ -727,7 +733,8 @@ def user_snapshot_by_username_get(username) -> Response:
         response.status_code = 400
         return response
 
-    user_dict: dict = UserData(user_data).__dict__
+    is_own_account = get_claims(request).get("sub") == user_data.username
+    user_dict: dict = UserData(user_data, include_private=is_own_account).__dict__
 
     if user_dict.get("member_since") is not None:
         user_dict["member_since"] = str(user_dict["member_since"])
@@ -754,23 +761,6 @@ def user_snapshot_by_username_get(username) -> Response:
 
     user_dict["groups"] = group_list
 
-    forgot_password_codes: ResultProxy = ForgotPasswordDao.get_forgot_password_codes(
-        username=username
-    )
-
-    forgot_password_list = []
-    for forgot_password_code in forgot_password_codes:
-        forgot_password_list.append(
-            {
-                "forgot_code": forgot_password_code["forgot_code"],
-                "username": forgot_password_code["username"],
-                "expires": forgot_password_code["expires"],
-                "deleted": forgot_password_code["deleted"],
-            }
-        )
-
-    user_dict["forgotpassword"] = forgot_password_list
-
     flairs: List[Flair] = FlairDao.get_flair_by_username(username=username)
     flair_dicts = []
 
@@ -779,24 +769,25 @@ def user_snapshot_by_username_get(username) -> Response:
 
     user_dict["flair"] = flair_dicts
 
-    notifications: ResultProxy = NotificationDao.get_notification_by_username(
-        username=username
-    )
-
-    notification_dicts = []
-    for notification in notifications:
-        notification_dicts.append(
-            {
-                "notification_id": notification["notification_id"],
-                "username": notification["username"],
-                "time": notification["time"],
-                "link": notification["link"],
-                "viewed": notification["viewed"],
-                "description": notification["description"],
-            }
+    if is_own_account:
+        notifications: ResultProxy = NotificationDao.get_notification_by_username(
+            username=username
         )
 
-    user_dict["notifications"] = notification_dicts
+        notification_dicts = []
+        for notification in notifications:
+            notification_dicts.append(
+                {
+                    "notification_id": notification["notification_id"],
+                    "username": notification["username"],
+                    "time": notification["time"],
+                    "link": notification["link"],
+                    "viewed": notification["viewed"],
+                    "description": notification["description"],
+                }
+            )
+
+        user_dict["notifications"] = notification_dicts
 
     stats = compile_user_statistics(user_data, username)
     user_dict["statistics"] = stats

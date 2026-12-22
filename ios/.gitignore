@@ -1,0 +1,11 @@
+.DS_Store
+.idea
+/.build
+/Packages
+/*.xcodeproj
+/Pods
+Podfile.lock
+SaintsXCTF.xcworkspace/xcshareddata/
+SaintsXCTF.xcodeproj/project.pbxproj
+
+SaintsXCTF/Credentials.swift

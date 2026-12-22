@@ -294,6 +294,38 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+# IAM Role for the API's containers, which read the database credentials and host at startup
+resource "aws_iam_role" "ecs_api_task" {
+  name               = "ecsSaintsXCTFAPITaskRole"
+  assume_role_policy = data.aws_iam_policy_document.ecs_task_assume_role_policy.json
+}
+
+resource "aws_iam_policy" "ecs_api_task" {
+  name        = "saints-xctf-api-task-access"
+  description = "Read the SaintsXCTF database secret and host for the API"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = "arn:aws:secretsmanager:us-east-1:${local.account_id}:secret:saints-xctf-rds-prod-secret-*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "rds:DescribeDBInstances"
+        Resource = "arn:aws:rds:us-east-1:${local.account_id}:db:saints-xctf-mysql-database-prod"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_api_task" {
+  role       = aws_iam_role.ecs_api_task.name
+  policy_arn = aws_iam_policy.ecs_api_task.arn
+}
+
 # ECS Task Definitions
 resource "aws_ecs_task_definition" "ui" {
   family                   = "saintsxctf-ui"
@@ -338,6 +370,7 @@ resource "aws_ecs_task_definition" "api" {
   cpu                      = "512"
   memory                   = "1024"
   execution_role_arn       = aws_iam_role.ecs_task_execution.arn
+  task_role_arn            = aws_iam_role.ecs_api_task.arn
 
   container_definitions = jsonencode([
     {

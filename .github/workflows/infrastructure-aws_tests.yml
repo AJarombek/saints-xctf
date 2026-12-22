@@ -25,6 +25,9 @@ jobs:
   aws_tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      id-token: write   # required for OIDC
+      contents: read
     steps:
       - run: echo "Job running on a ${{ runner.os }} server"
 
@@ -32,6 +35,12 @@ jobs:
         uses: actions/checkout@v3
 
       - run: echo "Checked out branch '${{ github.ref }}' of the ${{ github.repository }} repository"
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::739088120071:role/saints-xctf-github-terraform
+          aws-region: us-east-1
 
       - name: Install Python 3.8
         uses: actions/setup-python@v4
@@ -50,5 +59,3 @@ jobs:
         env:
           TEST_ENV: prod
           AWS_DEFAULT_REGION: us-east-1
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

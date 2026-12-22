@@ -47,10 +47,7 @@ resource "aws_iam_role" "github_terraform" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = [
-              "repo:AJarombek/saints-xctf:*",
-              "repo:AJarombek/saints-xctf-infrastructure:*",
-            ]
+            "token.actions.githubusercontent.com:sub" = "repo:AJarombek/saints-xctf:*"
           }
         }
       }
@@ -152,6 +149,21 @@ resource "aws_iam_policy" "terraform_services" {
           "s3:*",
           "secretsmanager:*",
           "ssm:*"
+        ]
+        Resource = "*"
+      },
+      # Read-only access for the AWS tests to services that Terraform in CI doesn't manage.
+      {
+        Effect = "Allow"
+        Action = [
+          "apigateway:GET",
+          "cloudfront:Get*",
+          "cloudfront:List*",
+          "lambda:Get*",
+          "lambda:List*",
+          "synthetics:Describe*",
+          "synthetics:Get*",
+          "synthetics:List*"
         ]
         Resource = "*"
       }

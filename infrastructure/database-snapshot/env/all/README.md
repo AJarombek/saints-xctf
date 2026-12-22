@@ -17,7 +17,7 @@ terraform destroy -auto-approve
 
 | Filename            | Description                                                                                  |
 |---------------------|----------------------------------------------------------------------------------------------|
-| `main.tf`           | Terraform module for infrastructure shared between the `DEV` and `PROD` lambda functions.    |
+| `main.tf`           | Terraform module for the VPC endpoints.                                                      |
 
 ### Resources
 

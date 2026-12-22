@@ -6,9 +6,15 @@
 
 locals {
   env                   = var.prod ? "prod" : "dev"
-  subnet_number         = var.prod ? 0 : 1
-  backups_retained_days = var.prod ? 3 : 0
+  backups_retained_days = var.prod ? 14 : 0
   db_identifier         = "saints-xctf-mysql-database-${local.env}"
+
+  # The database client adds its own rule, because it only exists while it's in use.
+  clients = var.prod ? {
+    "API"                 = "saintsxctf-ecs-sg"
+    "token function"      = "saints-xctf-auth-token-lambda-security-prod"
+    "database deployment" = "saints-xctf-database-deployment-sg"
+  } : {}
 }
 
 #----------------------------------
@@ -18,30 +24,6 @@ locals {
 data "aws_vpc" "application-vpc" {
   tags = {
     Name = "application-vpc"
-  }
-}
-
-data "aws_subnet" "application-vpc-public-subnet-0" {
-  tags = {
-    Name = "saints-xctf-com-lisag-public-subnet"
-  }
-}
-
-data "aws_subnet" "application-vpc-public-subnet-1" {
-  tags = {
-    Name = "saints-xctf-com-megank-public-subnet"
-  }
-}
-
-data "aws_subnet" "application-vpc-public-subnet-2" {
-  tags = {
-    Name = "kubernetes-grandmas-blanket-public-subnet"
-  }
-}
-
-data "aws_subnet" "application-vpc-public-subnet-3" {
-  tags = {
-    Name = "kubernetes-dotty-public-subnet"
   }
 }
 
@@ -61,25 +43,11 @@ data "aws_subnet" "application-vpc-private-subnet-1" {
 # SaintsXCTF MySQL Database Resources
 #------------------------------------
 
-/* The MySQL security group allows incoming traffic on the database port (3306) from the public subnets */
+/* Only the services in 'local.clients' can reach the database. */
 resource "aws_security_group" "saints-xctf-database-security" {
   name        = "saints-xctf-database-security-${local.env}"
   description = "Allow incoming traffic to the MySQL port"
   vpc_id      = data.aws_vpc.application-vpc.id
-
-  ingress {
-    protocol  = "tcp"
-    from_port = 3306
-    to_port   = 3306
-    cidr_blocks = [
-      data.aws_subnet.application-vpc-public-subnet-0.cidr_block,
-      data.aws_subnet.application-vpc-public-subnet-1.cidr_block,
-      data.aws_subnet.application-vpc-public-subnet-2.cidr_block,
-      data.aws_subnet.application-vpc-public-subnet-3.cidr_block,
-      data.aws_subnet.application-vpc-private-subnet-0.cidr_block,
-      data.aws_subnet.application-vpc-private-subnet-1.cidr_block
-    ]
-  }
 
   tags = {
     Name        = "saints-xctf-database-security-${local.env}"
@@ -89,11 +57,27 @@ resource "aws_security_group" "saints-xctf-database-security" {
   }
 }
 
+data "aws_security_group" "clients" {
+  for_each = local.clients
+  name     = each.value
+  vpc_id   = data.aws_vpc.application-vpc.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "clients" {
+  for_each                     = local.clients
+  security_group_id            = aws_security_group.saints-xctf-database-security.id
+  description                  = "MySQL from the ${each.key}"
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  referenced_security_group_id = data.aws_security_group.clients[each.key].id
+}
+
 resource "aws_db_instance" "saints-xctf-mysql-database" {
   identifier     = local.db_identifier
-  instance_class = "db.t2.micro"
-  engine         = "MySQL"
-  engine_version = "8.0.36"
+  instance_class = "db.t3.micro"
+  engine         = "mysql"
+  engine_version = "8.4.10"
 
   allocated_storage       = 5
   backup_retention_period = local.backups_retained_days
@@ -125,6 +109,11 @@ resource "aws_db_instance" "saints-xctf-mysql-database" {
   deletion_protection = true
   skip_final_snapshot = false
 
+  lifecycle {
+    # AWS installs minor versions during the maintenance window.
+    ignore_changes = [engine_version]
+  }
+
   tags = {
     Name        = "saints-xctf-mysql-${local.env}-database"
     Environment = upper(local.env)
@@ -148,10 +137,15 @@ resource "aws_db_subnet_group" "saints-xctf-mysql-database-subnet" {
   }
 }
 
+data "aws_sns_topic" "alert-email" {
+  name = "alert-email-topic"
+}
+
 /* An alarm is set up in case the database is running out of storage space.  This will signal an upgrade is needed. */
 resource "aws_cloudwatch_metric_alarm" "saints-xctf-mysql-database-storage-low-alarm" {
-  alarm_name        = "saints-xctf-mysql-${var.prod ? "prod" : "dev"}-database-storage-low-alarm"
-  alarm_description = "Monitors if the SaintsXCTF MySQL Database is running low on storage in ${upper(local.env)}"
+  alarm_name        = "saints-xctf-mysql-${local.env}-database-storage-low-alarm"
+  alarm_description = "The SaintsXCTF MySQL Database in ${upper(local.env)} has less than 1 GB of free storage"
+  alarm_actions     = [data.aws_sns_topic.alert-email.arn]
 
   metric_name         = "FreeStorageSpace"
   namespace           = "AWS/RDS"
@@ -161,11 +155,11 @@ resource "aws_cloudwatch_metric_alarm" "saints-xctf-mysql-database-storage-low-a
   evaluation_periods = 2
 
   # The number of seconds that the statistic is applied
-  period    = 120
+  period    = 300
   statistic = "Average"
 
-  # The value that trips the alarm
-  threshold = 20
+  # The value that trips the alarm, in bytes
+  threshold = 1024 * 1024 * 1024
 
   dimensions = {
     DBInstanceIdentifier = local.db_identifier

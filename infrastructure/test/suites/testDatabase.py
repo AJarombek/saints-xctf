@@ -86,6 +86,29 @@ class TestDatabase(unittest.TestCase):
         self.assertTrue(len(subnets) == len(rds_subnets))
         self.assertTrue(all((rds_subnet in subnets) for rds_subnet in rds_subnets))
 
+    @unittest.skipIf(not prod_env, "Development RDS instance not running.")
+    def test_rds_backups_retained(self) -> None:
+        """
+        Confirm that RDS keeps its daily backups for two weeks
+        """
+        self.assertEqual(self.rds_instance.get("BackupRetentionPeriod"), 14)
+
+    @unittest.skipIf(not prod_env, "Development RDS instance not running.")
+    def test_rds_access_limited_to_security_groups(self) -> None:
+        """
+        Confirm that only other security groups can reach the database, and not whole address ranges
+        """
+        group_ids = [
+            group.get("VpcSecurityGroupId")
+            for group in self.rds_instance.get("VpcSecurityGroups")
+        ]
+
+        for group in self.ec2.security_groups.filter(GroupIds=group_ids):
+            for permission in group.ip_permissions:
+                self.assertEqual(permission.get("IpRanges"), [])
+                self.assertEqual(permission.get("Ipv6Ranges"), [])
+                self.assertNotEqual(permission.get("UserIdGroupPairs"), [])
+
     @unittest.skipIf(not prod_env, "S3 database backup not setup in development.")
     def test_s3_backup_bucket_exists(self) -> None:
         """

@@ -1,5 +1,5 @@
 /**
- * Infrastructure for the saintsxctf RDS snapshot lambda function shared between all environments.
+ * Infrastructure for the saintsxctf VPC endpoints, which are shared between all environments.
  * Author: Andrew Jarombek
  * Date: 7/19/2020
  */
@@ -9,7 +9,11 @@ provider "aws" {
 }
 
 terraform {
-  required_version = ">= 0.12"
+  required_version = "~> 1.14.5"
+
+  required_providers {
+    aws = "~> 6.0"
+  }
 
   backend "s3" {
     bucket  = "andrew-jarombek-terraform-state"
@@ -17,10 +21,6 @@ terraform {
     key     = "saints-xctf-infrastructure/database-snapshot/env/all"
     region  = "us-east-1"
   }
-}
-
-module "iam" {
-  source = "../../modules/iam"
 }
 
 module "vpc-endpoints" {

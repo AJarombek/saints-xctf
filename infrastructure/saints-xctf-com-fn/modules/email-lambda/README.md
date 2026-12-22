@@ -10,5 +10,4 @@ Terraform module for AWS Lambda functions related to sending emails.  These func
 | `main.tf`                       | Main Terraform script of the AWS Lambda email functions module.                              |
 | `var.tf`                        | Variables used in the Terraform AWS Lambda email functions module.                           |
 | `outputs.tf`                    | Output variables from the Terraform AWS Lambda email functions module.                       |
-| `lambda-policy.json`            | IAM policy for the AWS Lambda functions.                                                     |
 | `lambda-role.json`              | IAM assume role policy for the AWS Lambda functions.                                         |

@@ -183,14 +183,6 @@ module "security-group" {
   # Optional arguments
   sg_rules = [
     {
-      # All Inbound traffic
-      type        = "ingress"
-      from_port   = 0
-      to_port     = 0
-      protocol    = "-1"
-      cidr_blocks = local.public_cidr
-    },
-    {
       # All Outbound traffic
       type        = "egress"
       from_port   = 0

@@ -7,6 +7,9 @@ Date: 6/12/2019
 import os
 from utils import aws
 
+# The certificate authorities of RDS in us-east-1, from https://truststore.pki.rds.amazonaws.com
+RDS_CA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rds-ca.pem")
+
 
 def get_connection_url() -> str:
     """
@@ -32,4 +35,5 @@ def get_connection_url() -> str:
     password = secret_map.get("password")
     database = "saintsxctf"
 
-    return f"mysql+pymysql://{username}:{password}@{hostname}/{database}"
+    # With a certificate authority, the connection requires TLS and checks that the server is the RDS host.
+    return f"mysql+pymysql://{username}:{password}@{hostname}/{database}?ssl_ca={RDS_CA_PATH}"

@@ -35,12 +35,6 @@ const config = (env, publicPath) => merge([
           use: 'babel-loader'
         },
         {
-          test: /\.html$/,
-          use: {
-            loader: 'html-loader'
-          }
-        },
-        {
           test: /\.(png|jpg|svg|gif|mp4)$/,
           type: 'asset',
           parser: { dataUrlCondition: { maxSize: 200000 } },

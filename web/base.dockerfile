@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 7/22/2020
 
-FROM node:24-bookworm-slim
+FROM node:24-bookworm
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

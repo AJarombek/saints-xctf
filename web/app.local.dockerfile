@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 7/22/2020
 
-FROM node:24-bookworm-slim AS base
+FROM node:24-bookworm AS base
 
 WORKDIR /src
 

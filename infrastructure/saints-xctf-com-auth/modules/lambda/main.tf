@@ -11,8 +11,9 @@ locals {
   account = "us-east-1:${data.aws_caller_identity.current.account_id}"
 
   # AWS adds a random suffix to the ARN of a secret.
-  auth_secret_arn     = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-auth-${local.env}-*"
-  database_secret_arn = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-rds-${local.env}-secret-*"
+  auth_secret_arn        = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-auth-${local.env}-*"
+  auth_public_secret_arn = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-auth-public-${local.env}-*"
+  database_secret_arn    = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-rds-${local.env}-secret-*"
 }
 
 #-------------------
@@ -91,6 +92,12 @@ resource "aws_lambda_function" "rotate" {
   timeout          = 10
   memory_size      = 128
 
+  environment {
+    variables = {
+      ENV = local.env
+    }
+  }
+
   tags = {
     Name        = "saints-xctf-com-lambda-rotate"
     Environment = local.env
@@ -132,6 +139,11 @@ resource "aws_iam_policy" "rotate-lambda-policy" {
           "secretsmanager:UpdateSecretVersionStage"
         ]
         Resource = local.auth_secret_arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:PutSecretValue"
+        Resource = local.auth_public_secret_arn
       },
       {
         Effect   = "Allow"
@@ -340,7 +352,7 @@ resource "aws_iam_policy" "lambda-policy" {
       {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = local.auth_secret_arn
+        Resource = local.auth_public_secret_arn
       },
       {
         Effect   = "Allow"

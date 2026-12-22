@@ -47,3 +47,18 @@ class TestSecretsManager(unittest.TestCase):
                 ]
             )
         )
+
+    @unittest.skipIf(not prod_env, "Development auth secrets not under test.")
+    def test_auth_secrets_exist(self):
+        """
+        Test that the key pair for signing tokens rotates, and that the public keys have their own secret.
+        """
+        key_pair = self.secrets_manager.describe_secret(
+            SecretId="saints-xctf-auth-prod"
+        )
+        self.assertTrue(key_pair.get("RotationEnabled"))
+
+        public_keys = self.secrets_manager.describe_secret(
+            SecretId="saints-xctf-auth-public-prod"
+        )
+        self.assertEqual("saints-xctf-auth-public-prod", public_keys.get("Name"))

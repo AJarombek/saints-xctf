@@ -38,12 +38,16 @@ def create_key():
 
 class TestTokens(unittest.TestCase):
     key = create_key()
+    previous_key = create_key()
 
     def setUp(self) -> None:
-        public_key = self.key.public_key().public_bytes(
-            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
-        )
-        secret = {'SecretString': json.dumps({'PublicKey': public_key.decode()})}
+        public_keys = [
+            key.public_key().public_bytes(
+                serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+            ).decode()
+            for key in (self.key, self.previous_key)
+        ]
+        secret = {'SecretString': json.dumps({'PublicKeys': public_keys})}
 
         for patcher in (patch('boto3.client'), patch.dict(os.environ, {'ENV': 'test'})):
             mock = patcher.start()
@@ -87,9 +91,16 @@ class TestTokens(unittest.TestCase):
         self.assertEqual('user1', policy['principalId'])
         self.assertEqual({'username': 'user1'}, policy['context'])
 
+    def test_token_from_before_rotation(self) -> None:
+        policy, valid = self.check(self.token(key=self.previous_key))
+
+        self.assertTrue(valid)
+        self.assertEqual('user1', policy['principalId'])
+
     def test_invalid_tokens(self) -> None:
         tokens = {
             'expired': self.token(exp=int(time.time()) - 60),
+            'expired, from before rotation': self.token(key=self.previous_key, exp=int(time.time()) - 60),
             'other issuer': self.token(iss='example.com'),
             'no issuer': self.token(iss=None),
             'no user': self.token(sub=None),

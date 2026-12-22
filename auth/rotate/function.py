@@ -6,6 +6,7 @@ Date: 5/25/2020
 
 import boto3
 import json
+import os
 from typing import Optional, Tuple
 
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -122,6 +123,9 @@ def finish_secret(secretsmanager: Client, secret_id: str, token: str):
             current_version = version
             break
 
+    # This happens first, so that tokens signed with the new key are accepted right away.
+    publish_public_keys(secretsmanager, secret_id, new_version)
+
     secretsmanager.update_secret_version_stage(
         SecretId=secret_id,
         VersionStage="AWSCURRENT",
@@ -130,6 +134,25 @@ def finish_secret(secretsmanager: Client, secret_id: str, token: str):
     )
 
     print(f"Successfully set AWSCURRENT stage to version {new_version} for secret {secret_id}.")
+
+
+def publish_public_keys(secretsmanager: Client, secret_id: str, token: str):
+    """
+    Store the new and the current public key in their own secret.  Functions that only check tokens read that secret, so
+    they don't need access to the private key.  Tokens signed with the current key stay valid until the next rotation.
+    :param secretsmanager: boto3 client for working with SecretsManager.
+    :param secret_id: ARN of the secret which is being rotated.
+    :param token: Unique identifier of the pending secret version.
+    """
+    pending_dict = get_secret_dict(secretsmanager, secret_id, "AWSPENDING", token)
+    current_dict = get_secret_dict(secretsmanager, secret_id, "AWSCURRENT")
+    public_keys = [secret["PublicKey"] for secret in (pending_dict, current_dict) if "PublicKey" in secret]
+
+    secretsmanager.put_secret_value(
+        SecretId=f"saints-xctf-auth-public-{os.environ['ENV']}",
+        SecretString=json.dumps({"PublicKeys": public_keys})
+    )
+    print("Successfully published the public keys.")
 
 
 def get_secret_dict(secretsmanager: Client, secret_id: str, stage: str, token: Optional[str] = None) -> dict:

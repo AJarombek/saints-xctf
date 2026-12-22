@@ -14,7 +14,7 @@ import CheckBox from '../../shared/CheckBox';
 import { GroupMeta, RootState, TeamMeta } from '../../../redux/types';
 import LoadingSpinner from '../../shared/LoadingSpinner';
 import classNames from 'classnames';
-import { createActivationCode, sendActivationCodeEmail } from '../../../redux/modules/auth';
+import { createActivationCode, CreateActivationCodeResult } from '../../../redux/modules/auth';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 import AlertPopup from '../../shared/AlertPopup';
 
@@ -37,7 +37,6 @@ const SendActivationCode: React.FunctionComponent<Props> = ({ groupId }) => {
   const [emailStatus, setEmailStatus] = useState<ImageInputStatus>(ImageInputStatus.NONE);
   const [approval, setApproval] = useState(false);
   const [sending, setSending] = useState(false);
-  const [activationCode, setActivationCode] = useState<string>(null);
   const [activationCodeSentEmail, setActivationCodeSentEmail] = useState<string>(null);
   const [errorCreatingActivationCode, setErrorCreatingActivationCode] = useState(false);
   const [errorSendingActivationCodeEmail, setErrorSendingActivationCodeEmail] = useState(false);
@@ -66,34 +65,23 @@ const SendActivationCode: React.FunctionComponent<Props> = ({ groupId }) => {
   };
 
   const onReset = (): void => {
-    setActivationCode(null);
     setApproval(false);
     setEmail('');
     setEmailStatus(ImageInputStatus.NONE);
   };
 
-  const onSendActivationCodeEmail = async (email: string, code: string): Promise<void> => {
-    setSending(true);
-    const emailSent = await dispatch(sendActivationCodeEmail(email, `${code}`));
-    setErrorSendingActivationCodeEmail(!emailSent);
-    setSending(false);
-
-    if (emailSent) {
-      setActivationCodeSentEmail(email);
-      onReset();
-    }
-  };
-
   const onSendActivationCode = async (): Promise<void> => {
     setSending(true);
-    const code = await dispatch(createActivationCode(email, groupId));
+    const result = await dispatch(createActivationCode(email, groupId));
+    const { created, emailed } = (result as unknown) as CreateActivationCodeResult;
 
-    if (code) {
-      setActivationCode(`${code}`);
-      await onSendActivationCodeEmail(email, `${code}`);
-    } else {
-      setErrorCreatingActivationCode(true);
-      setSending(false);
+    setErrorCreatingActivationCode(!created);
+    setErrorSendingActivationCodeEmail(created && !emailed);
+    setSending(false);
+
+    if (emailed) {
+      setActivationCodeSentEmail(email);
+      onReset();
     }
   };
 
@@ -154,7 +142,7 @@ const SendActivationCode: React.FunctionComponent<Props> = ({ groupId }) => {
           onClose={(): void => setErrorSendingActivationCodeEmail(false)}
           closeable={true}
           retryable={true}
-          onRetry={(): Promise<void> => onSendActivationCodeEmail(email, activationCode)}
+          onRetry={onSendActivationCode}
         />
       )}
       {!!activationCodeSentEmail && (

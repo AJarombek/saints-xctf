@@ -28,7 +28,7 @@ describe('RegisterComplete Snapshot Tests', () => {
       .create(
         <MemoryRouter>
           <Provider store={store}>
-            <RegisterComplete registration={{}} />
+            <RegisterComplete />
           </Provider>
         </MemoryRouter>
       )

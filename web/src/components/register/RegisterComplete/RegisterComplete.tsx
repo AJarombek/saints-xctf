@@ -4,45 +4,17 @@
  * @since 2/23/2021
  */
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { useDispatch } from 'react-redux';
-import { RegistrationState } from '../../../redux/types';
 import { useNavigate } from 'react-router-dom';
-import { sendWelcomeEmail } from '../../../redux/modules/registration';
-
-interface Props {
-  registration: RegistrationState;
-}
 
 const useStyles = createUseStyles(styles);
 
-const RegisterComplete: React.FunctionComponent<Props> = ({ registration }) => {
+const RegisterComplete: React.FunctionComponent = () => {
   const classes = useStyles();
 
   const navigate = useNavigate();
-
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    if (
-      !registration.welcomeEmail?.emailed &&
-      !registration.welcomeEmail?.isFetching &&
-      !registration.welcomeEmail?.serverError
-    ) {
-      dispatch(sendWelcomeEmail(registration.email, registration.first, registration.last, registration.username));
-    }
-  }, [
-    dispatch,
-    registration.email,
-    registration.first,
-    registration.last,
-    registration.username,
-    registration.welcomeEmail?.emailed,
-    registration.welcomeEmail?.isFetching,
-    registration.welcomeEmail?.serverError,
-  ]);
 
   return (
     <div className={classes.registerComplete} data-cypress="registerComplete">

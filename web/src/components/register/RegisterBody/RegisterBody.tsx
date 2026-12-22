@@ -25,7 +25,7 @@ const RegisterBody: React.FunctionComponent<Props> = ({ stage }) => {
       case 1:
         return <RegisterCredentials registration={registration} />;
       case 2:
-        return <RegisterComplete registration={registration} />;
+        return <RegisterComplete />;
       default:
         return <RegisterPersonalInfo registration={registration} />;
     }

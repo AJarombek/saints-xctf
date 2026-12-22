@@ -65,7 +65,6 @@ describe('Register Mock E2E Tests', () => {
 
     cy.get('.aj-contained-button > button').contains('Register').click();
     cy.wait('@userPostSuccessRoute');
-    cy.wait('@welcomeEmailSuccessFnRoute');
 
     cy.getDataCy('registerComplete').should('exist');
     cy.getDataCy('registerComplete')

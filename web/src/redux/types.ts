@@ -50,7 +50,6 @@ export type NotificationsState = {
   lastUpdated?: number;
   serverError?: string;
   items?: Notification[];
-  newNotification: NewNotification;
   updateNotifications: UpdateNotifications;
 };
 
@@ -407,10 +406,6 @@ export type Notification = {
   viewed: string;
   description?: string;
 };
-
-export interface NewNotification extends Meta {
-  created?: boolean;
-}
 
 export type UpdateNotifications = {
   [key: string]: UpdateNotification;

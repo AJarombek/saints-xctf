@@ -711,6 +711,25 @@ def group_members_by_group_id_and_username_put(
     status = group_member_data.get("status")
     user = group_member_data.get("user")
 
+    error = None
+
+    if status not in ("accepted", "pending") or user not in ("admin", "user"):
+        error = "'status' must be 'accepted' or 'pending', and 'user' must be 'admin' or 'user'."
+    elif GroupMemberDao.get_group_member(int(group_id), username) is None:
+        error = f"User {username} is not a member of the group with id {group_id}."
+
+    if error:
+        response = jsonify(
+            {
+                "self": f"/v2/groups/members/{group_id}/{username}",
+                "updated": False,
+                "group_member": None,
+                "error": error,
+            }
+        )
+        response.status_code = 400
+        return response
+
     is_updated = GroupMemberDao.update_group_member(
         int(group_id), username, status, user
     )

@@ -34,6 +34,21 @@ class GroupMemberDao:
         )
 
     @staticmethod
+    def is_admin(group_id: int, username: str) -> bool:
+        """
+        Determine if a user is an accepted admin of a group.
+        :param group_id: Unique id of a group.
+        :param username: Unique identifier for the user.
+        :return: True if the user is an admin, False otherwise.
+        """
+        member = GroupMemberDao.get_group_member(group_id, username)
+        return (
+            member is not None
+            and member.user == "admin"
+            and member.status == "accepted"
+        )
+
+    @staticmethod
     def get_group_member_by_group_name(
         team_name: str, group_name: str, username: str
     ) -> GroupMember:

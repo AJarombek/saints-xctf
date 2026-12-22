@@ -26,6 +26,7 @@ from model.LogData import LogData
 from model.CommentData import CommentData
 from utils.logs import to_miles, calculate_mile_pace
 from utils.jwt import get_claims
+from utils.notifications import notify_log
 
 log_route = Blueprint("log_route", __name__, url_prefix="/v2/logs")
 
@@ -263,6 +264,8 @@ def logs_post() -> Response:
         if log_dict.get("pace") is not None:
             log_dict["pace"] = str(log_dict["pace"])
 
+        notify_log(log_added.log_id, jwt_username, log_added.description)
+
         response = jsonify({"self": "/v2/logs", "added": True, "log": log_dict})
         response.status_code = 200
         return response
@@ -376,6 +379,8 @@ def log_by_id_put(log_id) -> Response:
         new_log.miles = to_miles(new_log.metric, new_log.distance)
         new_log.pace = calculate_mile_pace(new_log.miles, new_log.time)
 
+    old_description = old_log.description
+
     if old_log != new_log:
         new_log.modified_date = datetime.now()
         new_log.modified_app = "saints-xctf-api"
@@ -393,6 +398,13 @@ def log_by_id_put(log_id) -> Response:
                 log_dict["time"] = str(log_dict["time"])
             if log_dict.get("pace") is not None:
                 log_dict["pace"] = str(log_dict["pace"])
+
+            notify_log(
+                updated_log.log_id,
+                jwt_username,
+                updated_log.description,
+                old_description,
+            )
 
             response = jsonify(
                 {"self": f"/v2/logs/{log_id}", "updated": True, "log": log_dict}

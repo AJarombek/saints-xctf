@@ -1,4 +1,4 @@
-Route to retrieve all notifications in the database.
+Route to retrieve all notifications of the signed in user.
 ---
 produces:
   - application/json

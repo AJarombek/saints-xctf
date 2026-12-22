@@ -11,8 +11,6 @@ Files
 +====================================+===========================================================================================+
 | ``notificationsGet.yml``           | Open API documentation for ``/v2/notifications`` GET.                                     |
 +------------------------------------+-------------------------------------------------------------------------------------------+
-| ``notificationPost.yml``           | Open API documentation for ``/v2/notifications`` POST.                                    |
-+------------------------------------+-------------------------------------------------------------------------------------------+
 | ``notificationGet.yml``            | Open API documentation for ``/v2/notifications/{notification_id}`` GET.                   |
 +------------------------------------+-------------------------------------------------------------------------------------------+
 | ``notificationPut.yml``            | Open API documentation for ``/v2/notifications/{notification_id}`` PUT.                   |

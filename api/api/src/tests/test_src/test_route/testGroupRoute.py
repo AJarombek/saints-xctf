@@ -622,6 +622,28 @@ class TestGroupRoute(TestSuite):
         self.assertEqual("admin", group_member.get("user"))
         self.assertEqual("andy", group_member.get("username"))
 
+    def test_group_members_by_group_id_and_username_put_route_400_invalid(self) -> None:
+        """
+        Prove that an admin can only set known values, and only for users who are members of the group.
+        """
+        cases = {
+            "status": ("dotty", {"status": "invited", "user": "user"}),
+            "user": ("dotty", {"status": "accepted", "user": "owner"}),
+            "missing": ("dotty", {"status": "accepted"}),
+            "not a member": ("grandma", {"status": "accepted", "user": "user"}),
+        }
+
+        for name, (username, body) in cases.items():
+            with self.subTest(name):
+                response: Response = self.client.put(
+                    f"/v2/groups/members/3/{username}",
+                    data=json.dumps(body),
+                    content_type="application/json",
+                    headers={"Authorization": f"Bearer {self.jwt}"},
+                )
+                self.assertEqual(400, response.status_code)
+                self.assertFalse(response.get_json().get("updated"))
+
     def test_group_members_by_group_id_and_username_put_route_forbidden(self) -> None:
         """
         Test performing a forbidden HTTP PUT request on the '/v2/groups/members/<group_id>/<username>' route.

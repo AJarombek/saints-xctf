@@ -1,5 +1,5 @@
 """
-Notification routes in the SaintsXCTF API.  Used for retrieving, creating, updating and deleting notifications for
+Notification routes in the SaintsXCTF API.  Used for retrieving, updating and deleting notifications for
 comments on logs, references, and group member requests.
 Author: Andrew Jarombek
 Date: 8/6/2019
@@ -30,7 +30,7 @@ notification_route = Blueprint(
 )
 
 
-@notification_route.route("", methods=["GET", "POST"])
+@notification_route.route("", methods=["GET"])
 @auth_required()
 def notifications_redirect() -> Response:
     """
@@ -41,29 +41,20 @@ def notifications_redirect() -> Response:
         """[GET] /v2/notifications"""
         return redirect(url_for("notification_route.notifications"), code=302)
 
-    if request.method == "POST":
-        """[POST] /v2/notifications"""
-        return redirect(url_for("notification_route.notifications"), code=307)
-
     return abort(404)
 
 
-@notification_route.route("/", methods=["GET", "POST"])
+@notification_route.route("/", methods=["GET"])
 @auth_required()
 @swag_from("swagger/notificationRoute/notificationsGet.yml", methods=["GET"])
-@swag_from("swagger/notificationRoute/notificationPost.yml", methods=["POST"])
 def notifications() -> Response:
     """
-    Endpoints for retrieving all the notifications and creating new notifications.
+    Endpoint for retrieving the notifications of the signed in user.
     :return: JSON representation of notifications and relevant metadata.
     """
     if request.method == "GET":
         """[GET] /v2/notifications/"""
         return notifications_get()
-
-    if request.method == "POST":
-        """[POST] /v2/notifications/"""
-        return notification_post()
 
     return abort(404)
 
@@ -126,10 +117,12 @@ def notification_links() -> Response:
 
 def notifications_get() -> Response:
     """
-    Retrieve all the notifications in the database.
+    Retrieve all the notifications of the signed in user.
     :return: A response object for the GET API request.
     """
-    notifications_data = NotificationDao.get_notifications()
+    notifications_data = NotificationDao.get_notifications(
+        username=get_claims(request).get("sub")
+    )
 
     if notifications_data is None:
         response = jsonify(
@@ -155,86 +148,6 @@ def notifications_get() -> Response:
     return response
 
 
-def notification_post() -> Response:
-    """
-    Create a new notification for a user.
-    :return: A response object for the POST API request.
-    """
-    notification_data: dict = request.get_json(silent=True)
-
-    if notification_data is None:
-        response = jsonify(
-            {
-                "self": "/v2/notifications",
-                "added": False,
-                "notification": None,
-                "error": "the request body isn't populated",
-            }
-        )
-        response.status_code = 400
-        return response
-
-    notification_to_add = Notification(notification_data)
-
-    if None in [notification_to_add.username, notification_to_add.description]:
-        response = jsonify(
-            {
-                "self": "/v2/notifications",
-                "added": False,
-                "notification": None,
-                "error": "'username' and 'description' are required fields",
-            }
-        )
-        response.status_code = 400
-        return response
-
-    notification_to_add.time = datetime.now()
-    notification_to_add.viewed = "N"
-
-    notification_to_add.created_date = datetime.now()
-    notification_to_add.created_app = "saints-xctf-api"
-    notification_to_add.created_user = None
-    notification_to_add.modified_date = None
-    notification_to_add.modified_app = None
-    notification_to_add.modified_user = None
-    notification_to_add.deleted_date = None
-    notification_to_add.deleted_app = None
-    notification_to_add.deleted_user = None
-    notification_to_add.deleted = False
-
-    notification_added_successfully = NotificationDao.add_notification(
-        new_notification=notification_to_add
-    )
-
-    if notification_added_successfully:
-        notification_added = NotificationDao.get_notification_by_id(
-            notification_to_add.notification_id
-        )
-        notification_dict = NotificationData(notification_added).__dict__
-        notification_dict["time"] = str(notification_dict["time"])
-
-        response = jsonify(
-            {
-                "self": "/v2/notifications",
-                "added": True,
-                "notification": notification_dict,
-            }
-        )
-        response.status_code = 200
-        return response
-
-    response = jsonify(
-        {
-            "self": "/v2/notifications",
-            "added": False,
-            "notification": None,
-            "error": "failed to create a new notification",
-        }
-    )
-    response.status_code = 500
-    return response
-
-
 def notification_by_id_get(notification_id) -> Response:
     """
     Retrieve a notification based on its identifier.
@@ -245,7 +158,7 @@ def notification_by_id_get(notification_id) -> Response:
         notification_id=notification_id
     )
 
-    if notification is None:
+    if notification is None or notification.username != get_claims(request).get("sub"):
         response = jsonify(
             {
                 "self": f"/v2/notifications/{notification_id}",
@@ -520,12 +433,7 @@ def notification_links_get() -> Response:
                 {
                     "link": "/v2/notifications",
                     "verb": "GET",
-                    "description": "Get all the user notifications in the database.",
-                },
-                {
-                    "link": "/v2/notifications",
-                    "verb": "POST",
-                    "description": "Create a new user notification.",
+                    "description": "Get all the notifications of the signed in user.",
                 },
                 {
                     "link": "/v2/notifications/<notification_id>",

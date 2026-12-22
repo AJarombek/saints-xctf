@@ -339,7 +339,7 @@ export function registerCredentials(
         const { response } = error as AxiosError;
         const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-        if (response.status === 400) {
+        if (response.status === 400 || response.status === 409) {
           dispatch(registerCredentialsFailure('VALIDATION ERROR', serverError));
         } else if (response?.status !== 403) {
           dispatch(registerCredentialsFailure('INTERNAL ERROR', serverError));

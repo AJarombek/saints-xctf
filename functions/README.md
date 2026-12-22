@@ -50,6 +50,7 @@ terraform apply
 > Release Date: December 22nd, 2026
 
 * All functions run on Node.js 24 with version 3 of the AWS SDK.
+* Users can only change their own picture, and only group admins can change a group's picture.
 * Removed the base64 picture upload functions, which the signed URL functions replaced.
 
 **[v2.1.0](https://github.com/AJarombek/saints-xctf-functions/tree/v2.1.0) - New Picture Uploading Approach**

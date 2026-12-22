@@ -36,7 +36,8 @@ resource "aws_lambda_function" "uasset" {
 
   environment {
     variables = {
-      ENV = local.env
+      ENV     = local.env
+      API_URL = var.prod ? "https://api.saintsxctf.com" : "https://dev.api.saintsxctf.com"
     }
   }
 

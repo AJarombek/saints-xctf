@@ -4,6 +4,10 @@
       "presets": ["@babel/preset-env", "@babel/preset-react"],
       "plugins": ["react-hot-loader/babel", "@babel/plugin-transform-runtime", "istanbul"]
     },
+    "production": {
+      "presets": ["@babel/preset-env", "@babel/preset-react"],
+      "plugins": ["@babel/plugin-transform-runtime"]
+    },
     "test": {
       "presets": ["@babel/preset-env", "@babel/preset-react", "@babel/preset-typescript"],
       "plugins": ["react-hot-loader/babel", "@babel/plugin-transform-runtime"]

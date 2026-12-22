@@ -10,12 +10,12 @@ provider "aws" {
 }
 
 terraform {
-  required_version = "~> 1.6.6"
+  required_version = "~> 1.14.5"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.34.0"
+      version = "~> 6.0"
     }
   }
 
@@ -39,6 +39,11 @@ data "aws_caller_identity" "current" {}
 
 data "aws_acm_certificate" "wildcard-saintsxctf-com-cert" {
   domain = "*.saintsxctf.com"
+}
+
+# Sends X-Content-Type-Options: nosniff, among others, so that browsers never treat an uploaded file as a page or script.
+data "aws_cloudfront_response_headers_policy" "security-headers" {
+  name = "Managed-SecurityHeadersPolicy"
 }
 
 data "aws_route53_zone" "saintsxctf" {
@@ -141,6 +146,8 @@ resource "aws_cloudfront_distribution" "uasset-saintsxctf-distribution" {
   price_class = "PriceClass_100"
 
   default_cache_behavior {
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security-headers.id
+
     # Which HTTP verbs CloudFront processes
     allowed_methods = ["HEAD", "GET", "OPTIONS"]
 

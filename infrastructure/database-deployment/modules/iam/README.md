@@ -1,11 +1,11 @@
 ### Overview
 
-Module for IAM roles and policies used by the database deployment AWS Lambda function.
+Module for the IAM role the `saints-xctf-database` repository's GitHub Actions workflow assumes with OIDC.  Only runs
+on the `main` branch can assume it.
 
 ### Files
 
-| Filename                  | Description                                                                 |
-|---------------------------|-----------------------------------------------------------------------------|
-| `main.tf`                 | Main Terraform file that creates IAM roles and policies.                    |
-| `policy.json`             | IAM policy JSON document.                                                   |
-| `assume-role-policy.json` | IAM assume role policy JSON document.                                       |
+| Filename  | Description                                                                         |
+|-----------|-------------------------------------------------------------------------------------|
+| `main.tf` | IAM role and policy for uploading a SQL script and running the ECS task.            |
+| `var.tf`  | ARNs and names of the S3 bucket and ECS resources the policy grants access to.     |

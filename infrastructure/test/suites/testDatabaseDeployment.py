@@ -9,13 +9,11 @@ import os
 
 import boto3
 from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.lambda_ import Client as LambdaClient
+from boto3_type_annotations.ecs import Client as ECSClient
 from boto3_type_annotations.iam import Client as IAMClient
-from boto3_type_annotations.cloudwatch import Client as CloudWatchClient
-from boto3_type_annotations.ec2 import Client as EC2Client
 
 from aws_test_functions.IAM import IAM
-from aws_test_functions.Lambda import Lambda
+from aws_test_functions.SecurityGroup import SecurityGroup
 from aws_test_functions.VPC import VPC
 
 try:
@@ -29,143 +27,83 @@ class TestDatabaseDeployment(unittest.TestCase):
         """
         Perform set-up logic before executing any unit tests
         """
-        self.aws_lambda: LambdaClient = boto3.client("lambda")
+        self.ecs: ECSClient = boto3.client("ecs")
         self.iam: IAMClient = boto3.client("iam")
-        self.cloudwatch_event: CloudWatchClient = boto3.client("events")
-        self.ec2: EC2Client = boto3.client("ec2")
         self.s3: S3Client = boto3.client("s3")
 
         self.prod_env = prod_env
         self.bucket_name = "saints-xctf-database-deployments"
+        self.name = "saints-xctf-database-deployment"
 
-    @unittest.skipIf(
-        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
-    )
-    def test_deployment_lambda_function_exists(self) -> None:
+    def test_deployment_cluster_exists(self) -> None:
         """
-        Test that an AWS Lambda function for RDS script deployments exists as expected.
-        :return: True if the function exists, False otherwise
+        Test that an ECS cluster for running SQL script deployments exists.
         """
-        if self.prod_env:
-            function_name = "SaintsXCTFDatabaseDeploymentPROD"
-        else:
-            function_name = "SaintsXCTFDatabaseDeploymentDEV"
+        clusters = self.ecs.describe_clusters(clusters=[self.name]).get("clusters")
+        self.assertEqual(1, len(clusters))
+        self.assertEqual("ACTIVE", clusters[0].get("status"))
 
-        lambda_function = self.aws_lambda.get_function(FunctionName=function_name)
+    def test_deployment_task_definition(self) -> None:
+        """
+        Test that the ECS task definition that runs a SQL script uses Fargate and the MySQL client image.
+        """
+        task_definition = self.ecs.describe_task_definition(
+            taskDefinition=self.name
+        ).get("taskDefinition")
+        container = task_definition.get("containerDefinitions")[0]
 
+        self.assertEqual(["FARGATE"], task_definition.get("requiresCompatibilities"))
+        self.assertEqual("awsvpc", task_definition.get("networkMode"))
+        self.assertEqual(
+            "public.ecr.aws/docker/library/mysql:8.4", container.get("image")
+        )
+        self.assertEqual(
+            {"DB_USERNAME", "MYSQL_PWD"},
+            {secret.get("name") for secret in container.get("secrets")},
+        )
+
+    def test_deployment_task_execution_role_policies(self) -> None:
+        """
+        Test that the ECS task's execution role can pull its image, write logs and read the database credentials.
+        """
+        role_name = f"{self.name}-task-execution-role"
+        self.assertTrue(IAM.iam_role_exists(role_name=role_name))
+
+        policies = self.iam.list_attached_role_policies(RoleName=role_name).get(
+            "AttachedPolicies"
+        )
+        self.assertEqual(
+            {"AmazonECSTaskExecutionRolePolicy", f"{self.name}-secret-access"},
+            {policy.get("PolicyName") for policy in policies},
+        )
+
+    def test_github_deploy_role_trusts_main_branch(self) -> None:
+        """
+        Test that only the saints-xctf-database repository's main branch can assume the GitHub Actions deploy role.
+        """
+        role_name = "saints-xctf-database-github-deploy"
+        role = self.iam.get_role(RoleName=role_name).get("Role")
+        condition = (
+            role.get("AssumeRolePolicyDocument").get("Statement")[0].get("Condition")
+        )
+
+        self.assertEqual(
+            "repo:AJarombek/saints-xctf-database:ref:refs/heads/main",
+            condition.get("StringEquals").get(
+                "token.actions.githubusercontent.com:sub"
+            ),
+        )
         self.assertTrue(
-            all(
-                [
-                    lambda_function.get("Configuration").get("FunctionName")
-                    == function_name,
-                    lambda_function.get("Configuration").get("Runtime") == "python3.8",
-                    lambda_function.get("Configuration").get("Handler")
-                    == "lambda.deploy",
-                ]
-            )
+            IAM.iam_policy_attached_to_role(role_name=role_name, policy_name=role_name)
         )
 
-    @unittest.skipIf(
-        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
-    )
-    def test_deployment_lambda_function_in_vpc(self) -> None:
+    def test_deployment_security_group_in_vpc(self) -> None:
         """
-        Test that an AWS Lambda function for RDS database deployments exists in the proper VPC.
+        Test that the ECS task's security group is in the application VPC, which the database is in.
         """
-        if self.prod_env:
-            function_name = "SaintsXCTFDatabaseDeploymentPROD"
-        else:
-            function_name = "SaintsXCTFDatabaseDeploymentDEV"
-
-        lambda_function = self.aws_lambda.get_function(FunctionName=function_name)
-        lambda_function_vpc_id = (
-            lambda_function.get("Configuration").get("VpcConfig").get("VpcId")
-        )
-
+        security_group = SecurityGroup.get_security_group(f"{self.name}-sg")
         vpc = VPC.get_vpc("application-vpc")
-        vpc_id = vpc.get("VpcId")
-
-        self.assertTrue(vpc_id == lambda_function_vpc_id)
-
-    @unittest.skipIf(
-        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
-    )
-    def test_deployment_lambda_function_in_subnets(self) -> None:
-        """
-        Test that an AWS Lambda function for RDS database deployments exists in the proper subnets.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFDatabaseDeploymentPROD"
-        else:
-            function_name = "SaintsXCTFDatabaseDeploymentDEV"
-
-        self.assertTrue(
-            Lambda.lambda_function_in_subnets(
-                function_name=function_name,
-                subnets=[
-                    "saints-xctf-com-lisag-public-subnet",
-                    "saints-xctf-com-megank-public-subnet",
-                ],
-            )
-        )
-
-    @unittest.skipIf(
-        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
-    )
-    def test_deployment_lambda_function_has_iam_role(self) -> None:
-        """
-        Test that an AWS Lambda function for RDS database deployments has the proper IAM role.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFDatabaseDeploymentPROD"
-        else:
-            function_name = "SaintsXCTFDatabaseDeploymentDEV"
-
-        self.assertTrue(
-            Lambda.lambda_function_has_iam_role(
-                function_name=function_name,
-                role_name="saints-xctf-database-deployment-lambda-role",
-            )
-        )
-
-    def test_deployment_lambda_function_role_exists(self) -> None:
-        """
-        Test that the saints-xctf-database-deployment-lambda-role IAM Role exists
-        """
-        self.assertTrue(
-            IAM.iam_role_exists(role_name="saints-xctf-database-deployment-lambda-role")
-        )
-
-    def test_deployment_lambda_function_policy_attached(self) -> None:
-        """
-        Test that the rds-backup-lambda-policy is attached to the saints-xctf-database-deployment-lambda-role
-        """
-        self.assertTrue(
-            IAM.iam_policy_attached_to_role(
-                role_name="saints-xctf-database-deployment-lambda-role",
-                policy_name="saints-xctf-database-deployment-lambda-policy",
-            )
-        )
-
-    @unittest.skipIf(
-        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
-    )
-    def test_deployment_lambda_function_has_security_group(self) -> None:
-        """
-        Test that the Lambda function deploying SQL scripts an RDS instance has the expected security group.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFDatabaseDeploymentPROD"
-            sg_name = "saints-xctf-prod-database-deployment-security"
-        else:
-            function_name = "SaintsXCTFDatabaseDeploymentDEV"
-            sg_name = "saints-xctf-dev-database-deployment-security"
-
-        self.assertTrue(
-            Lambda.lambda_function_has_security_group(
-                function_name=function_name, sg_name=sg_name
-            )
-        )
+        self.assertEqual(vpc.get("VpcId"), security_group.get("VpcId"))
 
     def test_saints_xctf_database_deployments_s3_bucket_exists(self) -> None:
         """

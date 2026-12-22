@@ -1,6 +1,6 @@
 ### Overview
 
-Module for an S3 bucket which holds database deployment scripts for both *DEV* and *PROD* environments.
+Module for an S3 bucket which holds deployed SQL scripts.
 
 ### Files
 
@@ -8,3 +8,4 @@ Module for an S3 bucket which holds database deployment scripts for both *DEV* a
 |---------------------------|-----------------------------------------------------------------------------|
 | `main.tf`                 | Main Terraform file that creates an S3 bucket.                              |
 | `policy.json`             | S3 bucket policy JSON document.                                             |
+| `outputs.tf`              | The bucket's ARN.                                                           |

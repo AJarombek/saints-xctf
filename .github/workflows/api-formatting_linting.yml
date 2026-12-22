@@ -21,6 +21,9 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   linting_formatting:
     runs-on: ubuntu-latest
@@ -29,10 +32,10 @@ jobs:
       - run: echo "Job running on a ${{ runner.os }} server"
 
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Black formatting dry run
-        uses: psf/black@26.12.0
+        uses: psf/black@d90b523343f036139c25bec90a5f3cc13945b33f # 26.12.0
         with:
           options: "--check"
           src: "./api/api/src"
@@ -43,7 +46,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Pylint & Pipenv
         run: |

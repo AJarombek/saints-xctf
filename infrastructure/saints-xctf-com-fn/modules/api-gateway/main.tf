@@ -125,6 +125,7 @@ resource "aws_iam_role_policy_attachment" "auth-invocation-role-policy-attachmen
 resource "aws_api_gateway_domain_name" "saints-xctf-com-fn-domain" {
   domain_name     = local.domain_name
   certificate_arn = data.aws_acm_certificate.saints-xctf-wildcard-cert.arn
+  security_policy = "TLS_1_2"
 }
 
 resource "aws_api_gateway_base_path_mapping" "saints-xctf-com-fn-base" {

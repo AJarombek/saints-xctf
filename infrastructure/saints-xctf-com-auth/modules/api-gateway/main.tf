@@ -60,6 +60,7 @@ resource "aws_api_gateway_stage" "saints-xctf-com-auth-stage" {
 resource "aws_api_gateway_domain_name" "saints-xctf-com-auth-domain" {
   domain_name     = local.domain_name
   certificate_arn = data.aws_acm_certificate.saints-xctf-wildcard-cert.arn
+  security_policy = "TLS_1_2"
 }
 
 resource "aws_api_gateway_base_path_mapping" "saints-xctf-com-auth-base" {

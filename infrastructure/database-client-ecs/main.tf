@@ -165,7 +165,7 @@ resource "aws_lb_listener" "https_listener" {
   load_balancer_arn = aws_lb.database_client_alb.arn
   port              = "443"
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-2016-08"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
   certificate_arn   = data.aws_acm_certificate.wildcard_cert.arn
 
   default_action {

@@ -85,3 +85,36 @@ class TestECS(unittest.TestCase):
                 1,
                 f"ECS service '{service}' desired count is less than 1.",
             )
+
+    def test_https_listener_requires_tls_1_2(self):
+        alb = self.elbv2.describe_load_balancers(Names=["saintsxctf-alb"])[
+            "LoadBalancers"
+        ][0]
+        listeners = self.elbv2.describe_listeners(
+            LoadBalancerArn=alb["LoadBalancerArn"]
+        )["Listeners"]
+        policies = [
+            listener["SslPolicy"]
+            for listener in listeners
+            if listener["Protocol"] == "HTTPS"
+        ]
+        self.assertTrue(policies, "The load balancer has no HTTPS listener.")
+        for policy in policies:
+            self.assertIn("TLS13-1-2", policy)
+
+    def test_tasks_only_accept_traffic_from_load_balancer(self):
+        ec2 = boto3.client("ec2", region_name="us-east-1")
+
+        def security_group(name: str) -> dict:
+            filters = [{"Name": "group-name", "Values": [name]}]
+            return ec2.describe_security_groups(Filters=filters)["SecurityGroups"][0]
+
+        alb_group = security_group("saintsxctf-alb-sg")
+        rules = security_group("saintsxctf-ecs-sg")["IpPermissions"]
+        self.assertEqual(1, len(rules))
+        self.assertEqual((80, 80), (rules[0]["FromPort"], rules[0]["ToPort"]))
+        self.assertEqual([], rules[0]["IpRanges"] + rules[0]["Ipv6Ranges"])
+        self.assertEqual(
+            [alb_group["GroupId"]],
+            [pair["GroupId"] for pair in rules[0]["UserIdGroupPairs"]],
+        )

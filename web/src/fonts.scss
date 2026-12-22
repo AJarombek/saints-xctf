@@ -1,0 +1,147 @@
+/*
+ * Global fonts and corresponding mixins for the entire application
+ * @author Andrew Jarombek
+ * @since 1/17/2020
+ */
+
+// Font Faces
+@font-face {
+  font-family: Longway;
+  src: url("https://global.jarombek.io/fonts/Longway-Regular.otf") format("opentype");
+}
+
+@font-face {
+  font-family: Allura;
+  src: url("https://global.jarombek.io/fonts/Allura-Regular.otf") format("opentype");
+}
+
+@font-face {
+  font-family: ElegantIcons;
+  src: url("https://global.jarombek.io/fonts/ElegantIcons.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: Roboto-Bold;
+  src: url("https://global.jarombek.io/fonts/Roboto-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: Roboto-Regular;
+  src: url("https://global.jarombek.io/fonts/Roboto-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: Roboto-Thin;
+  src: url("https://global.jarombek.io/fonts/Roboto-Thin.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: RobotoSlab-Bold;
+  src: url("https://global.jarombek.io/fonts/RobotoSlab-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: RobotoSlab-Regular;
+  src: url("https://global.jarombek.io/fonts/RobotoSlab-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: RobotoSlab-Light;
+  src: url("https://global.jarombek.io/fonts/RobotoSlab-Light.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: RobotoSlab-Thin;
+  src: url("https://global.jarombek.io/fonts/RobotoSlab-Thin.ttf") format("truetype");
+}
+
+// Mixins
+@mixin longway {
+  background-color: transparent !important;
+  font: {
+    family: 'Longway', Helvetica, sans-serif !important;
+    weight: normal;
+    style: normal;
+  };
+}
+
+@mixin allura {
+  background-color: transparent !important;
+  font: {
+    family: 'Allura', Helvetica, sans-serif !important;
+    weight: normal;
+    style: normal;
+  };
+}
+
+@mixin elegant-icons {
+  background-color: transparent !important;
+  font: {
+    family: 'ElegantIcons', Helvetica, sans-serif !important;
+    weight: normal;
+    style: normal;
+  };
+}
+
+@mixin roboto-bold {
+  background-color: transparent !important;
+  font: {
+    family: 'Roboto-Bold', Helvetica, sans-serif !important;
+    weight: bold;
+    style: normal;
+  };
+}
+
+@mixin roboto {
+  background-color: transparent !important;
+  font: {
+    family: 'Roboto-Regular', Helvetica, sans-serif !important;
+    weight: normal;
+    style: normal;
+  };
+}
+
+@mixin roboto-thin {
+  background-color: transparent !important;
+  font: {
+    family: 'Roboto-Thin', Helvetica, sans-serif !important;
+    weight: lighter;
+    style: normal;
+  };
+}
+
+@mixin roboto-slab-bold {
+  background-color: transparent !important;
+  font: {
+    family: 'RobotoSlab-Bold', Helvetica, serif !important;
+    weight: bold;
+    style: normal;
+  };
+}
+
+@mixin roboto-slab {
+  background-color: transparent !important;
+  font: {
+    family: 'RobotoSlab-Regular', Helvetica, serif !important;
+    weight: normal;
+    style: normal;
+  };
+}
+
+@mixin roboto-slab-light {
+  background-color: transparent !important;
+  font: {
+    family: 'RobotoSlab-Light', Helvetica, serif !important;
+    weight: lighter;
+    style: normal;
+  };
+}
+
+@mixin roboto-slab-thin {
+  background-color: transparent !important;
+  font: {
+    family: 'RobotoSlab-Thin', Helvetica, serif !important;
+    weight: normal;
+    style: normal;
+  };
+}

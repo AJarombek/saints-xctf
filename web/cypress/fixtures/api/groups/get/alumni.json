@@ -1,0 +1,13 @@
+{
+  "group": {
+    "deleted": false,
+    "description": "St. Lawrence Cross Country and Track & Field Alumni",
+    "group_name": "alumni",
+    "group_title": "Alumni",
+    "grouppic": null,
+    "grouppic_name": "picture.png",
+    "id": 1,
+    "week_start": "sunday"
+  },
+  "self": "/v2/groups/1"
+}

@@ -31,6 +31,43 @@ enum StubHttpStatus: String, CaseIterable, Identifiable {
 
 class Stubs {
     let server = HttpServer()
+    let authServer = HttpServer()
+    
+    /**
+     Start the stubs of the API and the auth service.  The user 'andy' is able to sign in.
+     */
+    func start() throws {
+        try server.start(9080)
+        try authServer.start(9081)
+        
+        authServer.post["/token"] = { _ in .ok(.json(["result": "header.payload.signature"] as AnyObject)) }
+        stubRequest(path: "/v2/users/andy", jsonData: UserStubs().andyData)
+    }
+    
+    func stop() {
+        server.stop()
+        authServer.stop()
+    }
+    
+    /**
+     Stub the range view of a user for any dates.  There is one activity, on the first day that's asked for.
+     */
+    func stubRangeView(username: String, miles: Double) {
+        server.get["/v2/range_view/user/\(username)/r/:start/:end"] = { request in
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.dateFormat = "yyyy-MM-dd"
+            
+            guard let start = formatter.date(from: request.params[":start"] ?? "") else {
+                return .badRequest(nil)
+            }
+            
+            formatter.dateFormat = "E, dd MMM yyyy HH:mm:ss 'GMT'"
+            let activity: [String: Any] = ["date": formatter.string(from: start), "feel": 7, "miles": miles]
+            return .ok(.json(["range_view": [activity]] as AnyObject))
+        }
+    }
     
     func stubRequest(path: String, jsonData: Data, verb: StubHttpVerb = .get, status: StubHttpStatus = .ok) {
         guard let json = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers) else {

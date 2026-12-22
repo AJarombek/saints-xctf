@@ -154,17 +154,17 @@ class SignUpViewController: UIViewController {
             }
             
             // Password Validation
-            if (passwordString.count >= 6) {
+            if (passwordString.count >= 8) {
                 
                 password.changeStyle(.valid)
             } else {
                 password.changeStyle(.error)
-                signUpError.text = "Invalid Password (Must Contain 6 or More Characters)"
+                signUpError.text = "Invalid Password (Must Contain 8 or More Characters)"
                 return
             }
             
             // Confirm Password Validation
-            if (confirmPasswordString.count >= 6 && passwordString == confirmPasswordString) {
+            if (confirmPasswordString.count >= 8 && passwordString == confirmPasswordString) {
                 
                 confirmPassword.changeStyle(.valid)
             } else {
@@ -189,47 +189,16 @@ class SignUpViewController: UIViewController {
                 return
             }
             
-            // First we must check to see if this Username has already been taken
-            APIClient.userGetRequest(withUsername: usernameString, fromController: self) {
-                (user) -> Void in
-                
-                if user.username == usernameString {
-                    self.signUpError.text = "Username Already Exists"
-                    return
-                }
-                
-                os_log("Username %@ is Available.  Checking Activation Code...", log: self.logTag,
-                       type: .debug, user.username)
-                
-                // Validate the activation code
-                APIClient.activationCodeGetRequest(withCode: activationCodeString, fromController: self) {
-                    (activationcode) -> Void in
-                    
-                    if let _: ActivationCode = activationcode {
-                        
-                        os_log("Activation Code Valid.  Adding User to Database",
-                               log: self.logTag, type: .debug)
-                        
-                        // When the activation code is valid, build up a User object for a POST request
-                        let newUser = User()
-                        newUser.username = usernameString
-                        newUser.first = firstNameString
-                        newUser.last = lastNameString
-                        newUser.email = emailString
-                        newUser.password = passwordString
-                        newUser.activation_code = activationCodeString
-                        
-                        // Final call to add the new user
-                        self.addUser(newUser, usernameString)
-                        
-                    } else {
-                        os_log("Invalid Activation Code", log: self.logTag, type: .debug)
-                        self.signUpError.text = "Invalid Activation Code"
-                        self.activationCode.changeStyle(.error)
-                        return
-                    }
-                }
-            }
+            // The API checks the activation code, and that the username and email aren't taken
+            let newUser = User()
+            newUser.username = usernameString
+            newUser.first = firstNameString
+            newUser.last = lastNameString
+            newUser.email = emailString
+            newUser.password = passwordString
+            newUser.activation_code = activationCodeString
+            
+            self.addUser(newUser, usernameString)
             
         } else {
             signUpError.text = "Must Fill In All Forms Inputs"
@@ -244,7 +213,9 @@ class SignUpViewController: UIViewController {
      - username: the username of the user to be added
      */
     func addUser(_ user: User, _ username: String) {
-        APIClient.userPostRequest(withUser: user, fromController: self) {
+        var apiError: String?
+        
+        APIClient.userPostRequest(withUser: user, fromController: self, onError: { apiError = $0 }) {
             (user) -> Void in
             
             // Check that the added user exists and the username is as expected
@@ -263,7 +234,7 @@ class SignUpViewController: UIViewController {
                 
             } else {
                 os_log("User Creation Failed", log: self.logTag, type: .error)
-                self.signUpError.text = "Internal Error.  Try Again."
+                self.signUpError.text = apiError ?? "Internal Error.  Try Again."
                 return
             }
         }

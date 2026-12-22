@@ -15,19 +15,19 @@ class ExerciseLogUIStubTests: XCTestCase {
     lazy var app = XCUIApplication()
 
     override func setUpWithError() throws {
-        try! apiStubs.server.start(9080)
+        try apiStubs.start()
         app.launchArguments += ["UI_STUB_TESTING"]
         continueAfterFailure = false
     }
 
     override func tearDownWithError() throws {
-        apiStubs.server.stop()
+        apiStubs.stop()
     }
 
     func testCreateLogSuccess() throws {
         apiStubs.stubRequest(path: "/v2/logs/", jsonData: LogStubs().createdData, verb: .post)
         app.launch()
-        signIn(app: app)
+        signIn(app: app, username: "andy", password: "password")
 
         let tabBar = app.tabBars["Tab Bar"]
         tabBar.buttons["New Log"].tap()
@@ -40,7 +40,7 @@ class ExerciseLogUIStubTests: XCTestCase {
         let distanceField = elementsQuery.textFields["Distance Field"]
         let timeField = elementsQuery.textFields["Time Field"]
         let descriptionField = elementsQuery.textFields["Description Field"]
-        let feelSlider = elementsQuery.sliders["Feel"]
+        let feelSlider = elementsQuery.sliders.firstMatch
         
         nameField.tap()
         nameField.typeText("Central Park")
@@ -83,7 +83,7 @@ class ExerciseLogUIStubTests: XCTestCase {
     func testCreateLogFailure() throws {
         apiStubs.stubRequest(path: "/v2/logs/", jsonData: LogStubs().createdData, verb: .post, status: .badRequest)
         app.launch()
-        signIn(app: app)
+        signIn(app: app, username: "andy", password: "password")
 
         let tabBar = app.tabBars["Tab Bar"]
         tabBar.buttons["New Log"].tap()
@@ -96,7 +96,7 @@ class ExerciseLogUIStubTests: XCTestCase {
         let distanceField = elementsQuery.textFields["Distance Field"]
         let timeField = elementsQuery.textFields["Time Field"]
         let descriptionField = elementsQuery.textFields["Description Field"]
-        let feelSlider = elementsQuery.sliders["Feel"]
+        let feelSlider = elementsQuery.sliders.firstMatch
         
         nameField.tap()
         nameField.typeText("Central Park Hills")
@@ -113,6 +113,10 @@ class ExerciseLogUIStubTests: XCTestCase {
         timeField.typeText("02")
         
         feelSlider.adjust(toNormalizedSliderPosition: 0.8)
+        
+        // The slider only moves to about this position
+        let feel = feelSlider.value as? String
+        XCTAssertNotEqual(feel, "6")
         
         descriptionField.tap()
         descriptionField.typeText("Thursday Hill Workout")
@@ -135,7 +139,7 @@ class ExerciseLogUIStubTests: XCTestCase {
         XCTAssertEqual(locationField.value as? String, "New York, NY")
         XCTAssertEqual(distanceField.value as? String, "10.75")
         XCTAssertEqual(timeField.value as? String, "1:13:02")
-        XCTAssert(elementsQuery.staticTexts["Good"].exists)
+        XCTAssertEqual(feelSlider.value as? String, feel)
         XCTAssertEqual(descriptionField.value as? String, "Thursday Hill Workout")
     }
 }

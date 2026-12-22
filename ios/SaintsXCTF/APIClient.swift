@@ -24,7 +24,7 @@ class APIClient {
         case .local, .localEmail:
             return "http://localhost:5000"
         case .development:
-            return "http://dev.api.saintsxctf.com"
+            return "https://dev.api.saintsxctf.com"
         case .production:
             return "https://api.saintsxctf.com"
         }
@@ -67,7 +67,7 @@ class APIClient {
                     let userJsonString = String(data: userJson, encoding: String.Encoding.utf8) ?? "{}"
                     
                     if let user: User = Mapper<User>().map(JSONString: userJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, user.toJSONString()!)
+                        os_log("%@", log: APIClient.logTag, type: .debug, user.description)
                         
                         OperationQueue.main.addOperation {
                             completion(user)
@@ -568,112 +568,6 @@ class APIClient {
     }
     
     /**
-     Handle GET Requests for an Activation Code
-     - parameters:
-         - code: a unique code to activate an account
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the GET request is fulfilled
-     */
-    public static func activationCodeGetRequest(
-        withCode code: String,
-        fromController controller: UIViewController?,
-        completion: @escaping (ActivationCode?) -> Void
-    ) {
-        
-        // Create the URL
-        let activationCodeGetEndpoint = "\(apiBaseUrl)/v2/activationcode/\(code)"
-        guard let url = URL(string: activationCodeGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        APIRequest.get(withURL: url, fromController: controller) {
-            (json) -> Void in
-            
-            if let activationcode: ActivationCode = Mapper<ActivationCode>().map(JSONString: json) {
-                os_log("%@", log: APIClient.logTag, type: .debug, activationcode.description)
-                
-                OperationQueue.main.addOperation {
-                    completion(activationcode)
-                }
-            } else {
-                os_log("Activation Code Conversion Failed.", log: APIClient.logTag, type: .error)
-                
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
-        }
-    }
-    
-    /**
-     Handle GET Requests for a Notification
-     - parameters:
-         - notificationId: a unique identifer for a notification
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the GET request is fulfilled
-     */
-    public static func notificationGetRequest(
-        withNotificationId notificationId: Int,
-        fromController controller: UIViewController?,
-        completion: @escaping (Notification) -> Void
-    ) {
-        
-        // Create the URL
-        let notificationGetEndpoint = "\(apiBaseUrl)/v2/notification/\(notificationId)"
-        guard let url = URL(string: notificationGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        APIRequest.get(withURL: url, fromController: controller) {
-            (json) -> Void in
-            
-            if let notification: Notification = Mapper<Notification>().map(JSONString: json) {
-                os_log("%@", log: APIClient.logTag, type: .debug, notification.description)
-                
-                OperationQueue.main.addOperation {
-                    completion(notification)
-                }
-            } else {
-                os_log("Notification Conversion Failed.", log: APIClient.logTag, type: .error)
-            }
-        }
-    }
-    
-    /**
-     Handle a GET Request for all the notifications in the database
-     - parameters:
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the GET request is fulfilled
-     */
-    public static func notificationsGetRequest(
-        fromController controller: UIViewController?,
-        completion: @escaping ([Notification]) -> Void
-    ) {
-        
-        let notificationsGetEndpoint = "\(apiBaseUrl)/v2/notifications"
-        guard let url = URL(string: notificationsGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        APIRequest.get(withURL: url, fromController: controller) {
-            (json) -> Void in
-            
-            if let notifications: Array<Notification> = Mapper<Notification>().mapArray(JSONString: json) {
-                os_log("%@", log: APIClient.logTag, type: .debug, notifications)
-                
-                OperationQueue.main.addOperation {
-                    completion(notifications)
-                }
-            } else {
-                os_log("Notifications Conversion Failed.", log: APIClient.logTag, type: .error)
-            }
-        }
-    }
-    
-    /**
      Handle GET Requests for a Log Feed
      - parameters:
          - paramType: the grouping of logs to return (ex. user, group)
@@ -795,15 +689,17 @@ class APIClient {
      - parameters:
          - user: an object representing the user to create on the server
          - controller: UI Controller that the API request originates from
+         - onError: Callback function which is invoked with the API's error message, if there is one
          - completion:  Callback function which is invoked once the POST request is fulfilled
      */
     public static func userPostRequest(
         withUser user: User,
         fromController controller: UIViewController?,
+        onError: @escaping (String?) -> Void,
         completion: @escaping (User?) -> Void
     ) {
         
-        let usersPostEndpoint = "\(apiBaseUrl)/v2/users"
+        let usersPostEndpoint = "\(apiBaseUrl)/v2/users/"
         guard let url = URL(string: usersPostEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
@@ -812,22 +708,17 @@ class APIClient {
         // Convert the User to a JSON string
         let userJSON = Mapper().toJSONString(user, prettyPrint: false)
         
-        APIRequest.post(withURL: url, andJson: userJSON ?? "", fromController: controller) {
+        APIRequest.post(
+            withURL: url,
+            andJson: userJSON ?? "",
+            fromController: controller,
+            authRequired: false,
+            onError: onError
+        ) {
             (json) -> Void in
             
-            if let user: User = Mapper<User>().map(JSONString: json ?? "") {
-                os_log("%@", log: APIClient.logTag, type: .debug, user.description)
-                
-                OperationQueue.main.addOperation {
-                    completion(user)
-                }
-            } else {
-                os_log("User Conversion Failed.", log: APIClient.logTag, type: .error)
-                
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+            let body = try? JSONSerialization.jsonObject(with: Data((json ?? "").utf8)) as? [String: Any]
+            completion(Mapper<User>().map(JSONObject: body?["user"]))
         }
     }
     
@@ -947,78 +838,6 @@ class APIClient {
         }
     }
     
-    /**
-     Handle POST Requests for an Activation Code
-     - parameters:
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the POST request is fulfilled
-     */
-    public static func activationCodePostRequest(
-        fromController controller: UIViewController?,
-        completion: @escaping (ActivationCode?
-    ) -> Void) {
-        
-        let activationCodePostEndpoint = "\(apiBaseUrl)/v2/activationcode"
-        guard let url = URL(string: activationCodePostEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        APIRequest.post(withURL: url, andJson: "", fromController: controller) {
-            (json) -> Void in
-            
-            if let activationcode: ActivationCode = Mapper<ActivationCode>().map(JSONString: json ?? "") {
-                os_log("%@", log: APIClient.logTag, type: .debug, activationcode.description)
-                
-                OperationQueue.main.addOperation {
-                    completion(activationcode)
-                }
-            } else {
-                os_log("Activation Code Conversion Failed.", log: APIClient.logTag, type: .error)
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
-        }
-    }
-    
-    /**
-     Handle POST Requests for a Notification
-     - parameters:
-         - notification: an object representing the notification to create on the server
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the POST request is fulfilled
-     */
-    public static func notificationPostRequest(
-        withNotification notification: Notification,
-        fromController controller: UIViewController?,
-        completion: @escaping (Notification) -> Void
-    ) {
-        
-        let notificationPostEndpoint = "\(apiBaseUrl)/v2/notification"
-        guard let url = URL(string: notificationPostEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        // Convert the Notification to a JSON string
-        let notificationJSON = Mapper().toJSONString(notification, prettyPrint: false)
-        
-        APIRequest.post(withURL: url, andJson: notificationJSON ?? "", fromController: controller) {
-            (json) -> Void in
-            
-            if let notification: Notification = Mapper<Notification>().map(JSONString: json ?? "") {
-                os_log("%@", log: APIClient.logTag, type: .debug, notification.description)
-                
-                OperationQueue.main.addOperation {
-                    completion(notification)
-                }
-            } else {
-                os_log("Notifications Conversion Failed.", log: APIClient.logTag, type: .error)
-            }
-        }
-    }
-    
     // MARK: - PUT Requests
     
     /**
@@ -1044,7 +863,6 @@ class APIClient {
         
         // Convert the User to a JSON string
         let userJSON = Mapper().toJSONString(user, prettyPrint: false)
-        os_log("%@", log: APIClient.logTag, type: .debug, userJSON!)
         
         APIRequest.put(withURL: url, andJson: userJSON ?? "", fromController: controller) {
             (json: String?) -> Void in
@@ -1059,7 +877,7 @@ class APIClient {
                     let userJsonString = String(data: userJson, encoding: String.Encoding.utf8) ?? "{}"
                     
                     if let user: User = Mapper<User>().map(JSONString: userJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, user.toJSONString()!)
+                        os_log("%@", log: APIClient.logTag, type: .debug, user.description)
                         
                         OperationQueue.main.addOperation {
                             completion(user)
@@ -1134,49 +952,6 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
-        }
-    }
-    
-    /**
-     Handle PUT Requests for a Group
-     - parameters:
-         - groupname: the groupname of an existing group on the server
-         - group: an object representing the updated group to reflect on the server
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the PUT request is fulfilled
-     */
-    public static func groupPutRequest(
-        withGroupname groupname: String,
-        andGroup group: Group,
-        fromController controller: UIViewController?,
-        completion: @escaping (Group?) -> Void
-    ) {
-        
-        let groupPutEndpoint = "\(apiBaseUrl)/v2/groups/\(groupname)"
-        guard let url = URL(string: groupPutEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        // Convert the User to a JSON string
-        let groupJSON = Mapper().toJSONString(group, prettyPrint: false)
-        
-        APIRequest.put(withURL: url, andJson: groupJSON ?? "", fromController: controller) {
-            (json) -> Void in
-            
-            if let group: Group = Mapper<Group>().map(JSONString: json ?? "") {
-                os_log("%@", log: APIClient.logTag, type: .debug, group.description)
-                
-                OperationQueue.main.addOperation {
-                    completion(group)
-                }
-            } else {
-                os_log("Group Conversion Failed.", log: APIClient.logTag, type: .error)
                 
                 OperationQueue.main.addOperation {
                     completion(nil)
@@ -1337,63 +1112,4 @@ class APIClient {
         }
     }
     
-    /**
-     Handle DELETE Requests for an Activation Code
-     - parameters:
-         - activationCode: the existing activation code on the server
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the DELETE request is fulfilled
-     */
-    public static func activationCodeDeleteRequest(
-        withActivationCode activationCode: String,
-        fromController controller: UIViewController?,
-        completion: @escaping (Bool) -> Void
-    ) {
-        
-        let activationCodeDeleteEndpoint = "\(apiBaseUrl)/v2/activation_code/soft/\(activationCode)"
-        guard let url = URL(string: activationCodeDeleteEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        APIRequest.delete(withURL: url, fromController: controller) {
-            (success) -> Void in
-            
-            os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
-            
-            OperationQueue.main.addOperation {
-                completion(success)
-            }
-        }
-    }
-    
-    /**
-     Handle DELETE Requests for a Notification
-     - parameters:
-         - notificationId: the unique notification identifier of an existing notification on the server
-         - controller: UI Controller that the API request originates from
-         - completion:  Callback function which is invoked once the DELETE request is fulfilled
-     */
-    public static func notificationDeleteRequest(
-        withNotificationId notificationId: String,
-        fromController controller: UIViewController?,
-        completion: @escaping (Bool) -> Void
-    ) {
-        
-        let notificationDeleteEndpoint = "\(apiBaseUrl)/v2/notification/soft/\(notificationId)"
-        guard let url = URL(string: notificationDeleteEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-        
-        APIRequest.delete(withURL: url, fromController: controller) {
-            (success) -> Void in
-            
-            os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
-            
-            OperationQueue.main.addOperation {
-                completion(success)
-            }
-        }
-    }
 }

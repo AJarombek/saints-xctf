@@ -204,8 +204,6 @@ class WeeklyViewController: UIViewController {
         
         end = dateFormatter.string(from: endDate)
         start = dateFormatter.string(from: startDate)
-        print(start)
-        print(end)
         
         var weekDates = startDate
         
@@ -267,9 +265,6 @@ class WeeklyViewController: UIViewController {
                 totalfeelWeekly[weekIndex] += feel
             }
             
-            print(logsWeekly)
-            print(mileageWeekly)
-            print(totalfeelWeekly)
             
             // Populate feelWeekly with the average feel for each week
             for i in 0...9 {

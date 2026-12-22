@@ -28,16 +28,16 @@ class SignedInUser {
      On initialization, check to see if an archived user exists
      */
     init() {
-        if let nsData = NSData(contentsOf: SignedInUser.userArchiveURL) {
-            do {
-                let data: Data = Data(referencing: nsData)
-                if let archivedUser = try NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(data) as? User {
-                    SignedInUser.user = archivedUser
-                }
-            } catch {
-                os_log("Error getting Signed In User URL data", log: SignedInUser.logTag, type: .debug)
-                return
+        guard let data = try? Data(contentsOf: SignedInUser.userArchiveURL) else {
+            return
+        }
+        
+        do {
+            if let archivedUser = try NSKeyedUnarchiver.unarchivedObject(ofClass: User.self, from: data) {
+                SignedInUser.user = archivedUser
             }
+        } catch {
+            os_log("Error getting Signed In User URL data", log: SignedInUser.logTag, type: .error)
         }
     }
     
@@ -59,8 +59,8 @@ class SignedInUser {
         
         do {
             let data: Data = try NSKeyedArchiver.archivedData(withRootObject: SignedInUser.user,
-                                                              requiringSecureCoding: false)
-            try data.write(to: SignedInUser.userArchiveURL)
+                                                              requiringSecureCoding: true)
+            try data.write(to: SignedInUser.userArchiveURL, options: [.atomic, .completeFileProtection])
             return true
         } catch {
             os_log("Error saving Signed In User", log: SignedInUser.logTag, type: .debug)
@@ -69,23 +69,15 @@ class SignedInUser {
     }
     
     /**
-     Remove the user in the filesystem by overwriting the old user with an empty one
-     - returns: `true` if the user was successfully removed, `false` otherwise
+     Remove the user from the filesystem
+     - returns: `true` if there is no longer a saved user, `false` otherwise
      */
     static func removeUser() -> Bool {
         os_log("Removing user from storage", log: SignedInUser.logTag, type: .debug)
         
-        // Create an empty user to overwrite the existing one
         user = User()
+        try? FileManager.default.removeItem(at: userArchiveURL)
         
-        do {
-            let data: Data = try NSKeyedArchiver.archivedData(withRootObject: SignedInUser.user,
-                                                              requiringSecureCoding: false)
-            try data.write(to: SignedInUser.userArchiveURL)
-            return true
-        } catch {
-            os_log("Error removing Signed In User", log: SignedInUser.logTag, type: .debug)
-            return false
-        }
+        return !FileManager.default.fileExists(atPath: userArchiveURL.path)
     }
 }

@@ -54,7 +54,7 @@ class APIRequest {
             // Check for any errors
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with GET request.", log: APIRequest.logTag, type: .error)
-                print(error!)
+                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
                 return
             }
             
@@ -69,8 +69,6 @@ class APIRequest {
                 return
             }
             
-            print(responseData)
-            
             let jsonString: String? = String(data: responseData, encoding: String.Encoding.utf8)
                 
             guard let json = jsonString else {
@@ -80,8 +78,6 @@ class APIRequest {
                     
             }
             
-            os_log("%@", log: APIRequest.logTag, type: .debug, json)
-                
             OperationQueue.main.addOperation {
                 completion(json)
             }
@@ -95,6 +91,7 @@ class APIRequest {
      - url: the HTTP API URL to invoke
      - json: JSON to use as the HTTP request body
      - controller:  UI Controller that the API request originates from
+     - onError: Callback function which is invoked with the API's error message, before `completion`
      - completion:  Callback function which is invoked once the POST request is fulfilled
      */
     public static func post(
@@ -103,10 +100,10 @@ class APIRequest {
         fromController controller: UIViewController?,
         authRequired: Bool = true,
         authToken: String = "Bearer \(UserJWT.jwt)",
+        onError: ((String?) -> Void)? = nil,
         completion: @escaping (String?) -> Void
     ) {
         os_log("POST request url %@", log: APIRequest.logTag, type: .debug, url.path)
-        os_log("POST request body %@", log: APIRequest.logTag, type: .debug, json)
         
         var urlrequest = URLRequest(url: url)
         urlrequest.httpMethod = "POST"
@@ -129,7 +126,7 @@ class APIRequest {
             // Check for any errors
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with POST request.", log: APIRequest.logTag, type: .error)
-                print(error!)
+                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
                 return
             }
             
@@ -146,12 +143,13 @@ class APIRequest {
                 return
             }
             
-            os_log("POST response body %@", log: APIRequest.logTag, type: .debug, json)
-            
             guard 200 ..< 300 ~= httpResponse.statusCode else {
                 handleErrorCode(httpResponse: httpResponse, controller: controller)
                 
+                let errorBody = try? JSONSerialization.jsonObject(with: responseData) as? [String: Any]
+                
                 OperationQueue.main.addOperation {
+                    onError?(errorBody?["error"] as? String)
                     completion(nil)
                 }
                 
@@ -182,7 +180,6 @@ class APIRequest {
         completion: @escaping (String?) -> Void
     ) {
         os_log("PUT request url %@", log: APIRequest.logTag, type: .debug, url.path)
-        os_log("PUT request body %@", log: APIRequest.logTag, type: .debug, json)
         
         var urlrequest = URLRequest(url: url)
         urlrequest.httpMethod = "PUT"
@@ -205,7 +202,7 @@ class APIRequest {
             // Check for any errors
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with PUT request.", log: APIRequest.logTag, type: .error)
-                print(error!)
+                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
                 return
             }
             
@@ -227,8 +224,6 @@ class APIRequest {
                 
             let jsonString: String? = String(data: responseData, encoding: String.Encoding.utf8)
             
-            os_log("%@", log: APIRequest.logTag, type: .debug, jsonString ?? "")
-                
             guard let json = jsonString else {
                 
                 os_log("Error, Map Conversion Failed.", log: APIRequest.logTag, type: .error)
@@ -275,7 +270,7 @@ class APIRequest {
             // Check for any errors
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with DELETE request.", log: APIRequest.logTag, type: .error)
-                print(error!)
+                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
                 return
             }
             
@@ -310,7 +305,8 @@ class APIRequest {
             "\(httpResponse.statusCode)"
         )
         
-        if httpResponse.statusCode == 403 {
+        // The API returns 403 for an invalid token, and is going to return 401 instead
+        if [401, 403].contains(httpResponse.statusCode) {
             _ = UserJWT.removeJWT()
             _ = SignedInUser.removeUser()
             

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import StatisticSection from '../../../src/components/shared/StatisticSection/StatisticSection';
 import { milesStats } from '../../test-utils/statsMocks';
 

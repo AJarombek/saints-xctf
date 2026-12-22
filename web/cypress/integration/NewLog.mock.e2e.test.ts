@@ -27,19 +27,15 @@ describe('New Log Mock E2E Tests', () => {
     cy.get('.sxctf-image-input input[name="time"]').type('2045');
     cy.get('textarea').type('Running Log Generated from E2E Tests');
 
-    const logCreateErrorRoute = cy.route({
-      method: 'POST',
-      url: '**/api/v2/logs',
-      response: {
+    cy.intercept('POST', '**/api/v2/logs', {
+      statusCode: 500,
+      body: {
         self: '/v2/logs',
         added: false,
         log: null,
         error: 'failed to create a new log'
-      },
-      status: 500
-    });
-
-    logCreateErrorRoute.as('logCreateErrorRoute');
+      }
+    }).as('logCreateErrorRoute');
 
     cy.get('button').contains('Create').click();
     cy.wait('@logCreateErrorRoute');

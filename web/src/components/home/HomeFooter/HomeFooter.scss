@@ -4,8 +4,8 @@
  * @since 1/22/2020
  */
 
-@import "../../../vars";
-@import "../../../fonts";
+@use "../../../vars" as *;
+@use "../../../fonts" as *;
 
 .sxctf-home-footer {
   display: flex;

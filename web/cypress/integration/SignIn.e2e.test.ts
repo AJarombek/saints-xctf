@@ -44,7 +44,7 @@ describe('Sign In E2E Tests', () => {
 
   it('should sign in a user that supplies proper credentials', () => {
     cy.get('.sxctf-image-input input[name="username"]').type('andy');
-    cy.get('.sxctf-image-input input[name="password"]').type(Cypress.env('SXCTF_PASSWORD'));
+    cy.env(['SXCTF_PASSWORD']).then(({ SXCTF_PASSWORD }) => cy.get('.sxctf-image-input input[name="password"]').type(SXCTF_PASSWORD));
     cy.get('.aj-contained-button').contains('Sign In').click();
 
     cy.url().should('include', '/dashboard');

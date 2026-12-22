@@ -12,15 +12,8 @@ import { AJButton } from 'jarombek-react-components';
 import { useDispatch } from 'react-redux';
 import { registerBack, registerCredentials } from '../../../redux/modules/registration';
 import { RegistrationState } from '../../../redux/types';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import usernameLogo from '../../../../assets/username.png';
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import passwordLogo from '../../../../assets/password.png';
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import keyLogo from '../../../../assets/key.png';
 
 interface Props {

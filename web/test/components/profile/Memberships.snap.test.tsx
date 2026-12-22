@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import Memberships from '../../../src/components/profile/Memberships/Memberships';
 
 describe('Memberships Snapshot Tests', () => {

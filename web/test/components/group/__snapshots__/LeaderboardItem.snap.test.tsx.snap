@@ -1,28 +1,28 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`LeaderboardItem Snapshot Tests renders correctly 1`] = `
 <div
-  className="leaderboardItem-0-1-1"
+  className="leaderboardItem-0-2-1"
   data-cypress="leaderboardItem"
 >
   <p
-    className="itemName-0-1-2"
+    className="itemName-0-2-2"
   >
     Andy
      
     Jarombek
   </p>
   <div
-    className="bar-0-1-3"
+    className="bar-0-2-3"
   >
     <div
-      className="barBackground-0-1-4"
+      className="barBackground-0-2-4"
     />
     <div
-      className="barFill-0-1-5 barFill-d0-0-1-8"
+      className="barFill-0-2-5 barFill-d0-0-2-8"
     >
       <p
-        className="textInner-0-1-6"
+        className="textInner-0-2-6"
         data-cypress="leaderboardItemValue"
       >
         40.00

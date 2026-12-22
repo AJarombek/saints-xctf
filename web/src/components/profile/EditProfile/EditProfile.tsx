@@ -20,7 +20,7 @@ import UploadProfilePicture from '../UploadProfilePicture';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 import LoadingSpinner from '../../shared/LoadingSpinner';
 import AlertPopup from '../../shared/AlertPopup';
-import { usePrompt } from 'react-router-dom';
+import { useUnsavedChangesPrompt } from '../../../hooks/shared';
 
 interface Props {
   user: UserMeta;
@@ -64,7 +64,10 @@ const EditProfile: React.FunctionComponent<Props> = ({ user }) => {
     return detailChangesMade || pictureChangesMade || membershipChangesMade;
   }, [detailChangesMade, membershipChangesMade, pictureChangesMade]);
 
-  usePrompt('You have unsaved changes to your profile.  Are you sure you want to navigate away?', changesMade);
+  useUnsavedChangesPrompt(
+    'You have unsaved changes to your profile.  Are you sure you want to navigate away?',
+    changesMade,
+  );
 
   useEffect(() => {
     if (userProfiles && user?.username && !userProfiles[user.username]?.memberships) {

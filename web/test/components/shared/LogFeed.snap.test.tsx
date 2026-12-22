@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import LogFeed from '../../../src/components/shared/LogFeed';
 import { andy } from '../../test-utils/userMocks';
 import { march6thLog } from '../../test-utils/logMocks';
@@ -14,7 +14,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 
 const mockStore = configureStore([thunk]);
 

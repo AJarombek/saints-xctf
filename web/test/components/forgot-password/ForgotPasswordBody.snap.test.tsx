@@ -5,13 +5,13 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import ForgotPasswordBody from '../../../src/components/forgot-password/ForgotPasswordBody';
 
 const mockStore = configureStore([thunk]);

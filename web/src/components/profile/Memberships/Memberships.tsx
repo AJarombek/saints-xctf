@@ -7,11 +7,11 @@
 import React, { memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { Memberships, TeamMembership } from '../../../redux/types';
+import { Memberships as MembershipsType, TeamMembership } from '../../../redux/types';
 import classNames from 'classnames';
 
 interface Props {
-  teamMemberships?: Memberships;
+  teamMemberships?: MembershipsType;
 }
 
 const useStyles = createUseStyles(styles);

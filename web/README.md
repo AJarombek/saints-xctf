@@ -19,16 +19,15 @@ front-end is written in React.js and styled with JSS.  API calls are routed thro
 ```bash
 git clone https://github.com/AJarombek/saints-xctf.git
 cd saints-xctf/web
-nvm install v12.18.4
-nvm use v12.18.4
+nvm install 24
+nvm use 24
 yarn
 ```
 
 **Starting the server**
 
 ```bash
-nvm use v12.18.4
-npm rebuild node-sass
+nvm use 24
 yarn start
 ```
 
@@ -39,6 +38,9 @@ yarn test
 
 # Update snapshots
 yarn test:snapshot:update
+
+# Check the types
+yarn typecheck
 ```
 
 **Running end to end Cypress tests**
@@ -50,15 +52,18 @@ export CYPRESS_SXCTF_PASSWORD=xxxx
 yarn cy:open
 
 # Run the Cypress tests in a headless browser
-yarn cy:headless
+yarn cy:run-headless
+
+# Run only the Cypress tests that use a mocked API, with the application running
+yarn cy:mock
 ```
 
 **Build Docker Images Locally**
 
-There are Jenkins jobs for building the SaintsXCTF Web Docker images and pushing them to Amazon ECR.  However, if you 
-want to build them locally, run these commands:
+Build the base image first.  The other images use it.
 
 ```bash
+docker image build -f base.dockerfile -t 739088120071.dkr.ecr.us-east-1.amazonaws.com/saints-xctf-web-base:latest .
 docker image build -f app.dev.dockerfile -t saints-xctf-web-nginx-dev:latest .
 docker image build -f app.dockerfile -t saints-xctf-web-nginx:latest .
 ```
@@ -93,19 +98,19 @@ docker-compose up --build
 | `assets`               | Assets (images, videos, etc) bundled with the application source code.      |
 | `cypress`              | Cypress end to end test source code.                                        |
 | `src`                  | Application source code for both client and server.                         |
-| `test`                 | Jest/Enzyme test code for both client and server.                           |
+| `test`                 | Jest test code for both client and server.                           |
 | `.babelrc`             | Configuration for the Babel transpiler.                                     |
 | `.dockerignore`        | Directories and files for Docker to ignore when building an image.          |
 | `.env`                 | Environment variables for the application.                                  |
-| `.eslintrc.js`         | Configuration for ESLint JavaScript linting (AirBnb style guide).           |
 | `.prettierignore`      | File patterns for the Prettier code formatter to ignore.                    |
 | `.prettierrc`          | Prettier code formatter configuration.                                      |
 | `app.dev.dockerfile`   | Docker image for the application in development.                            |
 | `app.dockerfile`       | Docker image for the application in production.                             |
 | `app.local.dockerfile` | Docker image for the application locally.                                   |
 | `base.dockerfile`      | Base image with the application source code used in production & for tests. |
-| `cypress.json`         | Cypress end to end test configuration file.                                 |
+| `cypress.config.js`    | Cypress end to end test configuration file.                                 |
 | `docker-compose.yml`   | Docker compose configuration for running the Dockerized app locally.        |
+| `eslint.config.js`     | Configuration for ESLint JavaScript and TypeScript linting.                 |
 | `jest.config.js`       | Jest testing configuration for the application code.                        |
 | `nginx.conf`           | Nginx web server configuration in the production environment.               |
 | `nginx.dev.conf`       | Nginx web server configuration in the development environment.              |
@@ -118,6 +123,12 @@ docker-compose up --build
 | `yarn.lock`            | Where Yarn stores the versions of each dependency.                          | 
 
 ### Version History
+
+**v2.1.0 - Node.js 24 and React 19**
+
+> Release Date: December 22nd, 2026
+
+Move to supported versions of Node.js, React and all other dependencies.  There are no visible changes.
 
 **[v2.0.9](https://github.com/AJarombek/saints-xctf-web/tree/v2.0.9) - Bug Fixes and User Experience Improvements**
 
@@ -205,4 +216,3 @@ Notable changes in the new React UI compared to the old PHP/JQuery UI include:
 1. [Proxy to API](https://www.freecodecamp.org/news/never-use-an-absolute-path-for-your-apis-again-9ee9199563be/)
 2. [React on Nginx](https://medium.com/@timmykko/deploying-create-react-app-with-nginx-and-ubuntu-e6fe83c5e9e7)
 3. [React Dev Server Proxy](https://stackoverflow.com/a/46202705)
-4. [ts-jest Babel Config](https://kulshekhar.github.io/ts-jest/user/config/babelConfig)

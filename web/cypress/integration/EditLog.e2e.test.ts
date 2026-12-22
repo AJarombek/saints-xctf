@@ -6,12 +6,11 @@
 
 describe('Edit Log E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
 
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
-    cy.route('GET', '/api/v2/logs/1').as('logOne');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/logs/1').as('logOne');
 
     cy.visit('/log/edit/1');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/edit/1`);

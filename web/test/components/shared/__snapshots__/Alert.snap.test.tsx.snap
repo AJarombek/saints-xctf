@@ -1,22 +1,22 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Alert Snapshot Tests renders correctly 1`] = `
 <div
-  className="alert-0-1-1 alert-d0-0-1-5"
+  className="alert-0-2-1 alert-d0-0-2-5"
   data-cypress="alert"
 >
   <p
-    className="alertIcon-0-1-2 alertIcon-d1-0-1-6"
+    className="alertIcon-0-2-2 alertIcon-d1-0-2-6"
   >
     
   </p>
   <div
-    className="message-0-1-3"
+    className="message-0-2-3"
   >
     An error occurred.
   </div>
   <p
-    className="closeIcon-0-1-4"
+    className="closeIcon-0-2-4"
     data-cypress="alertCloseIcon"
     onClick={[Function]}
   >

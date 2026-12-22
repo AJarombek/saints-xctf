@@ -6,7 +6,7 @@
 
 import React from 'react';
 import HomeApps from '../../../src/components/home/HomeApps';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 it('renders correctly', () => {
   const tree = renderer.create(<HomeApps />).toJSON();

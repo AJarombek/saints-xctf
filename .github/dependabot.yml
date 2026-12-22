@@ -32,10 +32,10 @@ updates:
     directory: "/web"
     schedule:
       interval: "monthly"
-    # Security updates only, until this project is on a supported runtime.
-    open-pull-requests-limit: 0
     groups:
-      security:
+      npm:
+        patterns: ["*"]
+      npm-security:
         applies-to: security-updates
         patterns: ["*"]
 
@@ -61,10 +61,10 @@ updates:
     directory: "/api/api/src"
     schedule:
       interval: "monthly"
-    # Security updates only, until this project is on a supported runtime.
-    open-pull-requests-limit: 0
     groups:
-      security:
+      pip:
+        patterns: ["*"]
+      pip-security:
         applies-to: security-updates
         patterns: ["*"]
 

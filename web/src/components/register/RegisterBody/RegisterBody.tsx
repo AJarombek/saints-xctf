@@ -18,7 +18,7 @@ interface Props {
 const RegisterBody: React.FunctionComponent<Props> = ({ stage }) => {
   const registration = useSelector((state: RootState) => state.registration);
 
-  function renderStage(): JSX.Element {
+  function renderStage(): React.JSX.Element {
     switch (stage) {
       case 0:
         return <RegisterPersonalInfo registration={registration} />;

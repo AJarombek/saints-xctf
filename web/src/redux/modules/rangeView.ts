@@ -17,7 +17,7 @@ import {
   RangeViewState,
 } from '../types';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const GET_RANGE_VIEW_REQUEST = 'saints-xctf-web/rangeView/GET_RANGE_VIEW_REQUEST';
@@ -62,10 +62,7 @@ interface RemoveUserRangeViewAction {
 }
 
 type RangeViewActionTypes =
-  | GetRangeViewRequestAction
-  | GetRangeViewSuccessAction
-  | GetRangeViewFailureAction
-  | RemoveUserRangeViewAction;
+  GetRangeViewRequestAction | GetRangeViewSuccessAction | GetRangeViewFailureAction | RemoveUserRangeViewAction;
 
 // Reducer
 const initialState: RangeViewState = {
@@ -256,7 +253,7 @@ export function getRangeView(
       dispatch(getRangeViewSuccess(filterBy, bucket, exerciseTypes, start, end, rangeView));
       return true;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {

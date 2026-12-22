@@ -1,16 +1,16 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`AcceptDenyModal Snapshot Tests renders correctly 1`] = `
 <div
-  className="ajModalBackdrop-2-2-2 ajModalColorBackdrop-2-2-3 aj-modal-backdrop"
+  className="ajModalBackdrop-0-2-6 ajModalColorBackdrop-0-2-7 aj-modal-backdrop"
   onClick={[Function]}
 >
   <div
-    className="ajModal-2-2-1"
+    className="ajModal-0-2-5"
     onClick={[Function]}
   >
     <div
-      className="modal-0-1-1"
+      className="modal-0-2-1"
       data-cypress="acceptDenyModal"
     >
       <p>
@@ -29,11 +29,12 @@ exports[`AcceptDenyModal Snapshot Tests renders correctly 1`] = `
         ?
       </p>
       <div
-        className="modalButtons-0-1-2"
+        className="modalButtons-0-2-2"
       >
         <div
-          className="ajBaseButton-2-2-7 ajBaseButtonEnabled-2-2-8 aj-contained-button ajContainedButton-2-2-4 ajContainedButtonEnabled-2-2-5"
+          className="ajBaseButton-0-2-11 ajBaseButtonEnabled-0-2-12 aj-contained-button ajContainedButton-0-2-8 ajContainedButtonEnabled-0-2-9"
           onClick={[Function]}
+          ref={null}
         >
           <button
             disabled={false}
@@ -45,8 +46,9 @@ exports[`AcceptDenyModal Snapshot Tests renders correctly 1`] = `
           </button>
         </div>
         <div
-          className="ajBaseButton-2-2-7 ajBaseButtonEnabled-2-2-8 aj-outlined-button ajOutlinedButton-2-2-10 ajOutlinedButtonEnabled-2-2-11"
+          className="ajBaseButton-0-2-11 ajBaseButtonEnabled-0-2-12 aj-outlined-button ajOutlinedButton-0-2-14 ajOutlinedButtonEnabled-0-2-15"
           onClick={[Function]}
+          ref={null}
         >
           <button
             disabled={false}

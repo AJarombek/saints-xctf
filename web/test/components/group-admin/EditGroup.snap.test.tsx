@@ -5,15 +5,15 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import EditGroup from '../../../src/components/group-admin/EditGroup';
 import { alumni } from '../../test-utils/groupMocks';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 const mockStore = configureStore([thunk]);
 
@@ -25,13 +25,13 @@ describe('EditGroup Snapshot Tests', () => {
   });
 
   it('renders correctly', () => {
+    const router = createMemoryRouter([{ path: '/', element: <EditGroup group={alumni} /> }]);
     const tree = renderer
       .create(
-        <MemoryRouter>
-          <Provider store={store}>
-            <EditGroup group={alumni} />
-          </Provider>
-        </MemoryRouter>
+        <Provider store={store}>
+          <RouterProvider router={router} />
+        </Provider>,
+        { createNodeMock: () => ({ style: {} }) }
       )
       .toJSON();
     expect(tree).toMatchSnapshot();

@@ -9,7 +9,6 @@
 
 describe('Group E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
   });
@@ -73,7 +72,7 @@ describe('Group E2E Tests', () => {
     cy.get('section #leaderboard').should('not.exist');
     cy.get('section #groupDetails').should('not.exist');
 
-    cy.route('GET', '/api/v2/groups/leaderboard/1/week').as('alumniLeaderboard');
+    cy.intercept('GET', '/api/v2/groups/leaderboard/1/week').as('alumniLeaderboard');
 
     cy.get('.tabs p').contains('Leaderboard').click();
     cy.wait('@alumniLeaderboard');
@@ -82,7 +81,7 @@ describe('Group E2E Tests', () => {
     cy.get('section #leaderboard').should('exist');
     cy.get('section #groupDetails').should('not.exist');
 
-    cy.route('GET', '/api/v2/groups/statistics/1').as('alumniStatistics');
+    cy.intercept('GET', '/api/v2/groups/statistics/1').as('alumniStatistics');
 
     cy.get('.tabs p').contains('Details').click();
     cy.wait('@alumniStatistics');
@@ -99,13 +98,13 @@ describe('Group E2E Tests', () => {
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
 
-    cy.route('GET', '/api/v2/log_feed/group/1/10/10').as('alumniLogFeedPageTwo');
+    cy.intercept('GET', '/api/v2/log_feed/group/1/10/10').as('alumniLogFeedPageTwo');
     cy.get('#paginationBar').contains(2).click();
     cy.wait('@alumniLogFeedPageTwo');
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
 
-    cy.route('GET', '/api/v2/log_feed/group/1/10/20').as('alumniLogFeedPageThree');
+    cy.intercept('GET', '/api/v2/log_feed/group/1/10/20').as('alumniLogFeedPageThree');
     cy.get('#paginationBar').contains(3).click();
     cy.wait('@alumniLogFeedPageThree');
 

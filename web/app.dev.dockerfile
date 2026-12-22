@@ -4,7 +4,6 @@
 
 FROM 739088120071.dkr.ecr.us-east-1.amazonaws.com/saints-xctf-web-base:latest AS base
 
-WORKDIR src
 RUN yarn build:dev
 
 FROM nginx:1.30 AS host

@@ -4,6 +4,8 @@
  * @since 5/6/2020
  */
 
+@use "sass:color";
+
 // You are a good and kind person.  I hope you believe that as much as I do.
 
 .sxctf-image-input-set {
@@ -17,7 +19,7 @@
   }
 
   .sxctf-image-input:nth-child(even) {
-    background-color: darken(#f5f5f5, 3%);
+    background-color: color.adjust(#f5f5f5, $lightness: -3%);
   }
 
   &.column {

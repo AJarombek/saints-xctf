@@ -19,7 +19,8 @@ import {
 import { Dispatch } from 'redux';
 import { fn } from '../../datasources/fnRequest';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { AxiosProgressEvent } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 import { timeout } from '../../utils/timeout';
 import { s3 } from '../../datasources/s3Request';
 
@@ -840,7 +841,7 @@ export function getGroup(groupId: number): AppThunk<Promise<void>, GroupState> {
 
       dispatch(getGroupSuccess(group, groupId));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -860,7 +861,7 @@ export function getGroupMembers(groupId: number): AppThunk<Promise<void>, GroupS
 
       dispatch(getGroupMembersSuccess(group_members, groupId));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -880,7 +881,7 @@ export function getGroupStats(groupId: number): AppThunk<Promise<void>, GroupSta
 
       dispatch(getGroupStatsSuccess(stats, groupId));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -903,7 +904,7 @@ export function getGroupLeaderboard(
 
       dispatch(getGroupLeaderboardSuccess(leaderboardItems, groupId, interval, serverWarning));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred while retrieving the leaderboard.';
 
       if (response?.status !== 403) {
@@ -923,7 +924,7 @@ export function getGroupTeam(groupId: number): AppThunk<Promise<void>, GroupStat
 
       dispatch(getGroupTeamSuccess(team, groupId));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -960,7 +961,7 @@ export function uploadGroupPicture(groupId: number, file: File): AppThunk<Promis
       const data = new Blob([new Uint8Array(dataArray)], { type: file.type });
 
       const options = {
-        onUploadProgress: (progressEvent: ProgressEvent): void => {
+        onUploadProgress: (progressEvent: AxiosProgressEvent): void => {
           const { loaded: uploadedSize, total: totalSize } = progressEvent;
           dispatch(postGroupPictureProgress(groupId, totalSize, uploadedSize));
         },
@@ -976,7 +977,7 @@ export function uploadGroupPicture(groupId: number, file: File): AppThunk<Promis
 
       const keyPath = key.split('/');
       return keyPath[keyPath.length - 1];
-    } catch (error) {
+    } catch {
       const serverError = 'An unexpected error occurred.';
 
       dispatch(postGroupPictureFailure(groupId, serverError));
@@ -996,7 +997,7 @@ export function putGroup(group: GroupMeta): AppThunk<Promise<Group>, GroupState>
       dispatch(putGroupSuccess(group.id, updatedGroup));
       return updatedGroup;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {

@@ -1,29 +1,29 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`PageTabs Snapshot Tests renders correctly 1`] = `
 <div
-  className="tabs-0-1-1 tabs"
+  className="tabs-0-2-1 tabs"
 >
   <p
-    className="tab-0-1-2 currentTab-0-1-3"
+    className="tab-0-2-2 currentTab-0-2-3"
     onClick={[Function]}
   >
     Exercise Logs
   </p>
   <p
-    className="tab-0-1-2"
+    className="tab-0-2-2"
     onClick={[Function]}
   >
     Monthly Calendar
   </p>
   <p
-    className="tab-0-1-2"
+    className="tab-0-2-2"
     onClick={[Function]}
   >
     Weekly Chart
   </p>
   <p
-    className="tab-0-1-2"
+    className="tab-0-2-2"
     onClick={[Function]}
   >
     Details

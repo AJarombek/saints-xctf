@@ -9,7 +9,7 @@ import { Dispatch } from 'redux';
 import { GroupMember, GroupMembers, MembershipsState } from '../types';
 import moment from 'moment';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const GET_GROUP_MEMBERSHIPS_REQUEST = 'saints-xctf-web/memberships/GET_GROUP_MEMBERSHIPS_REQUEST';
@@ -93,10 +93,7 @@ const initialState: MembershipsState = {
   deleteMemberships: {},
 };
 
-function getGroupMembershipsRequestReducer(
-  state: MembershipsState,
-  action: GetGroupMembershipsRequestAction,
-): MembershipsState {
+function getGroupMembershipsRequestReducer(state: MembershipsState): MembershipsState {
   return {
     ...state,
     groups: {
@@ -275,7 +272,7 @@ export default function reducer(
 ): MembershipsState {
   switch (action.type) {
     case GET_GROUP_MEMBERSHIPS_REQUEST:
-      return getGroupMembershipsRequestReducer(state, action);
+      return getGroupMembershipsRequestReducer(state);
     case GET_GROUP_MEMBERSHIPS_SUCCESS:
       return getGroupMembershipsSuccessReducer(state, action);
     case GET_GROUP_MEMBERSHIPS_FAILURE:
@@ -386,7 +383,7 @@ export function getGroupMemberships(username: string): AppThunk<Promise<void>, M
 
       dispatch(getGroupMembershipsSuccess(groups));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -409,7 +406,7 @@ export function updateGroupMembership(
       dispatch(putGroupMembershipSuccess(groupId, username));
       return true;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -430,7 +427,7 @@ export function deleteGroupMembership(groupId: number, username: string): AppThu
       dispatch(deleteGroupMembershipSuccess(groupId, username));
       return true;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {

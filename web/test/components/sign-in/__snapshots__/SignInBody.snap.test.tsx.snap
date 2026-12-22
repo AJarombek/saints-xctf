@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SignInBody Snapshot Tests renders correctly 1`] = `
 <div
@@ -26,6 +26,11 @@ exports[`SignInBody Snapshot Tests renders correctly 1`] = `
               name="username"
               onChange={[Function]}
               placeholder="Username or Email"
+              ref={
+                {
+                  "current": null,
+                }
+              }
               type="text"
             />
             <div>
@@ -49,6 +54,11 @@ exports[`SignInBody Snapshot Tests renders correctly 1`] = `
               name="password"
               onChange={[Function]}
               placeholder="Password"
+              ref={
+                {
+                  "current": null,
+                }
+              }
               type="password"
             />
             <div>
@@ -63,8 +73,10 @@ exports[`SignInBody Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <a
+      data-discover="true"
       href="/forgotpassword"
       onClick={[Function]}
+      ref={[Function]}
     >
       Forgot Password?
     </a>
@@ -72,8 +84,9 @@ exports[`SignInBody Snapshot Tests renders correctly 1`] = `
       className="form-buttons"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonEnabled-2-2-2"
+        className="ajBaseButton-0-2-6 ajBaseButtonEnabled-0-2-7 aj-contained-button ajContainedButton-0-2-3 ajContainedButtonEnabled-0-2-4"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -83,8 +96,9 @@ exports[`SignInBody Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8"
+        className="ajBaseButton-0-2-6 ajBaseButtonEnabled-0-2-7 aj-text-button ajTextButton-0-2-9 ajTextButtonEnabled-0-2-10"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}

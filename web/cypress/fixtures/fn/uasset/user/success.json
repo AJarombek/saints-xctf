@@ -1,3 +1,4 @@
 {
-  "result": true
+  "key": "profile/andy/picture.jpg",
+  "uploadUrl": "https://s3.amazonaws.com/uasset.saintsxctf.com/profile/andy/picture.jpg"
 }

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import ProgressBar from '../../../src/components/shared/ProgressBar';
 
 describe('PaginationBar Snapshot Tests', () => {

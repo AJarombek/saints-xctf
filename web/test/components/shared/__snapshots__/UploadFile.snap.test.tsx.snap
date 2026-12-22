@@ -1,8 +1,8 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`UploadFile Snapshot Tests renders correctly 1`] = `
 <div
-  className="uploadFile-0-1-1 uploadFileBoxEmpty-0-1-3 customClass"
+  className="uploadFile-0-2-1 uploadFileBoxEmpty-0-2-3 customClass"
   data-cypress="uploadFile"
   onClick={[Function]}
   onDragEnter={[Function]}
@@ -12,12 +12,17 @@ exports[`UploadFile Snapshot Tests renders correctly 1`] = `
 >
   <input
     accept="image/*"
-    className="hiddenInput-0-1-4"
+    className="hiddenInput-0-2-4"
     onChange={[Function]}
+    ref={
+      {
+        "current": null,
+      }
+    }
     type="file"
   />
   <p
-    className="uploadText-0-1-5 uploadTextEmpty-0-1-7"
+    className="uploadText-0-2-5 uploadTextEmpty-0-2-7"
   >
     Click here or drag and drop a file.
   </p>

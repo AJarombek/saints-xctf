@@ -11,13 +11,12 @@ import * as moment from 'moment';
 
 describe('New Log E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
   });
 
   it("'Profile' header button navigates to the signed in user's profile page", () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/new');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/new`);
@@ -27,7 +26,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it("'Teams' header button navigates to the teams list page", () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/new');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/new`);
@@ -37,7 +36,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it("'Sign Out' header button signs out the user and navigates to the home page", () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/new');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/new`);
@@ -47,7 +46,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('header title navigates to the dashboard page', () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/new');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/new`);
@@ -57,7 +56,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('header icon navigates to the dashboard page', () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/new');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/new`);
@@ -67,7 +66,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('able to create a new running exercise log', () => {
-    cy.route('POST', '/api/v2/logs/').as('createLog');
+    cy.intercept('POST', '/api/v2/logs/').as('createLog');
 
     const formattedDate = moment().format('YYYY-MM-DD');
     const finalFormattedDate = moment().format('MMM. Do, YYYY');
@@ -109,7 +108,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('able to create a new biking exercise log', () => {
-    cy.route('POST', '/api/v2/logs/').as('createLog');
+    cy.intercept('POST', '/api/v2/logs/').as('createLog');
 
     const formattedDate = moment().format('YYYY-MM-DD');
     const finalFormattedDate = moment().format('MMM. Do, YYYY');
@@ -159,7 +158,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('able to create a new swimming exercise log', () => {
-    cy.route('POST', '/api/v2/logs/').as('createLog');
+    cy.intercept('POST', '/api/v2/logs/').as('createLog');
 
     const formattedDate = moment().format('YYYY-MM-DD');
     const finalFormattedDate = moment().format('MMM. Do, YYYY');
@@ -211,7 +210,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it("able to create a new 'other' exercise log", () => {
-    cy.route('POST', '/api/v2/logs/').as('createLog');
+    cy.intercept('POST', '/api/v2/logs/').as('createLog');
 
     const formattedDate = moment().format('YYYY-MM-DD');
     const finalFormattedDate = moment().format('MMM. Do, YYYY');
@@ -255,7 +254,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('unable to create an exercise log with a future date', () => {
-    cy.route('POST', '/api/v2/logs/').as('createLog');
+    cy.intercept('POST', '/api/v2/logs/').as('createLog');
 
     const currentFormattedDate = moment().format('YYYY-MM-DD');
     const futureFormattedDate = moment().add(1, 'day').format('YYYY-MM-DD');
@@ -319,7 +318,7 @@ describe('New Log E2E Tests', () => {
   });
 
   it('required fields must be entered', () => {
-    cy.route('POST', '/api/v2/logs/').as('createLog');
+    cy.intercept('POST', '/api/v2/logs/').as('createLog');
 
     cy.visit('/log/new');
 

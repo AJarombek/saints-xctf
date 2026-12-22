@@ -1,96 +1,121 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`EditGroup Snapshot Tests renders correctly 1`] = `
 <div
-  className="editGroup-0-1-1"
+  className="editGroup-0-2-1"
   id="editGroup"
 >
   <h3
-    className="title-0-1-2"
+    className="title-0-2-2"
   >
     Group Details
   </h3>
   <div
-    className="form-0-1-3 editGroupDetails"
+    className="form-0-2-3 editGroupDetails"
   >
     <div>
       <p
-        className="inputTitle-0-1-4"
+        className="inputTitle-0-2-4"
       >
         Description
       </p>
       <textarea
-        className="textArea-0-1-13 textArea-0-1-7"
+        className="textArea-0-2-13 textArea-0-2-7"
         disabled={false}
         maxLength={1000}
         onChange={[Function]}
         onKeyUp={[Function]}
         placeholder="..."
-        value=""
+        ref={
+          {
+            "current": {
+              "style": {
+                "height": "NaNpx",
+              },
+            },
+          }
+        }
+        value="SaintsXCTF Alumni"
       />
     </div>
     <div>
       <p
-        className="inputTitle-0-1-4"
+        className="inputTitle-0-2-4"
       >
         Week Start
       </p>
       <div
-        className="radioGroup-0-1-5"
+        className="radioGroup-0-2-5"
       >
         <div
-          className="radio-0-1-14 radio-0-1-6"
+          className="radio-0-2-14 radio-0-2-6"
           data-cypress="radioButton"
         >
           <label>
             <div
-              className="inputWrapper-0-1-15"
+              className="inputWrapper-0-2-15"
             >
               <input
-                className="input-0-1-16"
+                className="input-0-2-16"
                 defaultChecked={true}
                 id="sunday"
                 name="weekStart"
                 onChange={[Function]}
+                ref={
+                  {
+                    "current": {
+                      "checked": true,
+                      "style": {},
+                    },
+                  }
+                }
                 type="radio"
                 value="sunday"
               />
               <div
-                className="customRadio-0-1-17"
+                className="customRadio-0-2-17"
                 data-cypress="customRadio"
               />
             </div>
             <div
-              className="customLabel-0-1-18 radioButtonLabel"
+              className="customLabel-0-2-18 radioButtonLabel"
             >
               Sunday
             </div>
           </label>
         </div>
         <div
-          className="radio-0-1-14 radio-0-1-6"
+          className="radio-0-2-14 radio-0-2-6"
           data-cypress="radioButton"
         >
           <label>
             <div
-              className="inputWrapper-0-1-15"
+              className="inputWrapper-0-2-15"
             >
               <input
-                className="input-0-1-16"
+                className="input-0-2-16"
                 defaultChecked={false}
                 id="monday"
                 name="weekStart"
                 onChange={[Function]}
+                ref={
+                  {
+                    "current": {
+                      "checked": false,
+                      "style": {},
+                    },
+                  }
+                }
                 type="radio"
                 value="monday"
               />
               <div
-                className="customRadio-0-1-17"
+                className="customRadio-0-2-17"
                 data-cypress="customRadio"
               />
             </div>
             <div
-              className="customLabel-0-1-18 radioButtonLabel"
+              className="customLabel-0-2-18 radioButtonLabel"
             >
               Monday
             </div>
@@ -99,11 +124,12 @@ exports[`EditGroup Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="actions-0-1-8"
+      className="actions-0-2-8"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonDisabled-2-2-3 submitButton-0-1-9 disabledSubmitButton-0-1-11"
+        className="ajBaseButton-0-2-22 ajBaseButtonDisabled-0-2-24 aj-contained-button ajContainedButton-0-2-19 ajContainedButtonDisabled-0-2-21 submitButton-0-2-9 disabledSubmitButton-0-2-11"
         onClick={null}
+        ref={null}
       >
         <button
           disabled={true}
@@ -115,8 +141,9 @@ exports[`EditGroup Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8 cancelButton-0-1-10"
+        className="ajBaseButton-0-2-22 ajBaseButtonEnabled-0-2-23 aj-text-button ajTextButton-0-2-25 ajTextButtonEnabled-0-2-26 cancelButton-0-2-10"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -128,18 +155,18 @@ exports[`EditGroup Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <h3
-    className="title-0-1-2"
+    className="title-0-2-2"
   >
     Group Picture
   </h3>
   <div
-    className="form-0-1-3"
+    className="form-0-2-3"
   >
     <div
-      className="pictureContainer-0-1-19"
+      className="pictureContainer-0-2-28"
     >
       <figure
-        className="picture-0-1-20"
+        className="picture-0-2-29"
       >
         <img
           alt=""
@@ -147,7 +174,7 @@ exports[`EditGroup Snapshot Tests renders correctly 1`] = `
         />
       </figure>
       <div
-        className="uploadFile-0-1-27 uploadFileBoxEmpty-0-1-29"
+        className="uploadFile-0-2-36 uploadFileBoxEmpty-0-2-38"
         data-cypress="uploadFile"
         onClick={[Function]}
         onDragEnter={[Function]}
@@ -157,30 +184,38 @@ exports[`EditGroup Snapshot Tests renders correctly 1`] = `
       >
         <input
           accept="image/*"
-          className="hiddenInput-0-1-30"
+          className="hiddenInput-0-2-39"
           onChange={[Function]}
+          ref={
+            {
+              "current": {
+                "style": {},
+              },
+            }
+          }
           type="file"
         />
         <p
-          className="uploadText-0-1-31 uploadTextEmpty-0-1-33"
+          className="uploadText-0-2-40 uploadTextEmpty-0-2-42"
         >
           Click here or drag and drop a file.
         </p>
       </div>
     </div>
     <div
-      className="note-0-1-26"
+      className="note-0-2-35"
     >
       <p>
         NOTE: For best results, crop your image into a square.
       </p>
     </div>
     <div
-      className="actions-0-1-21"
+      className="actions-0-2-30"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonDisabled-2-2-3 submitButton-0-1-22 disabledSubmitButton-0-1-23"
+        className="ajBaseButton-0-2-22 ajBaseButtonDisabled-0-2-24 aj-contained-button ajContainedButton-0-2-19 ajContainedButtonDisabled-0-2-21 submitButton-0-2-31 disabledSubmitButton-0-2-32"
         onClick={null}
+        ref={null}
       >
         <button
           disabled={true}
@@ -192,8 +227,9 @@ exports[`EditGroup Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8 cancelButton-0-1-25"
+        className="ajBaseButton-0-2-22 ajBaseButtonEnabled-0-2-23 aj-text-button ajTextButton-0-2-25 ajTextButtonEnabled-0-2-26 cancelButton-0-2-34"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}

@@ -1,47 +1,54 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Comments Snapshot Tests renders correctly 1`] = `
 <div
-  className="comments-0-1-1 comments"
+  className="comments-0-2-1 comments"
 >
   <div
-    className="newCommentForm-0-1-2"
+    className="newCommentForm-0-2-2"
   >
     <textarea
-      className="newComment-0-1-3 newComment-d0-0-1-15 blurNewComment-0-1-5"
+      className="newComment-0-2-3 newComment-d0-0-2-15 blurNewComment-0-2-5"
       disabled={false}
       maxLength={1000}
       onChange={[Function]}
       onKeyUp={[Function]}
       placeholder="Comment"
+      ref={
+        {
+          "current": null,
+        }
+      }
     />
   </div>
   <div
-    className="commentList commentList-0-1-9"
+    className="commentList commentList-0-2-9"
   >
     <div
-      className="comment comment-0-1-10"
+      className="comment comment-0-2-10"
     >
       <div
-        className="commentHeader-0-1-11"
+        className="commentHeader-0-2-11"
       >
         <a
-          className="titleLink-0-1-12"
+          className="titleLink-0-2-12"
+          data-discover="true"
           href="/profile/andy"
           onClick={[Function]}
+          ref={[Function]}
         >
           Andy
            
           Jarombek
         </a>
         <p
-          className="date-0-1-13"
+          className="date-0-2-13"
         >
           Aug. 17th, 2020 7:00 PM
         </p>
       </div>
       <div
-        className="commentBody-0-1-14"
+        className="commentBody-0-2-14"
       >
         Test comment.
       </div>

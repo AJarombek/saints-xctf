@@ -3,8 +3,9 @@ import { FeatureFlagContext } from './FeatureFlagProvider';
 
 interface IProps {
   flag: string;
-  renderOn?: Function;
-  renderOff?: Function;
+  renderOn?: () => React.ReactNode;
+  renderOff?: () => React.ReactNode;
+  children?: React.ReactNode;
 }
 
 const FeatureFlag: React.FunctionComponent<IProps> = ({ flag, renderOn, renderOff, children }) => {

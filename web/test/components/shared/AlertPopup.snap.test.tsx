@@ -6,7 +6,7 @@
 
 import React from 'react';
 import AlertPopup from '../../../src/components/shared/AlertPopup';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 describe('AlertPopup Snapshot Tests', () => {
   it('renders correctly', () => {

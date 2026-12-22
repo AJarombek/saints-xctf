@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import GroupMembershipModal from '../../../src/components/profile/GroupMembershipModal/GroupMembershipModal';
 
 describe('GroupMembershipModal Snapshot Tests', () => {

@@ -1,8 +1,8 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Memberships Snapshot Tests renders correctly when leaving group 1`] = `
 <div
-  className="memberships-0-1-1 memberships"
+  className="memberships-0-2-1 memberships"
 >
   <p
     data-cypress="teamMembership"

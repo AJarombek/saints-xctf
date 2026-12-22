@@ -72,7 +72,7 @@ const UploadProfilePicture: React.FunctionComponent<Props> = ({ user, profilePic
     setErrorUploading(false);
     setErrorUpdatingUser(false);
 
-    const result = ((await dispatch(uploadProfilePicture(user.username, file))) as unknown) as string;
+    const result = (await dispatch(uploadProfilePicture(user.username, file))) as unknown as string;
 
     if (result) {
       setImageName(result);

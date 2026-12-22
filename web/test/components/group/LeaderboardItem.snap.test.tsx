@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { MemoryRouter } from 'react-router-dom';
 import LeaderboardItem from '../../../src/components/group/LeaderboardItem';
 

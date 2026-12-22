@@ -5,13 +5,13 @@
  */
 
 Cypress.Commands.add('dashboardRouteAliases', () => {
-  cy.route('GET', '/api/v2/log_feed/all/all/10/0').as('logFeedPageOne');
-  cy.route('GET', '/api/v2/users/notifications/andy').as('userNotifications');
-  cy.route('GET', '/api/v2/users/memberships/andy').as('userMemberships');
-  cy.route('GET', '/api/v2/users/groups/andy').as('userGroups');
-  cy.route('GET', '/api/v2/teams/groups/friends').as('teamGroupsFriends');
-  cy.route('GET', '/api/v2/teams/groups/saintsxctf').as('teamGroupsSaintsXCTF');
-  cy.route('GET', '/api/v2/teams/groups/saintsxctf_alumni').as('teamGroupsAlumni');
+  cy.intercept('GET', '/api/v2/log_feed/all/all/10/0').as('logFeedPageOne');
+  cy.intercept('GET', '/api/v2/users/notifications/andy').as('userNotifications');
+  cy.intercept('GET', '/api/v2/users/memberships/andy').as('userMemberships');
+  cy.intercept('GET', '/api/v2/users/groups/andy').as('userGroups');
+  cy.intercept('GET', '/api/v2/teams/groups/friends').as('teamGroupsFriends');
+  cy.intercept('GET', '/api/v2/teams/groups/saintsxctf').as('teamGroupsSaintsXCTF');
+  cy.intercept('GET', '/api/v2/teams/groups/saintsxctf_alumni').as('teamGroupsAlumni');
 });
 
 Cypress.Commands.add('andyDashboardAPICalls', () => {

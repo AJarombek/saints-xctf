@@ -6,7 +6,7 @@
 
 import React from 'react';
 import HomeFooter from '../../../src/components/home/HomeFooter';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 it('renders correctly', () => {
   const tree = renderer.create(<HomeFooter />).toJSON();

@@ -9,8 +9,5 @@ Cypress.Commands.add('sendForgotPasswordCode', () => {
   cy.get('.aj-contained-button').contains('Send').click();
   cy.wait('@forgotPasswordPostAndyRoute');
 
-  cy.getDataCy('forgotPasswordEmailSent').should(
-    'contain.text',
-    'a forgot password code is on its way.'
-  );
+  cy.getDataCy('forgotPasswordEmailSent').should('contain.text', 'a forgot password code is on its way.');
 });

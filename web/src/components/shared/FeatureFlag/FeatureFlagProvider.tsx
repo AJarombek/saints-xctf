@@ -7,6 +7,7 @@ interface FeatureFlagValue {
 
 interface IProps {
   values: FeatureFlagValue[];
+  children?: React.ReactNode;
 }
 
 const FeatureFlagContext = createContext([]);

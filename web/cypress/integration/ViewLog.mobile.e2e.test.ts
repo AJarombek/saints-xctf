@@ -6,12 +6,11 @@
 
 describe('View Log Mobile E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.viewport(400, 800);
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
 
-    cy.route('GET', '/api/v2/logs/1').as('logOne');
+    cy.intercept('GET', '/api/v2/logs/1').as('logOne');
     cy.visit('/log/view/1');
     cy.wait('@logOne');
   });

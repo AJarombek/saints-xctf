@@ -4,7 +4,7 @@
  * @since 1/22/2020
  */
 
-@import "../../../fonts";
+@use "../../../fonts" as *;
 
 .sxctf-testimonial {
   display: grid;

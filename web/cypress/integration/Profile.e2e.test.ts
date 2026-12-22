@@ -13,7 +13,6 @@ import * as moment from 'moment';
 
 describe('Profile E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
   });
@@ -75,7 +74,7 @@ describe('Profile E2E Tests', () => {
 
     const end = start.clone().add(6, 'weeks').subtract(1, 'day');
 
-    cy.route('GET', `/api/v2/range_view/users/andy/r/${start.format('YYYY-MM-DD')}/${end.format('YYYY-MM-DD')}`).as(
+    cy.intercept('GET', `/api/v2/range_view/users/andy/r/${start.format('YYYY-MM-DD')}/${end.format('YYYY-MM-DD')}`).as(
       'rangeViewAndy'
     );
 
@@ -123,14 +122,14 @@ describe('Profile E2E Tests', () => {
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
     cy.getDataCyContains('exerciseLogUser', 'Andy Jarombek').should('have.length', 10);
 
-    cy.route('GET', '/api/v2/log_feed/user/andy/10/10').as('logFeedPageTwoAndy');
+    cy.intercept('GET', '/api/v2/log_feed/user/andy/10/10').as('logFeedPageTwoAndy');
     cy.get('#paginationBar').contains(2).click();
     cy.wait('@logFeedPageTwoAndy');
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
     cy.getDataCyContains('exerciseLogUser', 'Andy Jarombek').should('have.length', 10);
 
-    cy.route('GET', '/api/v2/log_feed/user/andy/10/20').as('logFeedPageTwoAndy');
+    cy.intercept('GET', '/api/v2/log_feed/user/andy/10/20').as('logFeedPageTwoAndy');
     cy.get('#paginationBar').contains(3).click();
     cy.wait('@logFeedPageTwoAndy');
 
@@ -190,13 +189,13 @@ describe('Profile E2E Tests', () => {
 
     // You never have to be perfect, you being yourself is so much better.
 
-    cy.route('GET', '/api/v2/teams/search/S/6').as('teamsSearchOne');
-    cy.route('GET', '/api/v2/teams/search/St/6').as('teamsSearchTwo');
-    cy.route('GET', '/api/v2/teams/search/St./6').as('teamsSearchThree');
-    cy.route('GET', '/api/v2/teams/search/St. /6').as('teamsSearchFour');
-    cy.route('GET', '/api/v2/teams/search/St. L/6').as('teamsSearchFive');
-    cy.route('GET', '/api/v2/teams/search/St. La/6').as('teamsSearchSix');
-    cy.route('GET', '/api/v2/teams/search/St. Law/6').as('teamsSearchSeven');
+    cy.intercept('GET', '/api/v2/teams/search/S/6').as('teamsSearchOne');
+    cy.intercept('GET', '/api/v2/teams/search/St/6').as('teamsSearchTwo');
+    cy.intercept('GET', '/api/v2/teams/search/St./6').as('teamsSearchThree');
+    cy.intercept('GET', '/api/v2/teams/search/St. /6').as('teamsSearchFour');
+    cy.intercept('GET', '/api/v2/teams/search/St. L/6').as('teamsSearchFive');
+    cy.intercept('GET', '/api/v2/teams/search/St. La/6').as('teamsSearchSix');
+    cy.intercept('GET', '/api/v2/teams/search/St. Law/6').as('teamsSearchSeven');
 
     cy.getImageInput('team').type('St. Law');
     cy.wait('@teamsSearchOne');
@@ -358,12 +357,12 @@ describe('Profile E2E Tests', () => {
   it('able to view other user profiles', () => {
     cy.visit('/profile/Fish');
 
-    cy.route('GET', '/api/v2/users/groups/andy').as('userGroupsAndy');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('userGroupsAndy');
 
-    cy.route('GET', '/api/v2/users/Fish').as('userFish');
-    cy.route('GET', '/api/v2/users/memberships/Fish').as('userMembershipsFish');
-    cy.route('GET', '/api/v2/users/flair/Fish').as('userFlairFish');
-    cy.route('GET', '/api/v2/log_feed/user/Fish/10/0').as('logFeedPageOneFish');
+    cy.intercept('GET', '/api/v2/users/Fish').as('userFish');
+    cy.intercept('GET', '/api/v2/users/memberships/Fish').as('userMembershipsFish');
+    cy.intercept('GET', '/api/v2/users/flair/Fish').as('userFlairFish');
+    cy.intercept('GET', '/api/v2/log_feed/user/Fish/10/0').as('logFeedPageOneFish');
 
     cy.wait('@userGroupsAndy');
     cy.wait('@userFish');
@@ -381,7 +380,7 @@ describe('Profile E2E Tests', () => {
     cy.get('.tabs p').contains('Monthly Calendar').click();
     cy.get('.tabs p').contains('Weekly Chart').click();
 
-    cy.route('GET', '/api/v2/users/statistics/Fish').as('userStatisticsFish');
+    cy.intercept('GET', '/api/v2/users/statistics/Fish').as('userStatisticsFish');
     cy.get('.tabs p').contains('Details').click();
 
     cy.wait('@userStatisticsFish');

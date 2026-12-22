@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import Alert from '../../../src/components/shared/Alert';
 
 describe('Alert Snapshot Tests', () => {

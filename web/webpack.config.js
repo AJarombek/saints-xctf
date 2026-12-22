@@ -5,16 +5,16 @@
  */
 
 const path = require('path');
-const glob = require('glob');
+const { globSync } = require('glob');
 const HtmlWebPackPlugin = require('html-webpack-plugin');
-const merge = require('webpack-merge');
-const webpack = require("webpack");
+const { merge } = require('webpack-merge');
+const webpack = require('webpack');
 
 const parts = require('./webpack.parts');
 
 const PATHS = {
   bundle: path.join(__dirname, 'src/index.tsx'),
-  styles: glob.sync('./src/**/*.scss'),
+  styles: globSync('./src/**/*.scss', { cwd: __dirname, dotRelative: true }).sort(),
   build: path.join(__dirname, 'dist/')
 };
 
@@ -30,25 +30,9 @@ const config = (env, publicPath) => merge([
     module: {
       rules: [
         {
-          test: /\.ts(x?)$/,
+          test: /\.(js|ts|tsx)$/,
           exclude: /(node_modules)/,
-          use: [
-            {
-              loader: 'babel-loader'
-            },
-            {
-              loader: 'ts-loader'
-            }
-          ]
-        },
-        {
-          test: /\.js$/,
-          exclude: /(node_modules)/,
-          use: [
-            {
-              loader: 'babel-loader'
-            }
-          ]
+          use: 'babel-loader'
         },
         {
           test: /\.html$/,
@@ -58,13 +42,9 @@ const config = (env, publicPath) => merge([
         },
         {
           test: /\.(png|jpg|svg|gif|mp4)$/,
-          use: {
-            loader: 'url-loader',
-            options: {
-              limit: 200000,
-              name: 'assets/[name].[ext]'
-            }
-          }
+          type: 'asset',
+          parser: { dataUrlCondition: { maxSize: 200000 } },
+          generator: { filename: 'assets/[name][ext]' }
         }
       ]
     },
@@ -75,26 +55,23 @@ const config = (env, publicPath) => merge([
         hash: true
       }),
       new webpack.DefinePlugin({
-        'process.env.NODE_ENV': JSON.stringify(env)
+        'process.env': JSON.stringify({ NODE_ENV: env })
       })
     ],
     output: {
       path: PATHS.build,
       filename: '[name].js',
-      publicPath
+      publicPath,
+      clean: true
     },
     resolve: {
       extensions: ['.js', '.ts', '.tsx']
-    },
-    node: {
-      fs: 'empty'
     }
   },
   parts.mode(env),
   parts.extractSass({
     useLoaders: ['css-loader', 'sass-loader']
-  }),
-  parts.markdownModule()
+  })
 ]);
 
 const prodConfig = {
@@ -108,55 +85,57 @@ const devConfig = prodConfig;
 
 const localConfig = {
   devtool: "source-map",
-  resolve: {
-    alias: {
-      'react': path.resolve('./node_modules/react'),
-      'react-dom': '@hot-loader/react-dom'
-    }
-  },
   devServer: {
     historyApiFallback: true,
     port: 8090,
-    proxy: {
-      '/api/**': {
+    proxy: [
+      {
+        context: '/api/',
         target: 'http://localhost:5000/',
         secure: false,
+        changeOrigin: false,
         pathRewrite: { '^/api': '' }
       },
-      '/auth/**': {
+      {
+        context: '/auth/',
         target: 'http://localhost:5001/',
         secure: false,
+        changeOrigin: false,
         pathRewrite: { '^/auth': '' }
       },
-      '/fn/**': {
+      {
+        context: '/fn/',
         target: 'https://fn.saintsxctf.com/',
         secure: true,
         changeOrigin: true,
         pathRewrite: { '^/fn': '' }
       },
-      '/asset/**': {
+      {
+        context: '/asset/',
         target: 'https://asset.saintsxctf.com/',
         secure: true,
         changeOrigin: true,
         pathRewrite: { '^/asset': '' }
       },
-      '/uasset/**': {
+      {
+        context: '/uasset/',
         target: 'https://uasset.saintsxctf.com/dev/',
         secure: true,
         changeOrigin: true,
         pathRewrite: { '^/uasset': '' }
       },
-      '/s3/**': {
+      {
+        context: '/s3/',
         target: 'https://s3.amazonaws.com/',
         secure: true,
         changeOrigin: true,
         pathRewrite: { '^/s3': '' }
-      },
-    }
+      }
+    ]
   }
 };
 
-module.exports = (env) => {
+module.exports = ({ target: env }) => {
   switch (env) {
     case 'local':
       return merge(config(env, 'http://localhost:8090/'), localConfig);

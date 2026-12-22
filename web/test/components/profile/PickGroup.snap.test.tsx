@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import PickGroup from '../../../src/components/profile/PickGroup';
 import { alumniMember } from '../../test-utils/groupMocks';
 

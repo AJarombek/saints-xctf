@@ -10,7 +10,7 @@ import { AuthState, User } from '../types';
 import { Dispatch } from 'redux';
 import { auth } from '../../datasources/authRequest';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const SIGNIN_REQUEST = 'saints-xctf-web/auth/SIGNIN_REQUEST';
@@ -639,7 +639,7 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
 
       dispatch(signInSuccess(username, user, 'SUCCESS'));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       if (response?.status === 400) {
         dispatch(signInFailure('INVALID USER'));
       } else if (response?.status === 429) {
@@ -655,7 +655,7 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
  * Get the message to show when a request to sign in or reset a password fails.
  * @param response The response from the server, if there is one.
  */
-function getErrorMessage(response?: AxiosError['response']): string {
+function getErrorMessage(response?: ApiError['response']): string {
   if (response?.status === 429) {
     return 'Too many attempts. Wait a minute, then try again.';
   }
@@ -680,7 +680,7 @@ export function createForgotPasswordCode(email: string): AppThunk<Promise<Forgot
         created: response.data.created,
       };
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = getErrorMessage(response);
 
       if (response?.status !== 403) {
@@ -713,7 +713,7 @@ export function validateForgotPasswordCode(code: string): AppThunk<Promise<Valid
         isValid: true,
       };
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = getErrorMessage(response);
 
       if (response?.status !== 403) {
@@ -745,7 +745,7 @@ export function createActivationCode(
       dispatch(postActivationCodeSuccess(email));
       return { created: true, emailed: response.data.emailed };
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -782,7 +782,7 @@ export function changeUserPassword(
         passwordUpdated: password_updated,
       };
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = getErrorMessage(response);
 
       if (response?.status !== 403) {

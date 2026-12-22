@@ -53,13 +53,13 @@ const DashboardSidePanel: React.FunctionComponent<Props> = ({ user, memberships,
         iconNode={<p>&#xe107;</p>}
         title="Profile"
         expandable={false}
-        onClick={(): void => navigate(`/profile/${user.username}`)}
+        onClick={(): void | Promise<void> => navigate(`/profile/${user.username}`)}
       />
       <Accordion
         iconNode={<p>&#x0050;</p>}
         title="Create New Log"
         expandable={false}
-        onClick={(): void => navigate('/log/new')}
+        onClick={(): void | Promise<void> => navigate('/log/new')}
       />
       <Accordion
         id="groupsAccordion"
@@ -93,7 +93,10 @@ const DashboardSidePanel: React.FunctionComponent<Props> = ({ user, memberships,
             !memberships?.isFetching && (
               <div className={classes.noMemberships}>
                 <p>You have no team or group memberships.</p>
-                <AJButton type="contained" onClick={(): void => navigate(`/profile/${user.username}#edit`)}>
+                <AJButton
+                  type="contained"
+                  onClick={(): void | Promise<void> => navigate(`/profile/${user.username}#edit`)}
+                >
                   Join Teams & Groups
                 </AJButton>
               </div>

@@ -6,7 +6,7 @@
 
 import React from 'react';
 import Accordion from '../../../src/components/shared/Accordion';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 it('renders correctly', () => {
   const tree = renderer.create(

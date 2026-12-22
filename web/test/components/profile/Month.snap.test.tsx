@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import moment from 'moment';
 import Month from '../../../src/components/profile/Month/Month';
 

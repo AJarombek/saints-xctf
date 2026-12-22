@@ -472,21 +472,7 @@ export type LeaderboardItem = {
 export type RangeViewFilter = 'users' | 'groups';
 
 export type RangeViewExerciseType =
-  | 'r'
-  | 'b'
-  | 's'
-  | 'o'
-  | 'rb'
-  | 'rs'
-  | 'ro'
-  | 'bs'
-  | 'bo'
-  | 'so'
-  | 'rbs'
-  | 'rbo'
-  | 'rso'
-  | 'bso'
-  | 'rbso';
+  'r' | 'b' | 's' | 'o' | 'rb' | 'rs' | 'ro' | 'bs' | 'bo' | 'so' | 'rbs' | 'rbo' | 'rso' | 'bso' | 'rbso';
 
 export type RangeViewBuckets = Record<string, RangeViewExerciseTypeFilters>;
 export type RangeViewExerciseTypeFilters = Partial<Record<RangeViewExerciseType, RangeViews>>;

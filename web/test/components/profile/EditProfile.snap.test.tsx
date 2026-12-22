@@ -5,15 +5,15 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import { andy } from '../../test-utils/userMocks';
 import EditProfile from '../../../src/components/profile/EditProfile';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 const mockStore = configureStore([thunk]);
 
@@ -39,13 +39,12 @@ describe('EditProfile Snapshot Tests', () => {
   });
 
   it('renders correctly', () => {
+    const router = createMemoryRouter([{ path: '/', element: <EditProfile user={andy} /> }]);
     const tree = renderer
       .create(
-        <MemoryRouter>
-          <Provider store={store}>
-            <EditProfile user={andy} />
-          </Provider>
-        </MemoryRouter>
+        <Provider store={store}>
+          <RouterProvider router={router} />
+        </Provider>
       )
       .toJSON();
     expect(tree).toMatchSnapshot();

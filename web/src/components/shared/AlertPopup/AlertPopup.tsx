@@ -27,7 +27,7 @@ const AlertPopup: React.FunctionComponent<Props> = ({
   closeable = false,
   autoCloseInterval = 0,
 }) => {
-  const classes = useStyles({ type });
+  const classes = useStyles();
 
   const autoClose = useCallback(
     async (autoCloseInterval: number): Promise<void> => {

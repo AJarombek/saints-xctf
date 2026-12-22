@@ -10,7 +10,8 @@ import moment from 'moment';
 import { Dispatch } from 'redux';
 import { Flair, ProfileState, TeamGroupMapping, TeamMembership, User, Stats } from '../types';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { AxiosProgressEvent } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 import { timeout } from '../../utils/timeout';
 import { s3 } from '../../datasources/s3Request';
 
@@ -872,7 +873,7 @@ export function getUser(username: string): AppThunk<Promise<void>, ProfileState>
 
       dispatch(getUserSuccess(username, user));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -896,7 +897,7 @@ export function putUser(user: User): AppThunk<Promise<User>, ProfileState> {
 
       return updatedUser;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -918,7 +919,7 @@ export function getUserFlair(username: string): AppThunk<Promise<void>, ProfileS
 
       dispatch(getUserFlairSuccess(username, flair));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -938,7 +939,7 @@ export function getUserStats(username: string): AppThunk<Promise<void>, ProfileS
 
       dispatch(getUserStatsSuccess(username, stats));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred retrieving user statistics.';
 
       if (response?.status !== 403) {
@@ -975,7 +976,7 @@ export function uploadProfilePicture(username: string, file: File): AppThunk<Pro
       const data = new Blob([new Uint8Array(dataArray)], { type: file.type });
 
       const options = {
-        onUploadProgress: (progressEvent: ProgressEvent): void => {
+        onUploadProgress: (progressEvent: AxiosProgressEvent): void => {
           const { loaded: uploadedSize, total: totalSize } = progressEvent;
           dispatch(postProfilePictureProgress(username, totalSize, uploadedSize));
         },
@@ -991,7 +992,7 @@ export function uploadProfilePicture(username: string, file: File): AppThunk<Pro
 
       const keyPath = key.split('/');
       return keyPath[keyPath.length - 1];
-    } catch (error) {
+    } catch {
       const serverError = 'An unexpected error occurred.';
 
       dispatch(postProfilePictureFailure(username, serverError));
@@ -1011,7 +1012,7 @@ export function getUserMemberships(username: string): AppThunk<Promise<TeamMembe
       dispatch(getUserMembershipsSuccess(username, memberships));
       return memberships;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -1044,7 +1045,7 @@ export function updateUserMemberships(
       dispatch(putUserMembershipsSuccess(username));
       return response.data.updated;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {

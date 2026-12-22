@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`renders correctly 1`] = `
 <div
@@ -15,6 +15,11 @@ exports[`renders correctly 1`] = `
     name="test1"
     onChange={[Function]}
     placeholder="Test 1"
+    ref={
+      {
+        "current": null,
+      }
+    }
     type="text"
   />
   <div>

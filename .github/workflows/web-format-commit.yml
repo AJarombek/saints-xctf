@@ -19,14 +19,17 @@ jobs:
     defaults:
       run:
         working-directory: web
-    container: node:12.22.12-bullseye
+    container: node:24-bookworm
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+      PUPPETEER_SKIP_DOWNLOAD: "1"
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Initialize Yarn
-        run: yarn
+        run: yarn install --frozen-lockfile
 
       - name: Format JavaScript Code
         run: yarn format:write

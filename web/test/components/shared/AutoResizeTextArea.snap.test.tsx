@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import AutoResizeTextArea from '../../../src/components/shared/AutoResizeTextArea';
 
 describe('AutoResizeTextArea Snapshot Tests', () => {

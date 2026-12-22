@@ -1,55 +1,57 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`GroupAdminBody Snapshot Tests renders correctly 1`] = `
 <div
-  className="groupAdminBody-0-1-1"
+  className="groupAdminBody-0-2-1"
 >
   <aside>
     <div>
       <h5
-        className="title-0-1-4 text-0-1-6"
+        className="title-0-2-4 text-0-2-6"
       >
         Alumni
       </h5>
       <div
-        className="subTitle-0-1-5 text-0-1-6"
+        className="subTitle-0-2-5 text-0-2-6"
       />
     </div>
     <div
-      className="tabs-0-1-7 tabs"
+      className="tabs-0-2-7 tabs"
     >
       <p
-        className="tab-0-1-8 currentTab-0-1-9"
+        className="tab-0-2-8 currentTab-0-2-9"
         onClick={[Function]}
       >
         Manage Users
       </p>
       <p
-        className="tab-0-1-8"
+        className="tab-0-2-8"
         onClick={[Function]}
       >
         Send Activation Code
       </p>
       <p
-        className="tab-0-1-8"
+        className="tab-0-2-8"
         onClick={[Function]}
       >
         Edit Group
       </p>
     </div>
     <div
-      className="mobileTabs-0-1-2"
+      className="mobileTabs-0-2-2"
     >
       <div
-        className="aj-select ajSelect-2-2-1 aj-select-closed select-0-1-3 mobileTabsSelect"
+        className="aj-select ajSelect-0-2-10 aj-select-closed select-0-2-3 mobileTabsSelect"
       >
         <div
-          className="ajSelectLabel-2-2-3"
+          className="ajSelectLabel-0-2-12"
           onClick={[Function]}
         >
-          <div />
+          <div>
+            Manage Users
+          </div>
           <div
-            className="ajSelectArrow-2-2-2"
+            className="ajSelectArrow-0-2-11"
           >
             C
           </div>
@@ -59,16 +61,16 @@ exports[`GroupAdminBody Snapshot Tests renders correctly 1`] = `
   </aside>
   <section>
     <div
-      className="manageUsers-0-1-10"
+      className="manageUsers-0-2-15"
       id="manageUsers"
     >
       <h3
-        className="title-0-1-11"
+        className="title-0-2-16"
       >
         Manage Users
       </h3>
       <div
-        className="container-0-1-12"
+        className="container-0-2-17"
       />
     </div>
   </section>

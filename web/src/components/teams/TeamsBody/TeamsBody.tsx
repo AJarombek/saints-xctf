@@ -70,9 +70,10 @@ const TeamsBody: React.FunctionComponent<Props> = ({ user }) => {
             <div className={classes.groups}>
               {teams[membership.team_name]?.groups?.items?.map((group: GroupMeta) => (
                 <div
+                  key={group.id}
                   className={classes.group}
                   data-cypress="groupItem"
-                  onClick={(): void => navigate(`/group/${group.id}`)}
+                  onClick={(): void | Promise<void> => navigate(`/group/${group.id}`)}
                 >
                   <p className={classes.groupTitle}>{group.group_title}</p>
                 </div>

@@ -5,12 +5,12 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import SendActivationCode from '../../../src/components/group-admin/SendActivationCode';
 
 const mockStore = configureStore([thunk]);

@@ -7,15 +7,12 @@
 import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames from 'classnames';
-import { ClassValue } from 'classnames/types';
-
-// @ts-ignore
+import classNames, { Argument } from 'classnames';
 import saintsXCTFLogo from '../../../../assets/saintsxctf_logo.png';
 
 interface Props {
   fullPage: boolean;
-  className?: ClassValue;
+  className?: Argument;
 }
 
 const useStyles = createUseStyles(styles);

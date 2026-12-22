@@ -28,7 +28,7 @@ export function shortenTime(time: string): string {
  * Find tags in a string and turn them into links for user profiles.
  * @param text String to search for tags within.
  */
-export function parseTagsInText(text: string): (string | JSX.Element)[] {
+export function parseTagsInText(text: string): (string | React.JSX.Element)[] {
   const tagRegex = /@[a-zA-Z0-9]+/g;
 
   let start = 0;

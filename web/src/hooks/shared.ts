@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { setUserFromStorage, signOut } from '../redux/modules/auth';
 import { userAuthenticated } from '../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useBlocker, useNavigate, useLocation } from 'react-router-dom';
 import { getGroupMemberships } from '../redux/modules/memberships';
 import moment from 'moment';
 
@@ -139,4 +139,34 @@ export const useSetTitle = (title: string): void => {
   useEffect(() => {
     document.title = title;
   }, [title]);
+};
+
+/**
+ * Ask for confirmation before the user leaves a page with unsaved changes.
+ * @param message The question that is shown to the user.
+ * @param when Whether there are unsaved changes.
+ */
+export const useUnsavedChangesPrompt = (message: string, when: boolean): void => {
+  const blocker = useBlocker(when);
+
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      if (window.confirm(message)) {
+        blocker.proceed();
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker, message]);
+
+  // Closing or reloading the tab. Browsers show their own message.
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent): void => e.preventDefault();
+
+    if (when) {
+      window.addEventListener('beforeunload', onBeforeUnload);
+    }
+
+    return (): void => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [when]);
 };

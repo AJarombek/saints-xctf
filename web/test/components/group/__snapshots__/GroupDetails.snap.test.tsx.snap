@@ -1,12 +1,12 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
 <div
-  className="groupDetails-0-1-1"
+  className="groupDetails-0-2-1"
   id="groupDetails"
 >
   <div
-    className="description-0-1-2"
+    className="description-0-2-2"
     data-cypress="description"
   >
     <p>
@@ -14,17 +14,17 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
     </p>
   </div>
   <div
-    className="statisticSections-0-1-3"
+    className="statisticSections-0-2-3"
   >
     <div
-      className="stats-0-1-4"
+      className="stats-0-2-4"
       data-cypress="statisticSection"
     >
       <h3>
         Exercise Statistics
       </h3>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
           All Time
@@ -35,10 +35,10 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
-          2021
+          2026
            
         </p>
         <p>
@@ -46,10 +46,10 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
-          October 2021
+          December 2026
            
         </p>
         <p>
@@ -57,7 +57,7 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
           This Week
@@ -69,14 +69,14 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="stats-0-1-4"
+      className="stats-0-2-4"
       data-cypress="statisticSection"
     >
       <h3>
         Running Statistics
       </h3>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
           All Time
@@ -87,10 +87,10 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
-          2021
+          2026
            
         </p>
         <p>
@@ -98,10 +98,10 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
-          October 2021
+          December 2026
            
         </p>
         <p>
@@ -109,7 +109,7 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
           This Week
@@ -121,14 +121,14 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="stats-0-1-4"
+      className="stats-0-2-4"
       data-cypress="statisticSection"
     >
       <h3>
         Feel Statistics
       </h3>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
           All Time
@@ -139,10 +139,10 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
-          2021
+          2026
            
         </p>
         <p>
@@ -150,10 +150,10 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
-          October 2021
+          December 2026
            
         </p>
         <p>
@@ -161,7 +161,7 @@ exports[`GroupDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-5"
+        className="section-0-2-5"
       >
         <p>
           This Week

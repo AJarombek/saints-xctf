@@ -53,8 +53,8 @@ const PickGroups: React.FunctionComponent<Props> = ({
           group_name: group.group_name,
           group_title: group.group_title,
           group_id: group.id,
-          status: null,
-          user: null,
+          status: null as string,
+          user: null as string,
         })),
     );
   }, [groups, otherGroups]);

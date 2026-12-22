@@ -38,15 +38,9 @@ describe('Dashboard Mock E2E Tests', () => {
     cy.get('#logFeed .exerciseLog').eq(2).find('.delete').click();
     cy.get('.deleteLogModal').should('exist');
 
-    cy.fixture('api/logFeed/get/allPageOneAfterDelete.json').as('logFeedAfterDelete');
-
-    const logFeedAfterDeleteRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/log_feed/all/all/10/0',
-      response: '@logFeedAfterDelete'
-    });
-
-    logFeedAfterDeleteRoute.as('logFeedAfterDeleteRoute');
+    cy.intercept('GET', '**/api/v2/log_feed/all/all/10/0', {
+      fixture: 'api/logFeed/get/allPageOneAfterDelete.json'
+    }).as('logFeedAfterDeleteRoute');
 
     cy.get('.deleteLogModal button').contains('DELETE').click();
     cy.wait('@logDeleteSuccessRoute');

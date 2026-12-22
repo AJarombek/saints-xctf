@@ -1,4 +1,4 @@
 import Leaderboard, { CurrentLeaderboardItem } from './Leaderboard';
 
-export { CurrentLeaderboardItem };
+export type { CurrentLeaderboardItem };
 export default Leaderboard;

@@ -6,7 +6,7 @@
 
 import React from 'react';
 import ImageInput, {ImageInputStatus} from '../../../src/components/shared/ImageInput';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 it('renders correctly', () => {
   const tree = renderer.create(

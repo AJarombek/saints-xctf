@@ -1,4 +1,4 @@
-name: Web Format and Lint
+name: Web Checks
 
 on:
   push:
@@ -28,14 +28,17 @@ jobs:
     defaults:
       run:
         working-directory: web
-    container: node:12.22.12-bullseye
+    container: node:24-bookworm
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+      PUPPETEER_SKIP_DOWNLOAD: "1"
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Initialize Yarn
-        run: yarn
+        run: yarn install --frozen-lockfile
 
       - name: Lint JavaScript Code
         run: yarn lint
@@ -43,5 +46,58 @@ jobs:
       - name: Format JavaScript Code
         run: yarn format:check
 
+      - name: Check Types
+        run: yarn typecheck
+
       - name: Build
         run: yarn build
+
+  unit_tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    container: node:24-bookworm
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+      PUPPETEER_SKIP_DOWNLOAD: "1"
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize Yarn
+        run: yarn install --frozen-lockfile
+
+      - name: Unit and Snapshot Tests
+        run: yarn test --ci
+
+  browser_tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "1"
+      # The API is mocked, so any password works.
+      CYPRESS_SXCTF_PASSWORD: mocked-password
+      # The calendar only shows logs on the right day in time zones west of GMT.
+      TZ: America/New_York
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Initialize Yarn
+        run: yarn install --frozen-lockfile
+
+      - name: Browser Tests with a Mocked API
+        run: |
+          yarn start > /tmp/server.log 2>&1 &
+          timeout 90 sh -c 'until curl -sfo /dev/null http://localhost:8090; do sleep 1; done'
+          yarn cy:mock --browser chrome

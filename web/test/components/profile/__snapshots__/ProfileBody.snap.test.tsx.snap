@@ -1,15 +1,15 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ProfileBody Snapshot Tests renders correctly 1`] = `
 <div
-  className="container-0-1-1"
+  className="container-0-2-1"
 >
   <aside>
     <div
-      className="container-0-1-4 pictureTitleContainer"
+      className="container-0-2-4 pictureTitleContainer"
     >
       <figure
-        className="picture-0-1-5"
+        className="picture-0-2-5"
       >
         <img
           alt=""
@@ -17,20 +17,20 @@ exports[`ProfileBody Snapshot Tests renders correctly 1`] = `
         />
       </figure>
       <h5
-        className="title-0-1-6"
+        className="title-0-2-6"
         data-cypress="pictureTitle"
       >
         Andy Jarombek
       </h5>
       <div
-        className="subTitle-0-1-7"
+        className="subTitle-0-2-7"
         data-cypress="pictureSubTitle"
       >
         @andy
       </div>
     </div>
     <div
-      className="flair-0-1-8 flairList"
+      className="flair-0-2-8 flairList"
     >
       <p
         data-cypress="flair"
@@ -39,55 +39,57 @@ exports[`ProfileBody Snapshot Tests renders correctly 1`] = `
       </p>
     </div>
     <div
-      className="memberships-0-1-9 memberships"
+      className="memberships-0-2-9 memberships"
     />
     <div
-      className="tabs-0-1-10 tabs"
+      className="tabs-0-2-10 tabs"
     >
       <p
-        className="tab-0-1-11 currentTab-0-1-12"
+        className="tab-0-2-11 currentTab-0-2-12"
         onClick={[Function]}
       >
         Exercise Logs
       </p>
       <p
-        className="tab-0-1-11"
+        className="tab-0-2-11"
         onClick={[Function]}
       >
         Monthly Calendar
       </p>
       <p
-        className="tab-0-1-11"
+        className="tab-0-2-11"
         onClick={[Function]}
       >
         Weekly Chart
       </p>
       <p
-        className="tab-0-1-11"
+        className="tab-0-2-11"
         onClick={[Function]}
       >
         Details
       </p>
       <p
-        className="tab-0-1-11"
+        className="tab-0-2-11"
         onClick={[Function]}
       >
         Edit Profile
       </p>
     </div>
     <div
-      className="mobileTabs-0-1-2"
+      className="mobileTabs-0-2-2"
     >
       <div
-        className="aj-select ajSelect-2-2-1 aj-select-closed select-0-1-3 mobileTabsSelect"
+        className="aj-select ajSelect-0-2-13 aj-select-closed select-0-2-3 mobileTabsSelect"
       >
         <div
-          className="ajSelectLabel-2-2-3"
+          className="ajSelectLabel-0-2-15"
           onClick={[Function]}
         >
-          <div />
+          <div>
+            Exercise Logs
+          </div>
           <div
-            className="ajSelectArrow-2-2-2"
+            className="ajSelectArrow-0-2-14"
           >
             C
           </div>
@@ -97,33 +99,33 @@ exports[`ProfileBody Snapshot Tests renders correctly 1`] = `
   </aside>
   <section>
     <div
-      className="logFeed-0-1-13"
+      className="logFeed-0-2-18"
       id="logFeed"
     >
       <div
-        className="loading-0-1-14"
+        className="loading-0-2-19"
       >
         <div
-          className="aj-loading-dots container-2-2-6"
+          className="aj-loading-dots container-0-2-20"
         >
           <div
-            className="aj-loading-circle circle-2-2-7 first-2-2-8"
+            className="aj-loading-circle circle-0-2-21 first-0-2-22"
           />
           <div
-            className="aj-loading-circle circle-2-2-7 second-2-2-9"
+            className="aj-loading-circle circle-0-2-21 second-0-2-23"
           />
           <div
-            className="aj-loading-circle circle-2-2-7 third-2-2-10"
+            className="aj-loading-circle circle-0-2-21 third-0-2-24"
           />
         </div>
       </div>
     </div>
     <div
-      className="paginationBar-0-1-15"
+      className="paginationBar-0-2-26"
       id="paginationBar"
     >
       <div
-        className="page-0-1-16 currentPage-0-1-18"
+        className="page-0-2-27 currentPage-0-2-29"
       >
         1
       </div>

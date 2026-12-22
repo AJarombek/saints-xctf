@@ -1,4 +1,4 @@
 import Alert, { AlertType } from './Alert';
 
-export { AlertType };
+export type { AlertType };
 export default Alert;

@@ -53,8 +53,9 @@ const AdminBody: React.FunctionComponent<Props> = ({ user }) => {
             <div className={classes.groups}>
               {membership.groups?.map((groupMember: GroupMember) => (
                 <div
+                  key={groupMember.group_id}
                   className={classes.group}
-                  onClick={(): void => navigate(`/admin/group/${groupMember.group_id}`)}
+                  onClick={(): void | Promise<void> => navigate(`/admin/group/${groupMember.group_id}`)}
                   data-cypress="adminGroup"
                 >
                   <p className={classes.groupTitle}>{groupMember.group_title}</p>

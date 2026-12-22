@@ -126,13 +126,9 @@ describe('Group Admin Mock E2E Tests', () => {
   it('properly displays administrators, current members, and pending members in a group', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
@@ -183,15 +179,9 @@ describe('Group Admin Mock E2E Tests', () => {
 
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Remove').click();
 
-    cy.fixture('api/groups/members/get/alumniUpdated.json').as('groupAlumniMembersUpdated');
-
-    const groupAlumniMembersUpdatedRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniMembersUpdated'
-    });
-
-    groupAlumniMembersUpdatedRoute.as('groupAlumniMembersUpdatedRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniUpdated.json' }).as(
+      'groupAlumniMembersUpdatedRoute'
+    );
 
     cy.getDataCy('confirmationModal').find('.aj-contained-button').contains('REMOVE').click();
     cy.wait('@groupAlumniDeleteAndyRoute');
@@ -203,13 +193,9 @@ describe('Group Admin Mock E2E Tests', () => {
   it('able to demote members from administrator roles in a group', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
@@ -236,15 +222,9 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Demote').click();
     cy.getDataCy('confirmationModal').should('exist');
 
-    cy.fixture('api/groups/members/get/alumniAdminPendingUpdated.json').as('alumniAdminPendingMembersUpdated');
-
-    const alumniAdminPendingMembersUpdatedRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@alumniAdminPendingMembersUpdated'
-    });
-
-    alumniAdminPendingMembersUpdatedRoute.as('alumniAdminPendingMembersUpdatedRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', {
+      fixture: 'api/groups/members/get/alumniAdminPendingUpdated.json'
+    }).as('alumniAdminPendingMembersUpdatedRoute');
 
     cy.getDataCy('confirmationModal').find('.aj-contained-button').contains('DEMOTE').click();
     cy.wait('@groupAlumniUpdateAndyRoute');
@@ -258,13 +238,9 @@ describe('Group Admin Mock E2E Tests', () => {
   it('able to accept pending members into a group', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
@@ -289,15 +265,9 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept').click();
     cy.getDataCy('acceptDenyModal').should('exist');
 
-    cy.fixture('api/groups/members/get/alumniMemberAdded.json').as('groupAlumniMemberAdded');
-
-    const groupAlumniMemberAddedRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniMemberAdded'
-    });
-
-    groupAlumniMemberAddedRoute.as('groupAlumniMemberAddedRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniMemberAdded.json' }).as(
+      'groupAlumniMemberAddedRoute'
+    );
 
     cy.getDataCy('acceptDenyModal').find('.aj-contained-button').contains('ACCEPT MEMBERSHIP').click();
     cy.wait('@groupAlumniUpdateTomRoute');
@@ -318,13 +288,9 @@ describe('Group Admin Mock E2E Tests', () => {
   it('able to not accept pending members into a group', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
@@ -352,15 +318,9 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny').click();
     cy.getDataCy('acceptDenyModal').should('exist');
 
-    cy.fixture('api/groups/members/get/alumniPendingUserRemoved.json').as('groupAlumniPendingUserRemoved');
-
-    const groupAlumniPendingUserRemovedRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniPendingUserRemoved'
-    });
-
-    groupAlumniPendingUserRemovedRoute.as('groupAlumniPendingUserRemovedRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', {
+      fixture: 'api/groups/members/get/alumniPendingUserRemoved.json'
+    }).as('groupAlumniPendingUserRemovedRoute');
 
     cy.getDataCy('acceptDenyModal').find('.aj-contained-button').contains('DENY MEMBERSHIP').click();
     cy.wait('@groupAlumniDeleteTomRoute');
@@ -377,31 +337,23 @@ describe('Group Admin Mock E2E Tests', () => {
   it('shows an error if adding a pending user fails', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
     cy.alumniGroupAdminMockAPICalls();
 
-    const groupMembersUpdateErrorRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/groups/members/1/Tom',
-      response: {
+    cy.intercept('PUT', '**/api/v2/groups/members/1/Tom', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/members/1/Tom',
         updated: false,
         group_member: null,
         error: 'The group membership failed to update.'
-      },
-      status: 500
-    });
-
-    groupMembersUpdateErrorRoute.as('groupMembersUpdateErrorRoute');
+      }
+    }).as('groupMembersUpdateErrorRoute');
 
     cy.getDataCy('alert').should('not.exist');
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept').click();
@@ -423,30 +375,22 @@ describe('Group Admin Mock E2E Tests', () => {
   it('shows an error if deleting a pending user fails', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
     cy.alumniGroupAdminMockAPICalls();
 
-    const groupDeleteMemberErrorRoute = cy.route({
-      method: 'DELETE',
-      url: '**/api/v2/groups/members/1/Tom',
-      response: {
+    cy.intercept('DELETE', '**/api/v2/groups/members/1/Tom', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/members/1/Tom',
         deleted: false,
         error: 'Failed to delete the group membership.'
-      },
-      status: 500
-    });
-
-    groupDeleteMemberErrorRoute.as('groupDeleteMemberErrorRoute');
+      }
+    }).as('groupDeleteMemberErrorRoute');
 
     cy.getDataCy('alert').should('not.exist');
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny').click();
@@ -467,31 +411,23 @@ describe('Group Admin Mock E2E Tests', () => {
   it('shows an error if modifying a member fails', () => {
     cy.andyAdminMemberships();
 
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: '@groupAlumniAdminPendingMembers'
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    cy.intercept('GET', '**/api/v2/groups/members/1', { fixture: 'api/groups/members/get/alumniAdminPending.json' }).as(
+      'groupAlumniMembersRoute'
+    );
 
     cy.visit('/admin/group/1');
 
     cy.alumniGroupAdminMockAPICalls();
 
-    const groupMembersUpdateErrorRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/groups/members/1/andy',
-      response: {
+    cy.intercept('PUT', '**/api/v2/groups/members/1/andy', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/members/1/andy',
         updated: false,
         group_member: null,
         error: 'The group membership failed to update.'
-      },
-      status: 500
-    });
-
-    groupMembersUpdateErrorRoute.as('groupMembersUpdateErrorRoute');
+      }
+    }).as('groupMembersUpdateErrorRoute');
 
     cy.getDataCy('alert').should('not.exist');
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Demote').click();
@@ -516,18 +452,14 @@ describe('Group Admin Mock E2E Tests', () => {
 
     cy.alumniGroupAdminMockAPICalls();
 
-    const groupDeleteMemberErrorRoute = cy.route({
-      method: 'DELETE',
-      url: '**/api/v2/groups/members/1/andy',
-      response: {
+    cy.intercept('DELETE', '**/api/v2/groups/members/1/andy', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/members/1/andy',
         deleted: false,
         error: 'Failed to delete the group membership.'
-      },
-      status: 500
-    });
-
-    groupDeleteMemberErrorRoute.as('groupDeleteMemberErrorRoute');
+      }
+    }).as('groupDeleteMemberErrorRoute');
 
     cy.getDataCy('alert').should('not.exist');
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Remove').click();
@@ -634,19 +566,15 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.tabs p').contains('Send Activation Code').click();
     cy.getImageInput('email').type('andrew@jarombek.com');
 
-    const activationCodePostErrorRoute = cy.route({
-      method: 'POST',
-      url: '**/api/v2/activation_code/',
-      response: {
+    cy.intercept('POST', '**/api/v2/activation_code/', {
+      statusCode: 500,
+      body: {
         self: '/v2/activation_code',
         added: true,
         activation_code: null,
         error: 'failed to create a new activation code'
-      },
-      status: 500
-    });
-
-    activationCodePostErrorRoute.as('activationCodePostErrorRoute');
+      }
+    }).as('activationCodePostErrorRoute');
 
     cy.get('#emailApproval').parent().click();
     cy.getDataCy('alert').should('not.exist');
@@ -671,15 +599,9 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.tabs p').contains('Send Activation Code').click();
     cy.getImageInput('email').type('andrew@jarombek.com');
 
-    cy.fixture('api/activationCode/post/newCodeNotEmailed.json').as('activationCodePostNotEmailed');
-
-    const activationCodePostNotEmailedRoute = cy.route({
-      method: 'POST',
-      url: '**/api/v2/activation_code/',
-      response: '@activationCodePostNotEmailed'
-    });
-
-    activationCodePostNotEmailedRoute.as('activationCodePostNotEmailedRoute');
+    cy.intercept('POST', '**/api/v2/activation_code/', {
+      fixture: 'api/activationCode/post/newCodeNotEmailed.json'
+    }).as('activationCodePostNotEmailedRoute');
 
     cy.getDataCy('alert').should('not.exist');
     cy.get('#emailApproval').parent().click();
@@ -704,27 +626,17 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.tabs p').contains('Send Activation Code').click();
     cy.getImageInput('email').type('andrew@jarombek.com');
 
-    cy.fixture('api/activationCode/post/newCodeNotEmailed.json').as('activationCodePostNotEmailed');
-
-    const activationCodePostNotEmailedRoute = cy.route({
-      method: 'POST',
-      url: '**/api/v2/activation_code/',
-      response: '@activationCodePostNotEmailed'
-    });
-
-    activationCodePostNotEmailedRoute.as('activationCodePostNotEmailedRoute');
+    cy.intercept('POST', '**/api/v2/activation_code/', {
+      fixture: 'api/activationCode/post/newCodeNotEmailed.json'
+    }).as('activationCodePostNotEmailedRoute');
 
     cy.get('#emailApproval').parent().click();
     cy.get('.aj-contained-button').contains('Send Activation Code').click();
     cy.wait('@activationCodePostNotEmailedRoute');
 
-    const activationCodePostRetryRoute = cy.route({
-      method: 'POST',
-      url: '**/api/v2/activation_code/',
-      response: '@activationCodePost'
-    });
-
-    activationCodePostRetryRoute.as('activationCodePostRetryRoute');
+    cy.intercept('POST', '**/api/v2/activation_code/', { fixture: 'api/activationCode/post/newCode.json' }).as(
+      'activationCodePostRetryRoute'
+    );
 
     cy.getDataCy('alert').should('exist');
     cy.getDataCy('alert').contains('Retry').click();
@@ -792,19 +704,15 @@ describe('Group Admin Mock E2E Tests', () => {
 
     cy.get('textarea').clear().type('Description from E2E Test');
 
-    const groupAlumniPutErrorRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/groups/1',
-      response: {
+    cy.intercept('PUT', '**/api/v2/groups/1', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/1',
         updated: true,
         group: null,
         error: 'The group failed to update.'
-      },
-      status: 500
-    });
-
-    groupAlumniPutErrorRoute.as('groupAlumniPutErrorRoute');
+      }
+    }).as('groupAlumniPutErrorRoute');
 
     cy.get('.aj-contained-button').contains('Save Details').click();
     cy.wait('@groupAlumniPutErrorRoute');
@@ -827,32 +735,22 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('textarea').clear().type('Description from E2E Test');
     cy.getDataCy('radioButton').eq(1).findDataCy('customRadio').click();
 
-    const groupAlumniPutErrorRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/groups/1',
-      response: {
+    cy.intercept('PUT', '**/api/v2/groups/1', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/1',
         updated: true,
         group: null,
         error: 'The group failed to update.'
-      },
-      status: 500
-    });
-
-    groupAlumniPutErrorRoute.as('groupAlumniPutErrorRoute');
+      }
+    }).as('groupAlumniPutErrorRoute');
 
     cy.get('.aj-contained-button').contains('Save Details').click();
     cy.wait('@groupAlumniPutErrorRoute');
 
     cy.getDataCy('alert').should('exist');
 
-    const groupAlumniPutRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/groups/1',
-      response: '@groupAlumniPut'
-    });
-
-    groupAlumniPutRoute.as('groupAlumniPutRoute');
+    cy.intercept('PUT', '**/api/v2/groups/1', { fixture: 'api/groups/put/alumni.json' }).as('groupAlumniPutRoute');
 
     cy.getDataCy('alert').contains('Retry').click();
     cy.wait('@groupAlumniPutRoute');
@@ -883,6 +781,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.aj-contained-button').contains('Save Picture').click();
 
     cy.wait('@uassetGroupSuccessFnRoute');
+    cy.wait('@groupPictureUploadRoute');
     cy.wait('@groupAlumniPutRoute');
 
     cy.getDataCy('alert').should('exist');
@@ -903,16 +802,12 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('alert').should('not.exist');
     cy.getDataCy('uploadedFileError').should('not.exist');
 
-    const uassetGroupFailureFnRoute = cy.route({
-      method: 'POST',
-      url: '**/fn/uasset/group',
-      response: {
+    cy.intercept('POST', '**/fn/uasset/signed-url/group', {
+      statusCode: 500,
+      body: {
         result: false
-      },
-      status: 500
-    });
-
-    uassetGroupFailureFnRoute.as('uassetGroupFailureFnRoute');
+      }
+    }).as('uassetGroupFailureFnRoute');
 
     cy.get('.aj-contained-button').contains('Save Picture').click();
     cy.wait('@uassetGroupFailureFnRoute');
@@ -925,18 +820,14 @@ describe('Group Admin Mock E2E Tests', () => {
     );
     cy.getDataCy('uploadedFileError').should('exist');
 
-    const uassetGroupSuccessFnRoute = cy.route({
-      method: 'POST',
-      url: '**/fn/uasset/group',
-      response: '@uassetGroupSuccessFn',
-      status: 200
-    });
-
-    uassetGroupSuccessFnRoute.as('uassetGroupSuccessFnRoute');
+    cy.intercept('POST', '**/fn/uasset/signed-url/group', { fixture: 'fn/uasset/group/success.json' }).as(
+      'uassetGroupSuccessFnRoute'
+    );
 
     cy.getDataCy('alert').contains('Retry').click();
 
     cy.wait('@uassetGroupSuccessFnRoute');
+    cy.wait('@groupPictureUploadRoute');
     cy.wait('@groupAlumniPutRoute');
 
     cy.getDataCy('alert').should('exist');

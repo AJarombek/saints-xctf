@@ -28,7 +28,7 @@ terraform {
 #--------------------------
 
 module "saints-xctf-api-acm-certificate" {
-  source = "github.com/ajarombek/terraform-modules//acm-certificate?ref=v0.1.13"
+  source = "../../modules/acm-certificate-v0.1.13"
 
   # Mandatory arguments
   name            = "saints-xctf-api-acm-certificate"

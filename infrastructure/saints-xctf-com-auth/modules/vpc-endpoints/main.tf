@@ -55,7 +55,7 @@ resource "aws_vpc_endpoint" "saints-xctf-rds-vpc-endpoint" {
 }
 
 module "vpc-endpoint-security-group" {
-  source = "github.com/ajarombek/terraform-modules//security-group?ref=v0.1.6"
+  source = "../../../modules/security-group"
 
   # Mandatory arguments
   name     = "saints-xctf-auth-vpc-endpoint-security"

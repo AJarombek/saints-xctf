@@ -217,7 +217,7 @@ resource "aws_lambda_provisioned_concurrency_config" "token" {
 }
 
 module "lambda-auth-token-security-group" {
-  source = "github.com/ajarombek/terraform-modules//security-group?ref=v0.1.6"
+  source = "../../../modules/security-group"
 
   # Mandatory arguments
   name     = "saints-xctf-auth-token-lambda-security-${local.env}"

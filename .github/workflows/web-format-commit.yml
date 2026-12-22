@@ -10,17 +10,20 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: write   # pushes formatting changes to the feature branch
+
 jobs:
   format_commit:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
-    container: node:12.18.4
+    container: node:12.22.12-bullseye
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Initialize Yarn
         run: yarn

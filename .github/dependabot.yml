@@ -1,0 +1,123 @@
+# Dependabot configuration.  Updates are grouped, so that each ecosystem opens one pull request a month.
+# Security updates are grouped too, but open as soon as they are known.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directories:
+      - "/functions"
+      - "/auth/test"
+    schedule:
+      interval: "monthly"
+    groups:
+      npm:
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "monthly"
+    # Security updates only, until this project is on a supported runtime.
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "pip"
+    directories:
+      - "/auth/authenticate"
+      - "/auth/authorizer"
+      - "/auth/rotate"
+      - "/auth/token"
+      - "/auth/mock"
+      - "/functions/mock"
+      - "/infrastructure/test"
+    schedule:
+      interval: "monthly"
+    groups:
+      pip:
+        patterns: ["*"]
+      pip-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "pip"
+    directory: "/api/api/src"
+    schedule:
+      interval: "monthly"
+    # Security updates only, until this project is on a supported runtime.
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directories:
+      - "/api/api/src"
+      - "/auth"
+      - "/auth/mock"
+      - "/functions/mock"
+      - "/web"
+    schedule:
+      interval: "monthly"
+    groups:
+      docker:
+        patterns: ["*"]
+      docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "terraform"
+    directories:
+      - "/infrastructure/acm/api-saints-xctf"
+      - "/infrastructure/acm/auth-saints-xctf"
+      - "/infrastructure/acm/dev-api-saints-xctf"
+      - "/infrastructure/acm/dev-saints-xctf"
+      - "/infrastructure/acm/fn-saints-xctf"
+      - "/infrastructure/database-backup/env/dev"
+      - "/infrastructure/database-backup/env/prod"
+      - "/infrastructure/database-client"
+      - "/infrastructure/database-client-ecs"
+      - "/infrastructure/database-deployment"
+      - "/infrastructure/database/env/prod"
+      - "/infrastructure/ecs"
+      - "/infrastructure/iam-github-terraform"
+      - "/infrastructure/saints-xctf-com-api/env/dev"
+      - "/infrastructure/saints-xctf-com-api/env/prod"
+      - "/infrastructure/saints-xctf-com-asset"
+      - "/infrastructure/saints-xctf-com-auth/env/prod"
+      - "/infrastructure/saints-xctf-com-fn/env/prod"
+      - "/infrastructure/saints-xctf-com-ingress/env/dev"
+      - "/infrastructure/saints-xctf-com-ingress/env/prod"
+      - "/infrastructure/saints-xctf-com-uasset"
+      - "/infrastructure/saints-xctf-com/env/dev"
+      - "/infrastructure/saints-xctf-com/env/prod"
+      - "/infrastructure/synthetic-monitoring/env/all"
+      - "/infrastructure/synthetic-monitoring/env/prod"
+    schedule:
+      interval: "monthly"
+    groups:
+      terraform:
+        patterns: ["*"]
+      terraform-security:
+        applies-to: security-updates
+        patterns: ["*"]

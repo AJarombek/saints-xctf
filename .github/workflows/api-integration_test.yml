@@ -21,6 +21,9 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -42,7 +45,7 @@ jobs:
       - run: echo "Job running on a ${{ runner.os }} server"
 
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install MySQL Client & Pipenv
         run: |

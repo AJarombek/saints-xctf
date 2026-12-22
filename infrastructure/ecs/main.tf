@@ -31,7 +31,7 @@ locals {
   wildcard_domain_cert = "*.saintsxctf.com"
   ui_version           = "2.0.15"
   api_version          = "2.0.13"
-  api_nginx_version    = "2.0.6"
+  api_nginx_version    = "2.0.7"
 }
 
 # VPC and Subnets

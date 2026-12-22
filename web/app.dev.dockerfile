@@ -7,7 +7,7 @@ FROM 739088120071.dkr.ecr.us-east-1.amazonaws.com/saints-xctf-web-base:latest AS
 WORKDIR src
 RUN yarn build:dev
 
-FROM nginx AS host
+FROM nginx:1.30 AS host
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

@@ -109,7 +109,8 @@ const ForgotPasswordBody: React.FunctionComponent<Props> = () => {
               <p>&#x4e;</p>
             </div>
             <h5 className={classes.successDescription} data-cypress="forgotPasswordEmailSent">
-              An email was sent to your email address with a forgot password code.
+              If there&apos;s an account with this email address or username, a forgot password code is on its way. It
+              can take a few minutes. Codes are valid for two hours, and you can have three at a time.
             </h5>
             <p
               className={classes.enterCode}

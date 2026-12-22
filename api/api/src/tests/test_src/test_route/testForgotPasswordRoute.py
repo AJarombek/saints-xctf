@@ -6,93 +6,71 @@ Date: 11/5/2019
 """
 
 import unittest
+from datetime import datetime, timedelta
 
 from flask import Response
 
+from dao.forgotPasswordDao import ForgotPasswordDao
+from database import db
+from model.ForgotPassword import ForgotPassword
 from tests.TestSuite import TestSuite
 from tests.test_src.test_route.utils import test_route_auth, AuthVariant
 
 
 class TestForgotPasswordRoute(TestSuite):
-    def test_forgot_password_get_route_400_empty(self) -> None:
+    def setUp(self) -> None:
+        """
+        Set up logic performed before every test.  The user starts without any codes.
+        """
+        super().setUp()
+
+        # pylint: disable=no-member
+        ForgotPassword.query.filter_by(username="andy").delete()
+        db.session.commit()
+
+    def test_forgot_password_get_route_405(self) -> None:
         """
         Test performing an HTTP GET request on the '/v2/forgot_password/<username>' route.  This test proves that
-        trying to retrieve a forgot password code for a user that doesn't exist results in a HTTP 400 error code
-        with an empty list returned.
+        the API doesn't return forgot password codes.
         """
-        response: Response = self.client.get(
-            "/v2/forgot_password/fake_user",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response_json.get("self"), "/v2/forgot_password/fake_user")
-        self.assertEqual(response_json.get("forgot_password_codes"), [])
-
-    def test_forgot_password_get_route_200_populated(self) -> None:
-        """
-        Test performing an HTTP GET request on the '/v2/forgot_password/<username>' route.  This test proves that
-        trying to retrieve a forgot password code for a valid user with existing forgot password codes results in one
-        or more forgot password codes and a successful HTTP 200 code.
-        """
-        # Ensure that at least one forgot password code exists for this user
-        self.client.post(
-            "/v2/forgot_password/andy", headers={"Authorization": f"Bearer {self.jwt}"}
-        )
-
         response: Response = self.client.get(
             "/v2/forgot_password/andy", headers={"Authorization": f"Bearer {self.jwt}"}
         )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response_json.get("self"), "/v2/forgot_password/andy")
-        self.assertGreaterEqual(len(response_json.get("forgot_password_codes")), 1)
+        self.assertEqual(response.status_code, 405)
 
-    def test_forgot_password_get_route_forbidden(self) -> None:
-        """
-        Test performing a forbidden HTTP GET request on the '/v2/forgot_password/<username>' route.
-        """
-        test_route_auth(
-            self, self.client, "GET", "/v2/forgot_password/andy", AuthVariant.FORBIDDEN
-        )
-
-    def test_forgot_password_get_route_unauthorized(self) -> None:
-        """
-        Test performing an unauthorized HTTP GET request on the '/v2/forgot_password/<username>' route.
-        """
-        test_route_auth(
-            self,
-            self.client,
-            "GET",
-            "/v2/forgot_password/andy",
-            AuthVariant.UNAUTHORIZED,
-        )
-
-    def test_forgot_password_post_route_400_invalid_user(self) -> None:
+    def test_forgot_password_post_route_same_response_for_all_users(self) -> None:
         """
         Test performing an HTTP POST request on the '/v2/forgot_password/<username>' route.  This test proves that
-        calling this endpoint with a invalid username results in a 400 error code.
+        the response doesn't depend on whether the user exists.
         """
-        response: Response = self.client.post("/v2/forgot_password/fake_user")
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response_json.get("self"), "/v2/forgot_password/fake_user")
-        self.assertFalse(response_json.get("created"))
-        self.assertEqual(
-            response_json.get("error"),
-            "There is no user associated with this username/email.",
-        )
+        for username in ("fake_user", "andy"):
+            response: Response = self.client.post(f"/v2/forgot_password/{username}")
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(
+                response.get_json(),
+                {"self": f"/v2/forgot_password/{username}", "created": True},
+            )
 
-    def test_forgot_password_post_route_201(self) -> None:
+        self.assertEqual(ForgotPassword.query.filter_by(username="andy").count(), 1)
+
+    def test_forgot_password_post_route_limits_codes(self) -> None:
         """
         Test performing an HTTP POST request on the '/v2/forgot_password/<username>' route.  This test proves that
-        calling this endpoint with a valid username results in a new forgot password code being created.
+        a user can't have more than three active codes, and that expired codes don't count.
         """
-        response: Response = self.client.post("/v2/forgot_password/andy")
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response_json.get("self"), "/v2/forgot_password/andy")
-        self.assertTrue(response_json.get("created"))
+        for _ in range(5):
+            response: Response = self.client.post("/v2/forgot_password/andy")
+            self.assertEqual(response.status_code, 201)
+
+        codes = ForgotPassword.query.filter_by(username="andy")
+        self.assertEqual(codes.count(), 3)
+
+        # pylint: disable=no-member
+        codes.update({"expires": datetime.utcnow() - timedelta(minutes=1)})
+        db.session.commit()
+
+        self.client.post("/v2/forgot_password/andy")
+        self.assertEqual(ForgotPasswordDao.count_active_codes("andy"), 1)
 
     @unittest.skip("Forgot Password Code Creation Does Not Require Authorization")
     def test_forgot_password_post_route_forbidden(self) -> None:
@@ -143,15 +121,9 @@ class TestForgotPasswordRoute(TestSuite):
         )
         self.assertEqual(response.status_code, 201)
 
-        response: Response = self.client.get(
-            "/v2/forgot_password/andy", headers={"Authorization": f"Bearer {self.jwt}"}
+        forgot_password_code = (
+            ForgotPassword.query.filter_by(username="andy").first().forgot_code
         )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 200)
-        forgot_password_codes = response_json.get("forgot_password_codes")
-        self.assertGreaterEqual(len(forgot_password_codes), 1)
-
-        forgot_password_code = forgot_password_codes[0].get("forgot_code")
 
         response: Response = self.client.get(
             f"/v2/forgot_password/validate/{forgot_password_code}"
@@ -199,4 +171,4 @@ class TestForgotPasswordRoute(TestSuite):
         response_json: dict = response.get_json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/forgot_password/links")
-        self.assertEqual(len(response_json.get("endpoints")), 3)
+        self.assertEqual(len(response_json.get("endpoints")), 2)

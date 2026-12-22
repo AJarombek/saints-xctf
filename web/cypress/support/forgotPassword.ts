@@ -11,6 +11,6 @@ Cypress.Commands.add('sendForgotPasswordCode', () => {
 
   cy.getDataCy('forgotPasswordEmailSent').should(
     'contain.text',
-    'An email was sent to your email address with a forgot password code.'
+    'a forgot password code is on its way.'
   );
 });

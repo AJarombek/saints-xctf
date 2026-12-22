@@ -27,8 +27,6 @@ Files
 +----------------------------+----------------------------------------------------------------------------------------------+
 | ``ForgotPassword.py``      | ``ForgotPassword`` model for the ``forgotpassword`` MySQL table.                             |
 +----------------------------+----------------------------------------------------------------------------------------------+
-| ``ForgotPasswordData.py``  | Stripped down version of the ``ForgotPassword`` model (without auditing fields).             |
-+----------------------------+----------------------------------------------------------------------------------------------+
 | ``Group.py``               | ``Group`` model for the ``groups`` MySQL table.                                              |
 +----------------------------+----------------------------------------------------------------------------------------------+
 | ``GroupData.py``           | Stripped down version of the ``Group`` model (without auditing fields).                      |

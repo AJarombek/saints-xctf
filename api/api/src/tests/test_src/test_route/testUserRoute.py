@@ -17,6 +17,7 @@ from dao.activationCodeDao import ActivationCodeDao
 from dao.teamMemberDao import TeamMemberDao
 from dao.userDao import UserDao
 from model.Code import Code
+from model.ForgotPassword import ForgotPassword
 from tests.TestSuite import TestSuite
 from tests.test_src.test_route.utils import (
     test_route_auth,
@@ -225,7 +226,7 @@ class TestUserRoute(TestSuite):
                 "email": "andrew@jarombek.com",
                 "first": "Andrew",
                 "last": "Jarombek",
-                "password": "B0unD2",
+                "password": "B0unDTw0",
                 "description": "It doesn't matter how you tell them, the fact you told them is what will be "
                 "beautiful and perfect to them.",
                 "member_since": "2019-12-12",
@@ -1650,12 +1651,12 @@ class TestUserRoute(TestSuite):
             AuthVariant.UNAUTHORIZED,
         )
 
-    def test_user_change_password_by_username_put_route_500_missing_required_field(
+    def test_user_change_password_by_username_put_route_400_missing_required_field(
         self,
     ) -> None:
         """
         Test performing an HTTP PUT request on the '/v2/users/<username>/change_password' route.  This test proves that
-        calling this endpoint with missing required fields results in a 500 error.
+        calling this endpoint with missing required fields results in a 400 error.
         """
         # Missing the required 'new_password' field
         request_body = json.dumps({"forgot_password_code": "123456"})
@@ -1666,7 +1667,7 @@ class TestUserRoute(TestSuite):
             content_type="application/json",
         )
         response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(response_json.get("self"), "/v2/users/andy2/change_password")
         self.assertEqual(response_json.get("password_updated"), False)
         self.assertEqual(response_json.get("forgot_password_code_deleted"), False)
@@ -1675,10 +1676,10 @@ class TestUserRoute(TestSuite):
             "'forgot_password_code' and 'new_password' are required fields.",
         )
 
-    def test_user_change_password_by_username_put_route_500_invalid_code(self) -> None:
+    def test_user_change_password_by_username_put_route_400_invalid_code(self) -> None:
         """
         Test performing an HTTP PUT request on the '/v2/users/<username>/change_password' route.  This test proves that
-        calling this endpoint with an invalid forgot password results in a 500 status code.
+        calling this endpoint with an invalid forgot password results in a 400 status code.
         """
         request_body = json.dumps(
             {"forgot_password_code": "123456", "new_password": "abcd1234"}
@@ -1690,7 +1691,7 @@ class TestUserRoute(TestSuite):
             content_type="application/json",
         )
         response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(response_json.get("self"), "/v2/users/andy2/change_password")
         self.assertEqual(response_json.get("password_updated"), False)
         self.assertEqual(response_json.get("forgot_password_code_deleted"), False)
@@ -1698,29 +1699,23 @@ class TestUserRoute(TestSuite):
             response_json.get("error"), "This forgot password code is invalid."
         )
 
-    def test_user_change_password_by_username_put_route_500_other_users_code(
+    def test_user_change_password_by_username_put_route_400_other_users_code(
         self,
     ) -> None:
         """
         Test performing an HTTP PUT request on the '/v2/users/<username>/change_password' route.  This test proves that
-        calling this endpoint with a forgot password that belongs to a different user results in a 500 status code.
+        calling this endpoint with a forgot password that belongs to a different user results in a 400 status code.
         """
         response: Response = self.client.post("/v2/forgot_password/andy")
         response_json: dict = response.get_json()
         self.assertEqual(response.status_code, 201)
         self.assertTrue(response_json.get("created"))
 
-        response: Response = self.client.get(
-            "/v2/forgot_password/andy", headers={"Authorization": f"Bearer {self.jwt}"}
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 200)
-        forgot_password_codes = response_json.get("forgot_password_codes")
-        self.assertGreaterEqual(len(forgot_password_codes), 1)
+        code = ForgotPassword.query.filter_by(username="andy").first().forgot_code
 
         request_body = json.dumps(
             {
-                "forgot_password_code": forgot_password_codes[0].get("forgot_code"),
+                "forgot_password_code": code,
                 "new_password": "abcd1234",
             }
         )
@@ -1731,62 +1726,54 @@ class TestUserRoute(TestSuite):
             content_type="application/json",
         )
         response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(response_json.get("self"), "/v2/users/andy2/change_password")
         self.assertEqual(response_json.get("password_updated"), False)
         self.assertEqual(response_json.get("forgot_password_code_deleted"), False)
         self.assertEqual(
             response_json.get("error"),
-            "This forgot password code does not belong to the specified user.",
+            "This forgot password code is invalid.",
         )
 
     def test_user_change_password_by_username_put_route_200(self) -> None:
         """
         Test performing an HTTP PUT request on the '/v2/users/<username>/change_password' route.  This test proves that
-        calling this endpoint with the proper fields results in a 200 status code.
+        a reset follows the password rule, and that a successful one cancels all of the user's codes.
         """
         create_andy2_test_user(self)
 
-        response: Response = self.client.post("/v2/forgot_password/andy2")
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 201)
-        self.assertTrue(response_json.get("created"))
+        for _ in range(2):
+            response: Response = self.client.post("/v2/forgot_password/andy2")
+            self.assertEqual(response.status_code, 201)
 
-        asyncio.run(
-            get_jwt_token(
-                test_suite=self,
-                auth_url=self.auth_url,
-                client_id="andy2",
-                client_secret="B0unDTw0",
+        codes = [
+            code.forgot_code
+            for code in ForgotPassword.query.filter_by(username="andy2")
+        ]
+        self.assertGreaterEqual(len(codes), 2)
+
+        def change_password(code: str, password: str) -> Response:
+            return self.client.put(
+                "/v2/users/andy2/change_password",
+                json={"forgot_password_code": code, "new_password": password},
             )
+
+        response: Response = change_password(codes[0], "B0unDTw")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.get_json().get("error"),
+            "Password must contain at least 8 characters.",
         )
 
-        response: Response = self.client.get(
-            "/v2/forgot_password/andy2",
-            headers={"Authorization": f"Bearer {self.jwts.get('andy2')}"},
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 200)
-        forgot_password_codes = response_json.get("forgot_password_codes")
-        self.assertGreaterEqual(len(forgot_password_codes), 1)
-
-        request_body = json.dumps(
-            {
-                "forgot_password_code": forgot_password_codes[0].get("forgot_code"),
-                "new_password": "B0unDTw0",
-            }
-        )
-
-        response: Response = self.client.put(
-            "/v2/users/andy2/change_password",
-            data=request_body,
-            content_type="application/json",
-        )
+        response: Response = change_password(codes[0], "B0unDTw0")
         response_json: dict = response.get_json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/users/andy2/change_password")
         self.assertEqual(response_json.get("password_updated"), True)
         self.assertEqual(response_json.get("forgot_password_code_deleted"), True)
+
+        for code in codes:
+            self.assertEqual(change_password(code, "B0unDTw0").status_code, 400)
 
     @unittest.skip("Password Change Does Not Require Authorization")
     def test_user_change_password_by_username_put_route_forbidden(self) -> None:

@@ -29,9 +29,9 @@ locals {
   account_id           = data.aws_caller_identity.current.account_id
   domain_cert          = "saintsxctf.com"
   wildcard_domain_cert = "*.saintsxctf.com"
-  ui_version           = "2.0.14"
-  api_version          = "2.0.12"
-  api_nginx_version    = "2.0.5"
+  ui_version           = "2.0.15"
+  api_version          = "2.0.13"
+  api_nginx_version    = "2.0.6"
 }
 
 # VPC and Subnets

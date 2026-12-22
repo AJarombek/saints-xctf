@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 9/20/2020
 
-FROM nginx:latest
+FROM nginx:1.30
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

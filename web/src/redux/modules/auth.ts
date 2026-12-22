@@ -642,11 +642,25 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
       const { response } = error as AxiosError;
       if (response?.status === 400) {
         dispatch(signInFailure('INVALID USER'));
+      } else if (response?.status === 429) {
+        dispatch(signInFailure('TOO MANY ATTEMPTS'));
       } else if (response?.status !== 403) {
         dispatch(signInFailure('INTERNAL ERROR'));
       }
     }
   };
+}
+
+/**
+ * Get the message to show when a request to sign in or reset a password fails.
+ * @param response The response from the server, if there is one.
+ */
+function getErrorMessage(response?: AxiosError['response']): string {
+  if (response?.status === 429) {
+    return 'Too many attempts. Wait a minute, then try again.';
+  }
+
+  return response?.data?.error ?? 'An unexpected error occurred.';
 }
 
 export type ForgotPasswordCreationResult = {
@@ -667,7 +681,7 @@ export function createForgotPasswordCode(email: string): AppThunk<Promise<Forgot
       };
     } catch (error) {
       const { response } = error as AxiosError;
-      const serverError = response?.data?.error ?? 'An unexpected error occurred.';
+      const serverError = getErrorMessage(response);
 
       if (response?.status !== 403) {
         dispatch(postForgotPasswordFailure(email, serverError));
@@ -700,7 +714,7 @@ export function validateForgotPasswordCode(code: string): AppThunk<Promise<Valid
       };
     } catch (error) {
       const { response } = error as AxiosError;
-      const serverError = response?.data?.error ?? 'An unexpected error occurred.';
+      const serverError = getErrorMessage(response);
 
       if (response?.status !== 403) {
         dispatch(getForgotPasswordCodeValidationFailure(code, serverError));
@@ -769,7 +783,7 @@ export function changeUserPassword(
       };
     } catch (error) {
       const { response } = error as AxiosError;
-      const serverError = response?.data?.error ?? 'An unexpected error occurred.';
+      const serverError = getErrorMessage(response);
 
       if (response?.status !== 403) {
         dispatch(changeUserPasswordFailure(username, serverError));

@@ -257,7 +257,7 @@ class TestSXCTFAuth(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="function.lambda_handler",
-            runtime="python3.8",
+            runtime="python3.14",
             env_vars={"ENV": env},
         )
 
@@ -312,7 +312,7 @@ class TestSXCTFAuth(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="function.lambda_handler",
-            runtime="python3.8",
+            runtime="python3.14",
             env_vars=None,
         )
 
@@ -369,7 +369,7 @@ class TestSXCTFAuth(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="function.lambda_handler",
-            runtime="python3.8",
+            runtime="python3.14",
             memory_size=512,
             env_vars={"ENV": env},
         )
@@ -453,7 +453,7 @@ class TestSXCTFAuth(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="function.lambda_handler",
-            runtime="python3.8",
+            runtime="python3.14",
             memory_size=1792,
             env_vars={"ENV": env},
         )

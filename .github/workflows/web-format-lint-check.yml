@@ -25,7 +25,7 @@ jobs:
     defaults:
       run:
         working-directory: web
-    container: node:12.18.4
+    container: node:12.22.12-bullseye
 
     steps:
       - name: Checkout Repository

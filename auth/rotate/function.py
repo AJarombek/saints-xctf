@@ -7,16 +7,18 @@ Date: 5/25/2020
 import boto3
 import json
 import os
-from typing import Optional, Tuple
+from typing import TYPE_CHECKING, Optional, Tuple
 
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.backends import default_backend as crypto_default_backend
 from cryptography.hazmat.primitives import serialization as crypto_serialization
-from boto3_type_annotations.secretsmanager import Client
+
+if TYPE_CHECKING:
+    from mypy_boto3_secretsmanager import SecretsManagerClient
 
 
 def lambda_handler(event, context):
-    secretsmanager: Client = boto3.client('secretsmanager')
+    secretsmanager: SecretsManagerClient = boto3.client('secretsmanager')
 
     # Amazon Resource Name (ARN) of the secret to rotate.
     secret_id = event['SecretId']
@@ -60,7 +62,7 @@ def lambda_handler(event, context):
         raise ValueError(f"Invalid step {step}.")
 
 
-def create_secret(secretsmanager: Client, secret_id: str, token: str):
+def create_secret(secretsmanager: SecretsManagerClient, secret_id: str, token: str):
     """
     Begin the process of rotating a secret by creating a new secret which will be in a pending stage.  Check to see if
     a secret already exists with the given token.  If it doesn't exist, create a new secret with the token.
@@ -103,7 +105,7 @@ def test_secret():
     pass
 
 
-def finish_secret(secretsmanager: Client, secret_id: str, token: str):
+def finish_secret(secretsmanager: SecretsManagerClient, secret_id: str, token: str):
     """
     Finish the process of rotating a secret.  Make the pending secret version the new current secret.
     :param secretsmanager: boto3 client for working with SecretsManager.
@@ -136,7 +138,7 @@ def finish_secret(secretsmanager: Client, secret_id: str, token: str):
     print(f"Successfully set AWSCURRENT stage to version {new_version} for secret {secret_id}.")
 
 
-def publish_public_keys(secretsmanager: Client, secret_id: str, token: str):
+def publish_public_keys(secretsmanager: SecretsManagerClient, secret_id: str, token: str):
     """
     Store the new and the current public key in their own secret.  Functions that only check tokens read that secret, so
     they don't need access to the private key.  Tokens signed with the current key stay valid until the next rotation.
@@ -155,7 +157,7 @@ def publish_public_keys(secretsmanager: Client, secret_id: str, token: str):
     print("Successfully published the public keys.")
 
 
-def get_secret_dict(secretsmanager: Client, secret_id: str, stage: str, token: Optional[str] = None) -> dict:
+def get_secret_dict(secretsmanager: SecretsManagerClient, secret_id: str, stage: str, token: Optional[str] = None) -> dict:
     """
     Get the current secret value as a python dictionary.
     :param secretsmanager: boto3 client for working with SecretsManager.

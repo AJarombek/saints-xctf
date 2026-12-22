@@ -24,6 +24,16 @@ Commands
     make authorizer-lambda-dist
     make authenticate-lambda-dist
 
+**Update the packages of a function**
+
+``requirements.in`` lists the packages, and ``requirements.txt`` has their exact versions and hashes.
+
+.. code-block:: bash
+
+    cd authenticate
+    uv pip compile --upgrade --generate-hashes --python-version 3.14 \
+        --python-platform x86_64-unknown-linux-gnu requirements.in -o requirements.txt
+
 **Run the mocked API locally**
 
 .. code-block:: bash
@@ -36,11 +46,9 @@ Files
 +-------------------------------+----------------------------------------------------------------------------------------------+
 | Filename                      | Description                                                                                  |
 +===============================+==============================================================================================+
-| ``build.sh``                  | Bash commands to create lambda function zip files with Docker.                               |
-+-------------------------------+----------------------------------------------------------------------------------------------+
 | ``docker-compose.yml``        | Docker compose file for hosting the mocked version of the auth API locally.                  |
 +-------------------------------+----------------------------------------------------------------------------------------------+
-| ``Dockerfile``                | Used for building Python 3.8 AWS Lambda functions in an Amazon Linux environment.            |
+| ``Dockerfile``                | Used for building Python 3.14 AWS Lambda functions in an Amazon Linux environment.           |
 +-------------------------------+----------------------------------------------------------------------------------------------+
 | ``*.postman_collection.json`` | Postman collection for making API calls to ``auth.saintsxctf.com``.                          |
 +-------------------------------+----------------------------------------------------------------------------------------------+

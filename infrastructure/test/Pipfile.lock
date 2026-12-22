@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "0d7c91394f809fa1c2a5a3dc19e622c5397f6b301cbababb90dd0ce67b4a8609"
+            "sha256": "e50c291f75046a17059717d09b5a4262cd19e213ce73b63a7623f8b581ca911f"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -18,45 +18,20 @@
     "default": {
         "boto3": {
             "hashes": [
-                "sha256:273fbfef97ca968fbe2accbaab1ca59ae5a367083ef3ac6d5bd5721e01e4ca14",
-                "sha256:c74d218881508c21cd38632e5dad9e916b5c6a85527d210fdf8450cc9e399faf"
+                "sha256:b9d0a13ee218f57a56d29d179af3d1f32b44ee60780cab62594648bb99a881eb",
+                "sha256:dca529420c690925ab33b4ff2e1e73902800ffd2dc97a2306f9c00685d14b2cd"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==1.45.6"
-        },
-        "boto3-stubs": {
-            "hashes": [
-                "sha256:ee1f631d03d3d0072ae395cb41c913c5d4f55a754a5442e22828eb5dcf975d40",
-                "sha256:fc1a046036b6c4b2198f6dce84856398ae7f8360eca60a0ef73406a1d4bac942"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.9'",
-            "version": "==1.45.6"
-        },
-        "boto3-type-annotations": {
-            "hashes": [
-                "sha256:52e007ac2ab792abee42aaac3019c2acc9781a84e79e1283a5bc64164225435e",
-                "sha256:e5682093d035e935c8189f24c601ef6eaccedfcd1e642ba7922429d093b1b885"
-            ],
-            "index": "pypi",
-            "version": "==0.3.1"
+            "version": "==1.45.7"
         },
         "botocore": {
             "hashes": [
-                "sha256:60cb9947081ac55aff1c9a8de6adfb5e54a3684d927719c76ced6a3112d9c846",
-                "sha256:9f5d6e7e005b4823eecaf7473332bcf6807c7894f76a69d5c022719c21d7718d"
+                "sha256:792a8b1e0bb8b8468be4f75520410ab484f39d17a735eff4ea3a1c84388da3e6",
+                "sha256:dd1e5b2b43fa5025d6e6ad326cec4abe18b5513e34716a41ae540597afaf6d75"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.45.6"
-        },
-        "botocore-stubs": {
-            "hashes": [
-                "sha256:07f1b96c89d787b95ebf0cc5f22fc2b7f61c179e704c289b377505d8d61d5d49",
-                "sha256:15b14ba9066f6eec50a5861407fede151b4395e986036c8d564f4b908835f820"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==1.43.126"
+            "version": "==1.45.7"
         },
         "jmespath": {
             "hashes": [
@@ -81,14 +56,6 @@
             ],
             "markers": "python_version >= '3.10'",
             "version": "==0.19.5"
-        },
-        "types-s3transfer": {
-            "hashes": [
-                "sha256:6843143f3b79e3cb73e58b6f45738e28e88d9f681fd32cc5ef7fa16f0c193356",
-                "sha256:99422ef028a5f854cd92d1e72cf4208bd0569f68a87936ca02fb9f91a68cdcd3"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==0.19.3"
         },
         "tzdata": {
             "hashes": [
@@ -142,6 +109,36 @@
             "markers": "python_version >= '3.11'",
             "version": "==26.12.0"
         },
+        "boto3-stubs": {
+            "extras": [
+                "apigateway",
+                "cloudfront",
+                "ecr",
+                "ecs",
+                "events",
+                "iam",
+                "lambda",
+                "logs",
+                "rds",
+                "s3",
+                "secretsmanager",
+                "sts"
+            ],
+            "hashes": [
+                "sha256:ee1f631d03d3d0072ae395cb41c913c5d4f55a754a5442e22828eb5dcf975d40",
+                "sha256:fc1a046036b6c4b2198f6dce84856398ae7f8360eca60a0ef73406a1d4bac942"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.6"
+        },
+        "botocore-stubs": {
+            "hashes": [
+                "sha256:07f1b96c89d787b95ebf0cc5f22fc2b7f61c179e704c289b377505d8d61d5d49",
+                "sha256:15b14ba9066f6eec50a5861407fede151b4395e986036c8d564f4b908835f820"
+            ],
+            "markers": "python_version >= '3.10'",
+            "version": "==1.43.126"
+        },
         "click": {
             "hashes": [
                 "sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
@@ -149,6 +146,102 @@
             ],
             "markers": "python_version >= '3.10'",
             "version": "==8.5.1"
+        },
+        "mypy-boto3-apigateway": {
+            "hashes": [
+                "sha256:2b4afbd907a3eab9180d35631319ff53d5e3aa4b7e43a11c2d971433e789c260",
+                "sha256:450e7c2787d49884e0cedebefb3a9b73e3b8405870a8043e75c7ee0cf0b57b32"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.0"
+        },
+        "mypy-boto3-cloudfront": {
+            "hashes": [
+                "sha256:97f48a4e2388b513ff47d09702b2b6de735da2e3c99ffbdd40e9f634407b201d",
+                "sha256:b5dd534e9e190d116586449374c1e0312becd33ae1f3ba30ae09697ff8031918"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.3"
+        },
+        "mypy-boto3-ecr": {
+            "hashes": [
+                "sha256:dd11b02ecfc115d414cd38378d92f9b8952b9a7b3393c6fb155cd3e832406757",
+                "sha256:e65fc0237dc92f46d42e1e6e75edd8b41468fd77fbf08dd88596c361d8d3e241"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.0"
+        },
+        "mypy-boto3-ecs": {
+            "hashes": [
+                "sha256:1ffdd661ca2d92c06385b3c61a98fcc98d68e90d4a1cd85036f9d2c894563323",
+                "sha256:8b9a37b4724c745b74ba989286bc94a7d222f9ccb5a81aaf96f6255b556c603b"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.2"
+        },
+        "mypy-boto3-events": {
+            "hashes": [
+                "sha256:a0b1208156c669b0ba969a32c170d61d580454347dae6e685399c38da3cb4d18",
+                "sha256:ec5a09638a9396542f8a2fdbfdfd8d91ba915e086e349db935ecc62d09e2b41a"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.0"
+        },
+        "mypy-boto3-iam": {
+            "hashes": [
+                "sha256:006e95eecbb157514232731153c038acc281b5e6526db67837288c20de35725c",
+                "sha256:44a4fa5f714f6aca03d53770ca0f8afdcadc289d54cc6f6deeed3427c0fd1bde"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.3"
+        },
+        "mypy-boto3-lambda": {
+            "hashes": [
+                "sha256:0d73372648c97795a2032a16451c8118eb871682273c522fa6ff0690a2f2e2ff",
+                "sha256:f98ce75eea5eb81d5786a7bf6807a6218e79173767209ae1aa536458e1ede611"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.2"
+        },
+        "mypy-boto3-logs": {
+            "hashes": [
+                "sha256:4fd718b8fb251e1bd302e4aa0265221d78d25516585b8b9d02694517932cc4b0",
+                "sha256:805e0889917a6a915b8374509ae21e3e6ba7861d71d62b014eb98abbd58a952f"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.3"
+        },
+        "mypy-boto3-rds": {
+            "hashes": [
+                "sha256:33fdc14d153ec48a42f5f3015e027d1026ea0b85437c092f2bfbf5e8f573ec34",
+                "sha256:5b2c0a71262629c1f745d65bdf743ae81c2fe599a790be43b9218584dc41d481"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.1"
+        },
+        "mypy-boto3-s3": {
+            "hashes": [
+                "sha256:56ba87927cb8b516abdd7bd39e508c67d0bd20cafbf231c70e826f4b3777380c",
+                "sha256:6b9ec1ff8937e309160d4713094aad2a3d6e38363eaae709186ca36a14fbe7ec"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.0"
+        },
+        "mypy-boto3-secretsmanager": {
+            "hashes": [
+                "sha256:2b20ba85ea0dafae9547d7d4f6eb6700c87fdba18b7ba591f209cb983482ee1e",
+                "sha256:5b05725e6aa0be110734685ebea683b0d96bf780744632815a77d30aef0063f2"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.0"
+        },
+        "mypy-boto3-sts": {
+            "hashes": [
+                "sha256:07ee2e3d7ab37fbda5a33028bea2bbe333143cdb289d95357da5f1b593dc48d9",
+                "sha256:35785774192745f5f66eb48a9d179f86e0c9d88e61ab01d102d1d7896efc2517"
+            ],
+            "markers": "python_version >= '3.9'",
+            "version": "==1.45.0"
         },
         "mypy-extensions": {
             "hashes": [
@@ -229,6 +322,14 @@
             ],
             "markers": "python_version >= '3.8'",
             "version": "==0.4.1"
+        },
+        "types-s3transfer": {
+            "hashes": [
+                "sha256:6843143f3b79e3cb73e58b6f45738e28e88d9f681fd32cc5ef7fa16f0c193356",
+                "sha256:99422ef028a5f854cd92d1e72cf4208bd0569f68a87936ca02fb9f91a68cdcd3"
+            ],
+            "markers": "python_version >= '3.10'",
+            "version": "==0.19.3"
         }
     }
 }

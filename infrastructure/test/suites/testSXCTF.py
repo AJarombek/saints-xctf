@@ -7,10 +7,12 @@ Date: 11/22/2020
 
 import unittest
 import os
-from typing import List
+from typing import TYPE_CHECKING, List
 
 import boto3
-from boto3_type_annotations.ecr import Client as ECRClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_ecr import ECRClient
 
 try:
     prod_env = os.environ["TEST_ENV"] == "prod"

@@ -4,12 +4,15 @@ Author: Andrew Jarombek
 Date: 7/3/2020
 """
 
+from typing import TYPE_CHECKING
 import unittest
 import os
 
 import boto3
-from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.cloudfront import Client as CloudFrontClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_cloudfront import CloudFrontClient
+    from mypy_boto3_s3 import S3Client
 
 try:
     prod_env = os.environ["TEST_ENV"] == "prod"

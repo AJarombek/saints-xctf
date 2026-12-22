@@ -58,10 +58,7 @@ resource "aws_api_gateway_deployment" "saints-xctf-com-fn-deployment" {
   }
 
   depends_on = [
-    module.api-gateway-forgot-password-endpoint,
-    module.api-gateway-activation-code-endpoint,
     module.api-gateway-report-endpoint,
-    module.api-gateway-welcome-endpoint,
     module.api-gateway-uasset-signed-url-group-endpoint,
     module.api-gateway-uasset-signed-url-user-endpoint
   ]
@@ -158,10 +155,7 @@ resource "aws_lambda_permission" "allow_api_gateway-authorizer" {
 
 # API Endpoints
 # -------------
-# /email/welcome
 # /email/report
-# /email/forgot-password
-# /email/activation-code
 # /uasset/signed-url/user
 # /uasset/signed-url/group
 
@@ -188,78 +182,6 @@ resource "aws_api_gateway_resource" "saints-xctf-com-fn-uasset-signed-url-path" 
   rest_api_id = aws_api_gateway_rest_api.saints-xctf-com-fn.id
   parent_id   = aws_api_gateway_resource.saints-xctf-com-fn-uasset-path.id
   path_part   = "signed-url"
-}
-
-/* POST /email/forgot-password */
-
-module "api-gateway-forgot-password-endpoint" {
-  source = "../../../modules/api-gateway-endpoint"
-
-  # Mandatory arguments
-  rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
-  parent_path_id         = aws_api_gateway_resource.saints-xctf-com-fn-email-path.id
-  path                   = "forgot-password"
-  request_validator_name = "email-forgot-password-request-body-${local.env}"
-
-  request_templates = {
-    "application/json" = file("${path.module}/email/forgot-password/request.vm")
-  }
-
-  response_template = file("${path.module}/email/forgot-password/response.vm")
-
-  lambda_invoke_arn = var.email-forgot-password-lambda-invoke-arn
-
-  # Optional arguments
-  http_method                 = "POST"
-  validate_request_body       = true
-  validate_request_parameters = false
-  content_handling            = null
-  authorization               = "NONE"
-  authorizer_id               = null
-}
-
-resource "aws_lambda_permission" "allow_api_gateway" {
-  action        = "lambda:InvokeFunction"
-  function_name = var.email-forgot-password-lambda-name
-  statement_id  = "AllowExecutionFromApiGateway"
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"
-}
-
-/* POST /email/activation-code */
-
-module "api-gateway-activation-code-endpoint" {
-  source = "../../../modules/api-gateway-endpoint"
-
-  # Mandatory arguments
-  rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
-  parent_path_id         = aws_api_gateway_resource.saints-xctf-com-fn-email-path.id
-  path                   = "activation-code"
-  request_validator_name = "email-activation-code-request-body-${local.env}"
-
-  request_templates = {
-    "application/json" = file("${path.module}/email/activation-code/request.vm")
-  }
-
-  response_template = file("${path.module}/email/activation-code/response.vm")
-
-  lambda_invoke_arn = var.email-activation-code-lambda-invoke-arn
-
-  # Optional arguments
-  http_method                 = "POST"
-  validate_request_body       = true
-  validate_request_parameters = false
-  content_handling            = null
-  authorization               = "CUSTOM"
-  authorizer_id               = aws_api_gateway_authorizer.saints-xctf-com-fn-authorizer.id
-}
-
-resource "aws_lambda_permission" "allow-api-gateway-email-activation-code" {
-  action        = "lambda:InvokeFunction"
-  function_name = var.email-activation-code-lambda-name
-  statement_id  = "AllowExecutionFromApiGateway"
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"
 }
 
 /* POST /email/report */
@@ -293,42 +215,6 @@ module "api-gateway-report-endpoint" {
 resource "aws_lambda_permission" "allow-api-gateway-email-report" {
   action        = "lambda:InvokeFunction"
   function_name = var.email-report-lambda-name
-  statement_id  = "AllowExecutionFromApiGateway"
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"
-}
-
-/* POST /email/welcome */
-
-module "api-gateway-welcome-endpoint" {
-  source = "../../../modules/api-gateway-endpoint"
-
-  # Mandatory arguments
-  rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
-  parent_path_id         = aws_api_gateway_resource.saints-xctf-com-fn-email-path.id
-  path                   = "welcome"
-  request_validator_name = "email-welcome-request-body-${local.env}"
-
-  request_templates = {
-    "application/json" = file("${path.module}/email/welcome/request.vm")
-  }
-
-  response_template = file("${path.module}/email/welcome/response.vm")
-
-  lambda_invoke_arn = var.email-welcome-lambda-invoke-arn
-
-  # Optional arguments
-  http_method                 = "POST"
-  validate_request_body       = true
-  validate_request_parameters = false
-  content_handling            = null
-  authorization               = "NONE"
-  authorizer_id               = null
-}
-
-resource "aws_lambda_permission" "allow-api-gateway-email-welcome" {
-  action        = "lambda:InvokeFunction"
-  function_name = var.email-welcome-lambda-name
   statement_id  = "AllowExecutionFromApiGateway"
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"

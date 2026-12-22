@@ -42,14 +42,8 @@ module "api-gateway" {
 
   enable-xray-tracing = false
 
-  email-forgot-password-lambda-name         = module.email-lambda.forgot-password-function-name
-  email-forgot-password-lambda-invoke-arn   = module.email-lambda.forgot-password-function-invoke-arn
-  email-activation-code-lambda-name         = module.email-lambda.activation-code-function-name
-  email-activation-code-lambda-invoke-arn   = module.email-lambda.activation-code-invoke-arn
   email-report-lambda-name                  = module.email-lambda.report-function-name
   email-report-lambda-invoke-arn            = module.email-lambda.report-invoke-arn
-  email-welcome-lambda-name                 = module.email-lambda.welcome-function-name
-  email-welcome-lambda-invoke-arn           = module.email-lambda.welcome-invoke-arn
   uasset-user-signed-url-lambda-name        = module.uasset-lambda.uasset-signed-url-user-function-name
   uasset-user-signed-url-lambda-invoke-arn  = module.uasset-lambda.uasset-signed-url-user-function-invoke-arn
   uasset-group-signed-url-lambda-name       = module.uasset-lambda.uasset-signed-url-group-function-name

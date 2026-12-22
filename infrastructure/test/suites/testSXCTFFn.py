@@ -161,61 +161,13 @@ class TestSXCTFFn(unittest.TestCase):
         expected_paths = [
             "/",
             "/email",
-            "/email/activation-code",
-            "/email/forgot-password",
             "/email/report",
-            "/email/welcome",
             "/uasset",
             "/uasset/signed-url",
             "/uasset/signed-url/group",
             "/uasset/signed-url/user",
         ]
         APIGateway.api_has_expected_paths(self, self.api_name, expected_paths)
-
-    @unittest.skipIf(not prod_env, "Development Function API not under test.")
-    def test_fn_saintsxctf_com_api_email_forgot_password_endpoint(self) -> None:
-        """
-        Test that the '/email/forgot-password' endpoint exists in 'fn.saintsxctf.com.' as expected.
-        """
-        if self.prod_env:
-            lambda_function_name = "SaintsXCTFForgotPasswordEmailPROD"
-            validator_name = "email-forgot-password-request-body-production"
-        else:
-            lambda_function_name = "SaintsXCTFForgotPasswordEmailDEV"
-            validator_name = "email-forgot-password-request-body-development"
-
-        APIGateway.api_endpoint_as_expected(
-            test_case=self,
-            api_name=self.api_name,
-            path="/email/forgot-password",
-            validator_name=validator_name,
-            lambda_function_name=lambda_function_name,
-            validate_request_body=True,
-            validate_request_parameters=False,
-        )
-
-    @unittest.skipIf(not prod_env, "Development Function API not under test.")
-    def test_fn_saintsxctf_com_api_email_activation_code_endpoint(self) -> None:
-        """
-        Test that the '/email/activation-code' endpoint exists in 'fn.saintsxctf.com.' as expected.
-        """
-        if self.prod_env:
-            lambda_function_name = "SaintsXCTFSendActivationEmailPROD"
-            validator_name = "email-activation-code-request-body-production"
-        else:
-            lambda_function_name = "SaintsXCTFSendActivationEmailDEV"
-            validator_name = "email-activation-code-request-body-development"
-
-        APIGateway.api_endpoint_as_expected(
-            test_case=self,
-            api_name=self.api_name,
-            path="/email/activation-code",
-            validator_name=validator_name,
-            lambda_function_name=lambda_function_name,
-            validate_request_body=True,
-            validate_request_parameters=False,
-            authorization_type="CUSTOM",
-        )
 
     @unittest.skipIf(not prod_env, "Development Function API not under test.")
     def test_fn_saintsxctf_com_api_uasset_signed_url_user_endpoint(self) -> None:

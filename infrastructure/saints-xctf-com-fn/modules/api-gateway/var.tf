@@ -20,46 +20,6 @@ variable "enable-xray-tracing" {
 
 /* Lambda Function Variables */
 
-variable "email-forgot-password-lambda-name" {
-  description = "The name of the forgot password email Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = length(var.email-forgot-password-lambda-name) >= 1
-    error_message = "The forgot password email lambda name must be of length greater than 1."
-  }
-}
-
-variable "email-forgot-password-lambda-invoke-arn" {
-  description = "The Amazon Resource Name of the forgot password email Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = substr(var.email-forgot-password-lambda-invoke-arn, 0, 19) == "arn:aws:apigateway:"
-    error_message = "The email forgot password lambda arn is not formatted properly."
-  }
-}
-
-variable "email-activation-code-lambda-name" {
-  description = "The name of the activation code email Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = length(var.email-activation-code-lambda-name) >= 1
-    error_message = "The activation code email lambda name must be of length greater than 1."
-  }
-}
-
-variable "email-activation-code-lambda-invoke-arn" {
-  description = "The Amazon Resource Name of the activation code email Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = substr(var.email-activation-code-lambda-invoke-arn, 0, 19) == "arn:aws:apigateway:"
-    error_message = "The email activation code lambda arn is not formatted properly."
-  }
-}
-
 variable "email-report-lambda-name" {
   description = "The name of the report email Lambda function to use with API Gateway"
   type        = string
@@ -77,26 +37,6 @@ variable "email-report-lambda-invoke-arn" {
   validation {
     condition     = substr(var.email-report-lambda-invoke-arn, 0, 19) == "arn:aws:apigateway:"
     error_message = "The email report lambda arn is not formatted properly."
-  }
-}
-
-variable "email-welcome-lambda-name" {
-  description = "The name of the welcome email Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = length(var.email-welcome-lambda-name) >= 1
-    error_message = "The welcome email lambda name must be of length greater than 1."
-  }
-}
-
-variable "email-welcome-lambda-invoke-arn" {
-  description = "The Amazon Resource Name of the welcome email Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = substr(var.email-welcome-lambda-invoke-arn, 0, 19) == "arn:aws:apigateway:"
-    error_message = "The email welcome lambda arn is not formatted properly."
   }
 }
 

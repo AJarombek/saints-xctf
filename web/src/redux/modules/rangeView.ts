@@ -84,6 +84,7 @@ function getRangeViewRequestReducer(state: RangeViewState, action: GetRangeViewR
         [action.exerciseTypes]: {
           ...rangeViews,
           [`${action.start}:${action.end}`]: {
+            ...rangeViews[`${action.start}:${action.end}`],
             isFetching: true,
             lastUpdated: moment().unix(),
           },

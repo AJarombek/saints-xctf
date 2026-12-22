@@ -29,7 +29,7 @@ locals {
   account_id           = data.aws_caller_identity.current.account_id
   domain_cert          = "saintsxctf.com"
   wildcard_domain_cert = "*.saintsxctf.com"
-  ui_version           = "2.1.0"
+  ui_version           = "2.1.1"
   api_version          = "2.1.1"
   api_nginx_version    = "2.0.7"
 }

@@ -4,19 +4,13 @@
  * @since 10/19/2020
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import Month from '../Month';
 import moment, { Moment } from 'moment';
-import { getRangeView } from '../../../redux/modules/rangeView';
-import { useDispatch } from 'react-redux';
-import {
-  RangeViewExerciseType,
-  RangeViewExerciseTypeFilters,
-  RangeViewItemsMeta,
-  UserMeta,
-} from '../../../redux/types';
+import { useRangeView } from '../../../hooks/shared';
+import { RangeViewExerciseType, RangeViewExerciseTypeFilters, UserMeta } from '../../../redux/types';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 
 interface Props {
@@ -31,10 +25,7 @@ const useStyles = createUseStyles(styles);
 const Calendar: React.FunctionComponent<Props> = ({ rangeViews, filter, user, month = moment().startOf('month') }) => {
   const classes = useStyles();
 
-  const dispatch = useDispatch();
-
   const [currentMonth, setCurrentMonth] = useState(month);
-  const [error, setError] = useState(false);
 
   const start = useMemo(() => {
     const startOfRange = currentMonth.clone().startOf('week');
@@ -54,37 +45,7 @@ const Calendar: React.FunctionComponent<Props> = ({ rangeViews, filter, user, mo
     return start.clone().add(6, 'weeks').subtract(1, 'day');
   }, [start]);
 
-  const currentRangeView: RangeViewItemsMeta = useMemo(() => {
-    if (rangeViews) {
-      const rangeViewsWithFilter = rangeViews[filter] ?? {};
-      return rangeViewsWithFilter[`${start.format('YYYY-MM-DD')}:${end.format('YYYY-MM-DD')}`];
-    } else {
-      return {};
-    }
-  }, [rangeViews, filter, start, end]);
-
-  const retrieveRangeView = useCallback(async (): Promise<void> => {
-    if (user?.username && !currentRangeView?.items && !currentRangeView?.isFetching && !currentRangeView?.serverError) {
-      const result = await dispatch(
-        getRangeView('users', user.username, filter, start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')),
-      );
-
-      setError(!result);
-    }
-  }, [
-    currentRangeView?.isFetching,
-    currentRangeView?.items,
-    currentRangeView?.serverError,
-    dispatch,
-    end,
-    filter,
-    start,
-    user.username,
-  ]);
-
-  useEffect(() => {
-    retrieveRangeView();
-  }, [retrieveRangeView]);
+  const { items, error, clearError } = useRangeView(rangeViews, user?.username, filter, start, end);
 
   return (
     <>
@@ -112,19 +73,13 @@ const Calendar: React.FunctionComponent<Props> = ({ rangeViews, filter, user, mo
           </div>
         </div>
         <Month
-          rangeView={currentRangeView}
+          rangeViewItems={items}
           start={start}
           monthStart={currentMonth}
           monthEnd={currentMonth.clone().endOf('month')}
         />
       </div>
-      {error && (
-        <DefaultErrorPopup
-          message="Failed to retrieve calendar data"
-          onClose={(): void => setError(false)}
-          closeable={true}
-        />
-      )}
+      {error && <DefaultErrorPopup message="Failed to retrieve calendar data" onClose={clearError} closeable={true} />}
     </>
   );
 };

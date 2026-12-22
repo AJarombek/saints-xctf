@@ -203,6 +203,23 @@ describe('Profile Mock E2E Tests', () => {
     cy.calendarWeekCheck(5, [null, null, null, null, null, null, null], '0.00');
   });
 
+  it('loads the calendar again each time it is opened', () => {
+    cy.visit('/profile/andy');
+    cy.profileMockAPICalls();
+
+    cy.createRangeViewRoute('rangeViewOldRoute', prevMonthRangeItems.slice(0, 3), 0, 'month', true);
+    cy.get('.tabs p').contains('Monthly Calendar').click();
+    cy.wait('@rangeViewOldRoute');
+    cy.calendarWeekCheck(0, [null, 5.42, 5.36, null, null, null, null], 10.78);
+
+    // More logs exist by the time that the calendar is opened again.
+    cy.createRangeViewRoute('rangeViewNewRoute', prevMonthRangeItems, 0, 'month', true);
+    cy.get('.tabs p').contains('Exercise Logs').click();
+    cy.get('.tabs p').contains('Monthly Calendar').click();
+    cy.wait('@rangeViewNewRoute');
+    cy.calendarWeekCheck(0, [null, 5.42, 5.36, '5.40', 6.51, 6.01, 12.23], 40.93);
+  });
+
   it('displays an error message if the monthly exercise logs fail to load', () => {
     cy.visit('/profile/andy');
     cy.profileMockAPICalls();

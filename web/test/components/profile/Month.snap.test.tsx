@@ -14,8 +14,7 @@ describe('Month Snapshot Tests', () => {
     const tree = renderer
       .create(
         <Month
-          rangeView={{
-            items: [
+          rangeViewItems={[
               {
                 date: '2021-03-02',
                 feel: 5,
@@ -41,8 +40,7 @@ describe('Month Snapshot Tests', () => {
                 feel: 6,
                 miles: 6.01
               }
-            ]
-          }}
+            ]}
           start={moment('2021-03-01')}
           monthStart={moment('2021-03-01')}
           monthEnd={moment('2021-03-31')}

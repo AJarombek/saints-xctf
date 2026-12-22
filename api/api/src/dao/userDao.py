@@ -64,17 +64,6 @@ class UserDao:
         )
 
     @staticmethod
-    def add_user(user: User) -> bool:
-        """
-        Add a user if it has a valid activation code.
-        :param user: Object representing a user for the application.
-        :return: True if the user is inserted into the database, False otherwise.
-        """
-        # pylint: disable=no-member
-        db.session.add(user)
-        return BasicDao.safe_commit()
-
-    @staticmethod
     def update_user(username: str, user: User) -> bool:
         """
         Update a user in the database.  This function does NOT update passwords.

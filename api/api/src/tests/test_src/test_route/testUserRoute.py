@@ -5,12 +5,18 @@ Date: 12/10/2019
 """
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 import unittest
+from unittest.mock import patch
 import asyncio
 
 from flask import Response
+from sqlalchemy.exc import SQLAlchemyError
 
+from dao.activationCodeDao import ActivationCodeDao
+from dao.teamMemberDao import TeamMemberDao
+from dao.userDao import UserDao
+from model.Code import Code
 from tests.TestSuite import TestSuite
 from tests.test_src.test_route.utils import (
     test_route_auth,
@@ -18,6 +24,7 @@ from tests.test_src.test_route.utils import (
     get_jwt_token,
     random_code,
     create_andy2_test_user,
+    create_test_user,
 )
 
 
@@ -247,8 +254,11 @@ class TestUserRoute(TestSuite):
         Test performing an HTTP POST request on the '/v2/users/' route.  This test proves that calling
         this endpoint with a valid request JSON results in a 200 success code and a new user object.
         """
+        username = f"andy{random_code()}"
+        email = f"{username}@example.com"
+
         # Before trying to create the user, make sure that the activation code already exists.
-        request_body = json.dumps({"group_id": 1, "email": "andrew@jarombek.com"})
+        request_body = json.dumps({"group_id": 1, "email": email})
         response: Response = self.client.post(
             "/v2/activation_code/",
             data=request_body,
@@ -265,18 +275,13 @@ class TestUserRoute(TestSuite):
         activation_code = activation_code_json.get("activation_code")
         self.assertEqual(6, len(activation_code_json.get("activation_code")))
         self.assertEqual(1, activation_code_json.get("group_id"))
-        self.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
+        self.assertEqual(email, activation_code_json.get("email"))
         self.assertIn("expiration_date", activation_code_json)
-
-        # Delete the user to void a duplicate entry constraint error.
-        self.client.delete(
-            "/v2/users/andy2", headers={"Authorization": f"Bearer {self.jwt}"}
-        )
 
         request_body = json.dumps(
             {
-                "username": "andy2",
-                "email": "andrew@jarombek.com",
+                "username": username,
+                "email": email,
                 "first": "Andrew",
                 "last": "Jarombek",
                 "password": "B0unDTw0",
@@ -324,6 +329,127 @@ class TestUserRoute(TestSuite):
         self.assertIn("week_start", user)
         self.assertIn("subscribed", user)
         self.assertIn("deleted", user)
+
+    def _register(self, **fields) -> Response:
+        """
+        Make an HTTP POST request on the '/v2/users/' route.
+        :param fields: Fields of the user which replace the defaults.
+        :return: The HTTP response.
+        """
+        user = {
+            "username": f"andy{random_code()}",
+            "email": f"{random_code()}@example.com",
+            "first": "Andrew",
+            "last": "Jarombek",
+            "password": "B0unDTw0",
+            **fields,
+        }
+        return self.client.post(
+            "/v2/users/", data=json.dumps(user), content_type="application/json"
+        )
+
+    def _add_code(self, email: str, **fields) -> str:
+        """
+        Add an activation code to the database.
+        :param email: Email address that the activation code is for.
+        :param fields: Fields of the activation code which replace the defaults.
+        :return: The activation code.
+        """
+        code = {
+            "activation_code": random_code()[:8],
+            "email": email,
+            "group_id": 1,
+            "expiration_date": datetime.now() + timedelta(days=1),
+            "deleted": False,
+            **fields,
+        }
+        self.assertTrue(ActivationCodeDao.add_activation_code(Code(code)))
+        return code["activation_code"]
+
+    def test_user_post_route_400_unusable_activation_code(self) -> None:
+        """
+        Prove that expired codes, deleted codes, and codes for another email address can't be used to create a user.
+        """
+        email = f"{random_code()}@example.com"
+        codes = {
+            "expired": self._add_code(
+                email, expiration_date=datetime.now() - timedelta(minutes=1)
+            ),
+            "deleted": self._add_code(email, deleted=True),
+            "other email": self._add_code("someone.else@example.com"),
+            "missing group": self._add_code(email, group_id=None),
+        }
+
+        for reason, code in codes.items():
+            with self.subTest(reason):
+                username = f"andy{random_code()}"
+                response = self._register(
+                    username=username, email=email, activation_code=code
+                )
+                self.assertEqual(400, response.status_code)
+                self.assertEqual(
+                    "The activation code is invalid or expired.",
+                    response.get_json().get("error"),
+                )
+                self.assertIsNone(UserDao.get_user_by_username(username))
+
+    def test_user_post_route_code_used_once(self) -> None:
+        """
+        Prove that an activation code works for one user only, and that the case of the email address doesn't matter.
+        """
+        email = f"{random_code()}@example.com"
+        code = self._add_code(email)
+
+        response = self._register(email=email.upper(), activation_code=code)
+        self.assertEqual(201, response.status_code)
+
+        username = response.get_json().get("user").get("username")
+        self.assertEqual(1, len(list(TeamMemberDao.get_user_teams(username))))
+
+        response = self._register(email=email, activation_code=code)
+        self.assertEqual(400, response.status_code)
+
+    def test_user_post_route_409(self) -> None:
+        """
+        Prove that a username or email address which is in use results in a 409 error, and doesn't use up the code.
+        """
+        email = f"{random_code()}@example.com"
+        code = self._add_code(email)
+        first_user = self._register(email=email, activation_code=code)
+        self.assertEqual(201, first_user.status_code)
+
+        other_email = f"{random_code()}@example.com"
+        other_code = self._add_code(other_email)
+        response = self._register(
+            username="andy", email=other_email, activation_code=other_code
+        )
+        self.assertEqual(409, response.status_code)
+        self.assertIsNotNone(ActivationCodeDao.get_activation_code(other_code))
+
+        response = self._register(email=email, activation_code=self._add_code(email))
+        self.assertEqual(409, response.status_code)
+        self.assertFalse(response.get_json().get("added"))
+
+    def test_user_post_route_500_saves_nothing(self) -> None:
+        """
+        Prove that no user is created, and that the code still works, if adding the memberships fails.
+        """
+        username = f"andy{random_code()}"
+        email = f"{username}@example.com"
+        code = self._add_code(email)
+
+        with patch.object(
+            TeamMemberDao, "add_initial_membership", side_effect=SQLAlchemyError()
+        ):
+            response = self._register(
+                username=username, email=email, activation_code=code
+            )
+
+        self.assertEqual(500, response.status_code)
+        self.assertIsNone(UserDao.get_user_by_username(username))
+
+        response = self._register(username=username, email=email, activation_code=code)
+        self.assertEqual(201, response.status_code)
 
     @unittest.skip("User Creation Does Not Require JWT Authorization")
     def test_user_post_route_forbidden(self) -> None:
@@ -614,48 +740,7 @@ class TestUserRoute(TestSuite):
         Test performing an HTTP DELETE request on the '/v2/users/soft/<username>' route.  This test
         proves that if the user was already soft deleted, a 400 error is returned.
         """
-        # Before trying to create the user, make sure that the activation code already exists.
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
-        response: Response = self.client.post(
-            "/v2/activation_code/",
-            data=request_body,
-            content_type="application/json",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response_json.get("self"), "/v2/activation_code")
-        self.assertEqual(response_json.get("added"), True)
-
-        activation_code_json = response_json.get("activation_code")
-        activation_code = activation_code_json.get("activation_code")
-        self.assertEqual(6, len(activation_code_json.get("activation_code")))
-        self.assertEqual(1, activation_code_json.get("group_id"))
-        self.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
-        self.assertIn("expiration_date", activation_code_json)
-
-        random_username = f"andy{random_code()}"
-        request_body = json.dumps(
-            {
-                "username": random_username,
-                "email": "andrew@jarombek.com",
-                "first": "Andrew",
-                "last": "Jarombek",
-                "password": "password",
-                "activation_code": activation_code,
-            }
-        )
-
-        response: Response = self.client.post(
-            "/v2/users/", data=request_body, content_type="application/json"
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(
-            response.status_code,
-            201,
-            msg=f'Error creating user: {response_json.get("error")}',
-        )
+        random_username = create_test_user(self)
 
         asyncio.run(
             get_jwt_token(
@@ -687,52 +772,7 @@ class TestUserRoute(TestSuite):
         Test performing an HTTP DELETE request on the '/v2/users/soft/<username>' route.  This test proves that
         soft deleting an existing non-soft deleted user will execute successfully and return a valid 204 status.
         """
-        # Before trying to create the user, make sure that the activation code already exists.
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
-
-        response: Response = self.client.post(
-            "/v2/activation_code/",
-            data=request_body,
-            content_type="application/json",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response_json.get("self"), "/v2/activation_code")
-        self.assertEqual(response_json.get("added"), True)
-
-        activation_code_json = response_json.get("activation_code")
-        activation_code = activation_code_json.get("activation_code")
-        self.assertEqual(6, len(activation_code_json.get("activation_code")))
-        self.assertEqual(1, activation_code_json.get("group_id"))
-        self.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
-        self.assertIn("expiration_date", activation_code_json)
-
-        random_username = f"andy{random_code()}"
-        request_body = json.dumps(
-            {
-                "username": random_username,
-                "email": "andrew@jarombek.com",
-                "first": "Andrew",
-                "last": "Jarombek",
-                "password": "password",
-                "activation_code": activation_code,
-            }
-        )
-
-        response: Response = self.client.post(
-            "/v2/users/",
-            data=request_body,
-            content_type="application/json",
-            headers={"Authorization": f"Bearer {self.jwt}"},
-        )
-        response_json: dict = response.get_json()
-        self.assertEqual(
-            response.status_code,
-            201,
-            msg=f'Error creating user: {response_json.get("error")}',
-        )
+        random_username = create_test_user(self)
 
         # As a cleanup step, delete the user.
         asyncio.run(

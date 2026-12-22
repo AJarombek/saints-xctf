@@ -45,7 +45,7 @@ class GroupMemberDao:
         :return: A group membership object.
         """
         return (
-            GroupMember.query.filter(GroupMember.group_name == TeamGroup.group_name)
+            GroupMember.query.filter(GroupMember.group_id == TeamGroup.group_id)
             .filter(
                 and_(
                     TeamGroup.group_name == group_name, TeamGroup.team_name == team_name

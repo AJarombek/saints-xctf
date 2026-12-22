@@ -50,7 +50,7 @@ class GroupDao:
             """
             SELECT `groups`.id, `groups`.group_name, group_title, grouppic_name, description, week_start
             FROM `groups` 
-            INNER JOIN teamgroups ON `groups`.group_name = teamgroups.group_name
+            INNER JOIN teamgroups ON `groups`.id = teamgroups.group_id
             WHERE `groups`.group_name=:group_name
             AND team_name=:team_name
             AND `groups`.deleted IS FALSE
@@ -161,14 +161,14 @@ class GroupDao:
                 week_start=:week_start,
                 modified_date=:modified_date,
                 modified_app=:modified_app
-            WHERE group_name=:group_name
+            WHERE id=:id
             AND deleted IS FALSE
             """,
             {
                 "grouppic_name": group.grouppic_name,
                 "description": group.description,
                 "week_start": group.week_start,
-                "group_name": group.group_name,
+                "id": group.id,
                 "modified_date": group.modified_date,
                 "modified_app": group.modified_app,
             },

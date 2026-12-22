@@ -5,7 +5,6 @@
  */
 
 import { api } from '../../datasources/apiRequest';
-import bcrypt from 'bcryptjs';
 import moment from 'moment';
 import { AuthState, User } from '../types';
 import { Dispatch } from 'redux';
@@ -745,13 +744,8 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
       const response = await api.get(`users/${username}`);
 
       const { user } = response.data;
-      const match = await bcrypt.compare(password, user.password);
 
-      if (match) {
-        dispatch(signInSuccess(username, user, 'SUCCESS'));
-      } else {
-        dispatch(signInFailure('INVALID PASSWORD'));
-      }
+      dispatch(signInSuccess(username, user, 'SUCCESS'));
     } catch (error) {
       const { response } = error as AxiosError;
       if (response?.status === 400) {

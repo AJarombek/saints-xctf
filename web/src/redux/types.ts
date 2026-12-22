@@ -158,7 +158,6 @@ export type UserDetails = {
 export interface UserMeta extends User, Meta {}
 
 export interface User {
-  activation_code?: string;
   class_year?: number;
   deleted?: boolean;
   description?: string;
@@ -170,8 +169,6 @@ export interface User {
   last_signin?: string;
   location?: string;
   member_since?: string;
-  password?: string;
-  salt?: string;
   subscribed?: string;
   username?: string;
   week_start?: string;

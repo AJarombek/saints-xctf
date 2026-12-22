@@ -29,11 +29,9 @@ const SignIn: React.FunctionComponent<Props> = () => {
     if (userAuthenticated(users, auth.signedInUser)) {
       localStorage.setItem(
         'user',
-        JSON.stringify({
-          ...Object.values(users).filter((user) => !user.user?.isFetching && !user.user?.didInvalidate)[0]?.user,
-          password: null,
-          salt: null,
-        }),
+        JSON.stringify(
+          Object.values(users).filter((user) => !user.user?.isFetching && !user.user?.didInvalidate)[0]?.user,
+        ),
       );
 
       navigate('/dashboard');

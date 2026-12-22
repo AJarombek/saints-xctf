@@ -892,14 +892,7 @@ export function putUser(user: User): AppThunk<Promise<User>, ProfileState> {
 
       dispatch(putUserSuccess(user.username, updatedUser));
 
-      localStorage.setItem(
-        'user',
-        JSON.stringify({
-          ...updatedUser,
-          password: null,
-          salt: null,
-        }),
-      );
+      localStorage.setItem('user', JSON.stringify(updatedUser));
 
       return updatedUser;
     } catch (error) {

@@ -38,7 +38,7 @@ class DevelopmentConfig:
 class ProductionConfig:
     ENV = "prod"
     AUTH_URL = "https://auth.saintsxctf.com"
-    FUNCTION_URL = "https://fn.saintsxctf.com"
+    EMAIL_LAMBDA_ENV = "PROD"
 
 
 config = {

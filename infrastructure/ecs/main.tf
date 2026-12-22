@@ -30,7 +30,7 @@ locals {
   domain_cert          = "saintsxctf.com"
   wildcard_domain_cert = "*.saintsxctf.com"
   ui_version           = "2.0.11"
-  api_version          = "2.0.8"
+  api_version          = "2.0.9"
   api_nginx_version    = "2.0.5"
 }
 
@@ -316,6 +316,14 @@ resource "aws_iam_policy" "ecs_api_task" {
         Effect   = "Allow"
         Action   = "rds:DescribeDBInstances"
         Resource = "arn:aws:rds:us-east-1:${local.account_id}:db:saints-xctf-mysql-database-prod"
+      },
+      {
+        Effect = "Allow"
+        Action = "lambda:InvokeFunction"
+        Resource = [
+          for email in ["ActivationCode", "ForgotPassword", "Welcome"] :
+          "arn:aws:lambda:us-east-1:${local.account_id}:function:SaintsXCTF${email}EmailPROD"
+        ]
       }
     ]
   })

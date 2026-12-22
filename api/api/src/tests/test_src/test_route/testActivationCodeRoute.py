@@ -118,6 +118,7 @@ class TestActivationCodeRoute(TestSuite):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/activation_code")
         self.assertEqual(response_json.get("added"), True)
+        self.assertEqual(response_json.get("emailed"), True)
 
         activation_code_json = response_json.get("activation_code")
         self.assertEqual(6, len(activation_code_json.get("activation_code")))

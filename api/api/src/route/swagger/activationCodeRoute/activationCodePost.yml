@@ -1,4 +1,4 @@
-Route to create an activation code.
+Route to create an activation code and email it to its recipient.
 ---
 consumes:
   - application/json
@@ -24,10 +24,10 @@ parameters:
           description: Unique identifier for a group that the activation code is associated with.
         email:
           type: string
-          description: Default email to send the activation code to.
+          description: Email address to send the activation code to.
 responses:
   200:
-    description: Successfully create an activation code.
+    description: Successfully create an activation code. The 'emailed' field shows if the email was sent.
   400:
     description: The request body isn't populated or required fields are missing.
   401:

@@ -26,6 +26,7 @@ from flasgger import swag_from
 from flaskBcrypt import flask_bcrypt
 
 from decorators import auth_required, disabled, DELETE, GET
+from utils.emails import send_welcome_email
 from utils.jwt import get_claims
 from dao.userDao import UserDao
 from dao.groupDao import GroupDao
@@ -457,6 +458,8 @@ def user_post() -> Response:
             )
             response.status_code = 500
             return response
+
+        send_welcome_email(added_user)
 
         response = jsonify(
             {

@@ -51,6 +51,11 @@ const SignInBody: React.FunctionComponent<Props> = ({ isFetching, status }) => {
         setErrorStatus(message);
         setIconStatus(ImageInputStatus.FAILURE);
         break;
+      case 'TOO MANY ATTEMPTS':
+        message = 'Too many attempts. Wait a minute, then try again.';
+        setErrorStatus(message);
+        setIconStatus(ImageInputStatus.NONE);
+        break;
       case 'INTERNAL ERROR':
         message = (
           <>

@@ -7,8 +7,6 @@ Date: 7/3/2019
 
 from datetime import datetime
 
-from sqlalchemy.engine.cursor import ResultProxy
-
 from database import db
 from dao.basicDao import BasicDao
 from model.ForgotPassword import ForgotPassword
@@ -30,22 +28,17 @@ class ForgotPasswordDao:
         )
 
     @staticmethod
-    def get_forgot_password_codes(username: str) -> ResultProxy:
+    def count_active_codes(username: str) -> int:
         """
-        Retrieve all the forgot password codes that aren't expired yet for a user
+        Count the forgot password codes of a user that haven't expired yet.
         :param username: The unique identifier for a user
-        :return: A list of forgot password codes
+        :return: The number of codes.
         """
-        # pylint: disable=no-member
-        return db.session.execute(
-            """
-            SELECT forgot_code, username, expires, deleted 
-            FROM forgotpassword 
-            WHERE username=:username 
-            AND expires >= NOW()
-            AND deleted IS FALSE
-            """,
-            {"username": username},
+        return (
+            ForgotPassword.query.filter_by(username=username)
+            .filter(ForgotPassword.deleted.is_(False))
+            .filter(ForgotPassword.expires > datetime.utcnow())
+            .count()
         )
 
     @staticmethod
@@ -60,19 +53,25 @@ class ForgotPasswordDao:
         return BasicDao.safe_commit()
 
     @staticmethod
-    def delete_forgot_password_code(code: str) -> bool:
+    def reset_password(username: str, password: str) -> bool:
         """
-        Delete a forgot password code row from the database based on its code.
-        :param code: Value of the secret forgot password code.
-        :return: True if the deletion was successful without error, False otherwise.
+        Change the password of a user, and delete all of their forgot password codes in the same transaction.
+        :param username: Username which uniquely identifies the user.
+        :param password: Hash of the new password.
+        :return: True if the password was changed, False otherwise.
         """
         # pylint: disable=no-member
         db.session.execute(
             """
-            DELETE FROM forgotpassword 
-            WHERE forgot_code=:forgot_code 
+            UPDATE users
+            SET password=:password
+            WHERE username=:username
             AND deleted IS FALSE
             """,
-            {"forgot_code": code},
+            {"username": username, "password": password},
+        )
+        db.session.execute(
+            "DELETE FROM forgotpassword WHERE username=:username",
+            {"username": username},
         )
         return BasicDao.safe_commit()

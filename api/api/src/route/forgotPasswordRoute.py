@@ -9,37 +9,30 @@ from datetime import datetime, timedelta
 
 from flask import Blueprint, request, jsonify, Response, current_app, abort
 from flasgger import swag_from
-from sqlalchemy.engine.cursor import ResultProxy
 
-from decorators import auth_required, GET
 from utils.codes import generate_code
 from utils.emails import send_forgot_password_email
-from utils.jwt import get_claims
 from dao.forgotPasswordDao import ForgotPasswordDao
 from dao.userDao import UserDao
 from model.ForgotPassword import ForgotPassword
-from model.ForgotPasswordData import ForgotPasswordData
 from model.User import User
 
 forgot_password_route = Blueprint(
     "forgot_password_route", __name__, url_prefix="/v2/forgot_password"
 )
 
+# Codes are valid for two hours, so this is also the number of emails a user can get in that time.
+MAX_ACTIVE_CODES = 3
 
-@forgot_password_route.route("/<username>", methods=["GET", "POST"])
-@auth_required(enabled_methods=[GET])
-@swag_from("swagger/forgotPasswordRoute/forgotPasswordGet.yml", methods=["GET"])
+
+@forgot_password_route.route("/<username>", methods=["POST"])
 @swag_from("swagger/forgotPasswordRoute/forgotPasswordPost.yml", methods=["POST"])
 def forgot_password(username) -> Response:
     """
-    Endpoints for retrieving or creating a forgot password code
+    Endpoint for creating a forgot password code
     :param username: Username which uniquely identifies a User
     :return: JSON representation of a forgot password code and relevant metadata
     """
-    if request.method == "GET":
-        """[GET] /v2/forgot_password/<username|email>"""
-        return forgot_password_get(username)
-
     if request.method == "POST":
         """[POST] /v2/forgot_password/<username|email>"""
         return forgot_password_post(username)
@@ -76,85 +69,6 @@ def forgot_password_links() -> Response:
     return abort(404)
 
 
-def forgot_password_get(username) -> Response:
-    """
-    Retrieve an existing forgot password code for a specific user.
-    :param username: Uniquely identifies a user.
-    :return: JSON with the resulting Forgot Password object and relevant metadata.
-    """
-    user: User = UserDao.get_user_by_username(username=username)
-
-    # If the user cant be found, try searching the email column in the database
-    if user is None:
-        email = username
-        user: User = UserDao.get_user_by_email(email=email)
-
-    if user is None:
-        response = jsonify(
-            {
-                "self": f"/v2/forgot_password/{username}",
-                "forgot_password_codes": [],
-                "error": "There is no user associated with this username/email.",
-            }
-        )
-        response.status_code = 400
-        return response
-
-    jwt_claims: dict = get_claims(request)
-    jwt_username = jwt_claims.get("sub")
-
-    if user.username == jwt_username:
-        current_app.logger.info(
-            f"User {jwt_username} is accessing their forgot password codes."
-        )
-    else:
-        current_app.logger.info(
-            f"User {jwt_username} is not authorized to access forgot password codes for user {user.username}."
-        )
-        response = jsonify(
-            {
-                "self": f"/v2/forgot_password/{username}",
-                "created": False,
-                "error": f"User {jwt_username} is not authorized to access forgot password codes for user {user.username}.",
-            }
-        )
-        response.status_code = 400
-        return response
-
-    forgot_password_codes: ResultProxy = ForgotPasswordDao.get_forgot_password_codes(
-        username=user.username
-    )
-
-    if forgot_password_codes is None:
-        response = jsonify(
-            {
-                "self": f"/v2/forgot_password/{username}",
-                "forgot_password_codes": [],
-                "error": "This user has no forgot password codes.",
-            }
-        )
-        response.status_code = 400
-        return response
-
-    forgot_password_list = []
-    for code in forgot_password_codes:
-        fpw = ForgotPasswordData(None)
-        fpw.forgot_code = code[0]
-        fpw.username = code[1]
-        fpw.expires = code[2]
-        fpw.deleted = code[3]
-        forgot_password_list.append(fpw.__dict__)
-
-    response = jsonify(
-        {
-            "self": f"/v2/forgot_password/{username}",
-            "forgot_password_codes": forgot_password_list,
-        }
-    )
-    response.status_code = 200
-    return response
-
-
 def forgot_password_post(username) -> Response:
     """
     Create a new forgot password code for a specific user.
@@ -168,25 +82,28 @@ def forgot_password_post(username) -> Response:
         email = username
         user: User = UserDao.get_user_by_email(email=email)
 
+    # The answer doesn't depend on whether the account exists.
+    response = jsonify({"self": f"/v2/forgot_password/{username}", "created": True})
+    response.status_code = 201
+
     if user is None:
-        response = jsonify(
-            {
-                "self": f"/v2/forgot_password/{username}",
-                "created": False,
-                "error": "There is no user associated with this username/email.",
-            }
+        current_app.logger.info("A code was requested for an account that isn't found.")
+        return response
+
+    if ForgotPasswordDao.count_active_codes(user.username) >= MAX_ACTIVE_CODES:
+        current_app.logger.info(
+            f"User {user.username} already has {MAX_ACTIVE_CODES} active forgot password codes."
         )
-        response.status_code = 400
         return response
 
     code = generate_code(length=8)
-    expires = datetime.now() + timedelta(hours=2)
+    expires = datetime.utcnow() + timedelta(hours=2)
 
     new_forgot_password = ForgotPassword(
         {"forgot_code": code, "username": user.username, "expires": expires}
     )
 
-    new_forgot_password.created_date = datetime.now()
+    new_forgot_password.created_date = datetime.utcnow()
     new_forgot_password.created_app = "saints-xctf-api"
     new_forgot_password.created_user = None
     new_forgot_password.modified_date = None
@@ -207,8 +124,6 @@ def forgot_password_post(username) -> Response:
         if not send_forgot_password_email(user, new_forgot_password.forgot_code):
             abort(424)
 
-        response = jsonify({"self": f"/v2/forgot_password/{username}", "created": True})
-        response.status_code = 201
         return response
 
     response = jsonify(
@@ -254,11 +169,6 @@ def forgot_password_links_get() -> Response:
         {
             "self": "/v2/forgot_password/links",
             "endpoints": [
-                {
-                    "link": "/v2/forgot_password/<username>",
-                    "verb": "GET",
-                    "description": "Retrieve a single forgot password code assigned to a given username.",
-                },
                 {
                     "link": "/v2/forgot_password/<username>",
                     "verb": "POST",

@@ -28,6 +28,7 @@ from flaskBcrypt import flask_bcrypt
 from decorators import auth_required, disabled, DELETE, GET
 from utils.emails import send_welcome_email
 from utils.jwt import get_claims
+from utils.passwords import get_password_error
 from dao.userDao import UserDao
 from dao.groupDao import GroupDao
 from dao.groupMemberDao import GroupMemberDao
@@ -382,8 +383,10 @@ def user_post() -> Response:
             "'username', 'first', 'last', 'email', 'password', and 'activation_code' are required fields"
         )
 
-    if len(user_to_add.password) < 6:
-        return create_error_response("Password must contain at least 6 characters.")
+    password_error = get_password_error(user_to_add.password)
+
+    if password_error:
+        return create_error_response(password_error)
 
     username_pattern = re.compile("^[a-zA-Z0-9]+$")
 
@@ -1018,78 +1021,63 @@ def user_change_password_by_username_put(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
+
+    def create_error_response(message: str, status_code: int = 400) -> Response:
+        """
+        Reusable HTTP error response for the change password PUT request.
+        :param message: Message sent in the response JSON's 'error' field.
+        :param status_code: HTTP status code of the response.
+        :return: An HTTP response object.
+        """
+        error_response = jsonify(
+            {
+                "self": f"/v2/users/{username}/change_password",
+                "password_updated": False,
+                "forgot_password_code_deleted": False,
+                "error": message,
+            }
+        )
+        error_response.status_code = status_code
+        return error_response
+
     # Request should use the following pattern: {"forgot_password_code": "...", "new_password": "..."}
     request_dict: dict = request.get_json()
     forgot_password_code: str = request_dict.get("forgot_password_code")
     new_password: str = request_dict.get("new_password")
 
     if forgot_password_code is None or new_password is None:
-        response = jsonify(
-            {
-                "self": f"/v2/users/{username}/change_password",
-                "password_updated": False,
-                "forgot_password_code_deleted": False,
-                "error": "'forgot_password_code' and 'new_password' are required fields.",
-            }
+        return create_error_response(
+            "'forgot_password_code' and 'new_password' are required fields."
         )
-        response.status_code = 500
-        return response
 
     forgot_password_code_info: ForgotPassword = (
         ForgotPasswordDao.get_forgot_password_code(forgot_password_code)
     )
 
-    if not forgot_password_code_info:
-        response = jsonify(
-            {
-                "self": f"/v2/users/{username}/change_password",
-                "password_updated": False,
-                "forgot_password_code_deleted": False,
-                "error": "This forgot password code is invalid.",
-            }
-        )
-        response.status_code = 500
-        return response
+    # A code that belongs to someone else gets the same answer as a code that doesn't exist.
+    if not forgot_password_code_info or forgot_password_code_info.username != username:
+        return create_error_response("This forgot password code is invalid.")
 
-    if forgot_password_code_info.username != username:
-        response = jsonify(
-            {
-                "self": f"/v2/users/{username}/change_password",
-                "password_updated": False,
-                "forgot_password_code_deleted": False,
-                "error": "This forgot password code does not belong to the specified user.",
-            }
-        )
-        response.status_code = 500
-        return response
+    password_error = get_password_error(new_password)
+
+    if password_error:
+        return create_error_response(password_error)
 
     hashed_password = flask_bcrypt.generate_password_hash(new_password).decode("utf-8")
 
-    password_updated: bool = UserDao.update_user_password(username, hashed_password)
-
-    if password_updated:
-        code_deleted: bool = ForgotPasswordDao.delete_forgot_password_code(
-            code=forgot_password_code
+    if not ForgotPasswordDao.reset_password(username, hashed_password):
+        return create_error_response(
+            "an unexpected error occurred changing passwords", 500
         )
-        response = jsonify(
-            {
-                "self": f"/v2/users/{username}/change_password",
-                "password_updated": True,
-                "forgot_password_code_deleted": code_deleted,
-            }
-        )
-        response.status_code = 200
-        return response
 
     response = jsonify(
         {
             "self": f"/v2/users/{username}/change_password",
-            "password_updated": False,
-            "forgot_password_code_deleted": False,
-            "error": "an unexpected error occurred changing passwords",
+            "password_updated": True,
+            "forgot_password_code_deleted": True,
         }
     )
-    response.status_code = 500
+    response.status_code = 200
     return response
 
 

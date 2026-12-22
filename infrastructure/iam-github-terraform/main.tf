@@ -47,7 +47,10 @@ resource "aws_iam_role" "github_terraform" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:AJarombek/saints-xctf-infrastructure:*"
+            "token.actions.githubusercontent.com:sub" = [
+              "repo:AJarombek/saints-xctf:*",
+              "repo:AJarombek/saints-xctf-infrastructure:*",
+            ]
           }
         }
       }

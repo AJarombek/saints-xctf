@@ -5,9 +5,9 @@
 An iOS app that goes along with my website `saintsxctf.com`.  All development is done in Swift.  
 The backend calls a REST API written in Python.
 
-You can follow development of the website here: [SaintsXCTF Website GitHub](https://github.com/AJarombek/saints-xctf-web).
+You can follow development of the website here: [SaintsXCTF Website GitHub](../web).
 
-You can follow development of the API here: [SaintsXCTF API GitHub](https://github.com/AJarombek/saints-xctf-api).
+You can follow development of the API here: [SaintsXCTF API GitHub](../api).
 
 ### Files
 

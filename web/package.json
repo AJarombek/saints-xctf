@@ -8,7 +8,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AJarombek/saints-xctf-web.git"
+    "url": "git+https://github.com/AJarombek/saints-xctf.git",
+    "directory": "web"
   },
   "keywords": [
     "React",
@@ -18,9 +19,9 @@
   "author": "Andrew Jarombek",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/AJarombek/saints-xctf-web/issues"
+    "url": "https://github.com/AJarombek/saints-xctf/issues"
   },
-  "homepage": "https://github.com/AJarombek/saints-xctf-web#readme",
+  "homepage": "https://github.com/AJarombek/saints-xctf/tree/main/web#readme",
   "dependencies": {
     "axios": "^0.19.2",
     "classnames": "^2.2.6",

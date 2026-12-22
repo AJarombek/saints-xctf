@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Function to Send an Email with a user's report/feedback",
   "main": "sendEmailNode.js",
-  "repository": "https://github.com/AJarombek/saints-xctf-functions/report",
+  "repository": "https://github.com/AJarombek/saints-xctf/tree/main/functions/report",
   "author": "Andrew Jarombek <andrew@jarombek.com>",
   "keywords": [
     "NodeJS",

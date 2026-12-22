@@ -6,7 +6,7 @@
 
 Front-end for the SaintsXCTF web application.  This is the second version of the SaintsXCTF web application.  The 
 front-end is written in React.js and styled with JSS.  API calls are routed through a Nginx proxy to the 
-[SaintsXCTF API](https://github.com/AJarombek/saints-xctf-api).
+[SaintsXCTF API](../api).
 
 ### Commands
 
@@ -17,8 +17,8 @@ front-end is written in React.js and styled with JSS.  API calls are routed thro
 > Git, Node.js, npm, nvm, & yarn should be installed beforehand.
 
 ```bash
-git clone https://github.com/AJarombek/saints-xctf-web.git 
-cd saints-xctf-web
+git clone https://github.com/AJarombek/saints-xctf.git
+cd saints-xctf/web
 nvm install v12.18.4
 nvm use v12.18.4
 yarn

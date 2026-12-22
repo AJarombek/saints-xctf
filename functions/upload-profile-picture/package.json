@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Function to upload a user profile picture to AWS S3.",
   "main": "index.js",
-  "repository": "https://github.com/AJarombek/saints-xctf-functions/upload-profile-picture",
+  "repository": "https://github.com/AJarombek/saints-xctf/tree/main/functions/upload-profile-picture",
   "author": "Andrew Jarombek <andrew@jarombek.com>",
   "keywords": [
     "NodeJS",

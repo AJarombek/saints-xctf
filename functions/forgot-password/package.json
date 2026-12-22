@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Function to Send a Forgot Password Email to Users",
   "main": "sendEmailNode.js",
-  "repository": "https://github.com/AJarombek/saints-xctf-functions/forgot-password",
+  "repository": "https://github.com/AJarombek/saints-xctf/tree/main/functions/forgot-password",
   "author": "Andrew Jarombek <andrew@jarombek.com>",
   "keywords": [
     "NodeJS",

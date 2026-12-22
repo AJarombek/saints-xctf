@@ -4,8 +4,8 @@
   "description": "E2E Tests of the SaintsXCTF Auth Endpoints",
   "main": "test.js",
   "dependencies": {
-    "axios": "^0.19.2",
-    "jest": "^26.1.0"
+    "axios": "^1.22.0",
+    "jest": "^30.5.2"
   },
   "scripts": {
     "test": "jest"

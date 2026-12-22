@@ -100,6 +100,7 @@ class TestSXCTFFn(unittest.TestCase):
         """
         domain = self.apigateway.get_domain_name(domainName=self.domain_name)
         self.assertEqual("AVAILABLE", domain.get("domainNameStatus"))
+        self.assertEqual("TLS_1_2", domain.get("securityPolicy"))
 
     @unittest.skipIf(not prod_env, "Development Function API not under test.")
     def test_fn_saintsxctf_com_api_base_path_mapping_empty(self) -> None:

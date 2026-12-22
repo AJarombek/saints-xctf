@@ -10,12 +10,12 @@ provider "aws" {
 }
 
 terraform {
-  required_version = "~> 1.6.6"
+  required_version = "~> 1.14.5"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.34.0"
+      version = "~> 6.0"
     }
   }
 
@@ -160,8 +160,9 @@ resource "aws_cloudfront_distribution" "asset-saintsxctf-distribution" {
 
   # The SSL certificate for CloudFront
   viewer_certificate {
-    acm_certificate_arn = data.aws_acm_certificate.wildcard-saintsxctf-com-cert.arn
-    ssl_support_method  = "sni-only"
+    acm_certificate_arn      = data.aws_acm_certificate.wildcard-saintsxctf-com-cert.arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
   tags = {

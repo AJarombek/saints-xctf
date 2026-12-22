@@ -105,6 +105,8 @@ class TestSXCTFAsset(unittest.TestCase):
                         .get("RestrictionType")
                         == "none",
                         dist.get("HttpVersion") == "HTTP2",
+                        dist.get("ViewerCertificate").get("MinimumProtocolVersion")
+                        == "TLSv1.2_2021",
                     ]
                 )
             )

@@ -42,10 +42,10 @@ jobs:
           role-to-assume: arn:aws:iam::739088120071:role/saints-xctf-github-terraform
           aws-region: us-east-1
 
-      - name: Install Python 3.8
+      - name: Install Python 3.14
         uses: actions/setup-python@v4
         with:
-          python-version: '3.8'
+          python-version: '3.14'
 
       - name: Install Pipenv Dependencies
         run: |
@@ -59,3 +59,5 @@ jobs:
         env:
           TEST_ENV: prod
           AWS_DEFAULT_REGION: us-east-1
+          AWS_RETRY_MODE: standard
+          AWS_MAX_ATTEMPTS: 10

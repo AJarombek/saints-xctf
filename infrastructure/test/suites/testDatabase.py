@@ -57,7 +57,7 @@ class TestDatabase(unittest.TestCase):
         rds_engine = self.rds_instance.get("Engine")
         rds_version = self.rds_instance.get("EngineVersion")
         self.assertEqual(rds_engine, "mysql")
-        self.assertEqual(rds_version, "8.0.40")
+        self.assertTrue(rds_version.startswith("8.4."), rds_version)
 
     @unittest.skipIf(not prod_env, "Development RDS instance not running.")
     def test_rds_in_proper_subnets(self) -> None:

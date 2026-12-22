@@ -17,8 +17,8 @@ if __name__ == "__main__":
             # Create a test runner an execute the test suite
             runner = unittest.TextTestRunner(log_file, verbosity=3)
             result: unittest.TestResult = runner.run(tests)
-            exit(len(result.errors))
+            exit(0 if result.wasSuccessful() else 1)
     else:
         runner = unittest.TextTestRunner(verbosity=3)
         result: unittest.TestResult = runner.run(tests)
-        exit(len(result.errors))
+        exit(0 if result.wasSuccessful() else 1)

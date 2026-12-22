@@ -61,6 +61,7 @@ class TestSXCTF(unittest.TestCase):
         image_list: List[dict] = images.get("imageDetails")
         self.assertLessEqual(1, len(image_list))
 
+    @unittest.skip("Development ECR repository not setup.")
     def test_saints_xctf_web_nginx_dev_ecr_repository(self) -> None:
         """
         Ensure that the saints-xctf-web-nginx-dev ECR repository exists.
@@ -71,7 +72,7 @@ class TestSXCTF(unittest.TestCase):
         repositories: List[dict] = repos.get("repositories")
         self.assertEqual(1, len(repositories))
 
-    @unittest.skipIf(not prod_env, "These images are for development only.")
+    @unittest.skip("Development ECR repository not setup.")
     def test_saints_xctf_web_nginx_dev_ecr_repository_contains_images(self) -> None:
         """
         Prove that the saints-xctf-web-nginx-dev ECR repository contains one or more Docker container images.

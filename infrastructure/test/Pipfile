@@ -16,7 +16,7 @@ boto3-stubs = ">=1.17.108"
 boto3_type_annotations = ">=0.3.1"
 
 [requires]
-python_version = "3.8"
+python_version = "3.14"
 
 [scripts]
 test = "python runner.py"

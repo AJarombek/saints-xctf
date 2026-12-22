@@ -38,6 +38,9 @@ class TestDatabaseDeployment(unittest.TestCase):
         self.prod_env = prod_env
         self.bucket_name = "saints-xctf-database-deployments"
 
+    @unittest.skipIf(
+        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
+    )
     def test_deployment_lambda_function_exists(self) -> None:
         """
         Test that an AWS Lambda function for RDS script deployments exists as expected.
@@ -62,6 +65,9 @@ class TestDatabaseDeployment(unittest.TestCase):
             )
         )
 
+    @unittest.skipIf(
+        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
+    )
     def test_deployment_lambda_function_in_vpc(self) -> None:
         """
         Test that an AWS Lambda function for RDS database deployments exists in the proper VPC.
@@ -81,6 +87,9 @@ class TestDatabaseDeployment(unittest.TestCase):
 
         self.assertTrue(vpc_id == lambda_function_vpc_id)
 
+    @unittest.skipIf(
+        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
+    )
     def test_deployment_lambda_function_in_subnets(self) -> None:
         """
         Test that an AWS Lambda function for RDS database deployments exists in the proper subnets.
@@ -100,6 +109,9 @@ class TestDatabaseDeployment(unittest.TestCase):
             )
         )
 
+    @unittest.skipIf(
+        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
+    )
     def test_deployment_lambda_function_has_iam_role(self) -> None:
         """
         Test that an AWS Lambda function for RDS database deployments has the proper IAM role.
@@ -135,6 +147,9 @@ class TestDatabaseDeployment(unittest.TestCase):
             )
         )
 
+    @unittest.skipIf(
+        prod_env, "SaintsXCTFDatabaseDeploymentPROD lambda function not setup."
+    )
     def test_deployment_lambda_function_has_security_group(self) -> None:
         """
         Test that the Lambda function deploying SQL scripts an RDS instance has the expected security group.

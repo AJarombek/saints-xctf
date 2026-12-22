@@ -21,6 +21,19 @@ resource "aws_secretsmanager_secret" "saints-xctf-auth-secret" {
   }
 }
 
+# The rotation function writes the public keys to this secret.
+resource "aws_secretsmanager_secret" "saints-xctf-auth-public-secret" {
+  name                    = "saints-xctf-auth-public-${local.env}"
+  description             = "Public keys for checking SaintsXCTF tokens in the ${upper(local.env)} environment"
+  recovery_window_in_days = 0
+
+  tags = {
+    Name        = "saints-xctf-auth-public-${local.env}-secret"
+    Environment = upper(local.env)
+    Application = "saints-xctf"
+  }
+}
+
 resource "aws_secretsmanager_secret_rotation" "saints-xctf-auth-secret-rotation" {
   rotation_lambda_arn = var.rotation-lambda-arn
   secret_id           = aws_secretsmanager_secret.saints-xctf-auth-secret.id

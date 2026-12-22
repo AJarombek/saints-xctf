@@ -30,7 +30,7 @@ locals {
   domain_cert          = "saintsxctf.com"
   wildcard_domain_cert = "*.saintsxctf.com"
   ui_version           = "2.0.10"
-  api_version          = "2.0.6"
+  api_version          = "2.0.7"
   api_nginx_version    = "2.0.5"
 }
 
@@ -429,6 +429,13 @@ resource "aws_ecs_service" "ui" {
   task_definition = aws_ecs_task_definition.ui.arn
   desired_count   = 1
   launch_type     = "FARGATE"
+
+  # Return to the previous version when new tasks never become healthy.
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   network_configuration {
     subnets = [
       data.aws_subnet.public_subnet_1.id,
@@ -450,6 +457,13 @@ resource "aws_ecs_service" "api" {
   task_definition = aws_ecs_task_definition.api.arn
   desired_count   = 1
   launch_type     = "FARGATE"
+
+  # Return to the previous version when new tasks never become healthy.
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   network_configuration {
     subnets = [
       data.aws_subnet.public_subnet_1.id,

@@ -11,22 +11,24 @@ LABEL maintainer="andrew@jarombek.com" \
 RUN apt-get update \
     && apt-get install g++
 
-RUN pip install pipenv \
-    && pip install uwsgi
+RUN pip install pipenv==2022.12.19
 
-RUN mkdir /logs
-WORKDIR /logs
-RUN touch saints-xctf-api.log
+RUN mkdir /logs /src \
+    && touch /logs/saints-xctf-api.log
 
-RUN mkdir /src
+COPY Pipfile Pipfile.lock /src/
+
+RUN cd /src && pipenv install --system
+
+# Copy only what the API runs. A plain "COPY . ." also picks up local files such as credentials.
+COPY *.py uwsgi.ini /src/
+COPY dao /src/dao
+COPY model /src/model
+COPY route /src/route
+COPY utils /src/utils
+
 WORKDIR /src
 
-COPY Pipfile .
-COPY Pipfile.lock .
-
-RUN pipenv install --system
-
-COPY . .
 ENV FLASK_ENV production
 ENV ENV prod
 

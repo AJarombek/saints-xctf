@@ -14,6 +14,19 @@ from model.User import User
 
 
 class UserDao:
+    # The columns that update_user() changes.
+    UPDATABLE_FIELDS = (
+        "first",
+        "last",
+        "email",
+        "profilepic_name",
+        "description",
+        "class_year",
+        "location",
+        "favorite_event",
+        "week_start",
+    )
+
     @staticmethod
     def get_users() -> List[User]:
         """

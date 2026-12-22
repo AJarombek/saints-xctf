@@ -95,10 +95,8 @@ class TestUserRoute(TestSuite):
         self.assertIsInstance(user.get("first"), str)
         self.assertIn("last", user)
         self.assertIsInstance(user.get("last"), str)
-        self.assertIn("salt", user)
-        self.assertTrue(user.get("salt") is None or isinstance(user.get("salt"), str))
-        self.assertIn("password", user)
-        self.assertIsInstance(user.get("password"), str)
+        self.assertNotIn("salt", user)
+        self.assertNotIn("password", user)
         self.assertNotIn("profilepic", user)
         self.assertIn("profilepic_name", user)
         self.assertTrue(
@@ -124,10 +122,8 @@ class TestUserRoute(TestSuite):
             user.get("favorite_event") is None
             or isinstance(user.get("favorite_event"), str)
         )
-        self.assertIn("activation_code", user)
-        self.assertIsInstance(user.get("activation_code"), str)
-        self.assertIn("email", user)
-        self.assertTrue(user.get("email") is None or isinstance(user.get("email"), str))
+        self.assertNotIn("activation_code", user)
+        self.assertNotIn("email", user)
         self.assertIn("last_signin", user)
         self.assertIsInstance(user.get("last_signin"), str)
         self.assertIn("week_start", user)
@@ -313,8 +309,8 @@ class TestUserRoute(TestSuite):
         self.assertIn("username", user)
         self.assertIn("first", user)
         self.assertIn("last", user)
-        self.assertIn("salt", user)
-        self.assertIn("password", user)
+        self.assertNotIn("salt", user)
+        self.assertNotIn("password", user)
         self.assertNotIn("profilepic", user)
         self.assertIn("profilepic_name", user)
         self.assertIn("description", user)
@@ -322,7 +318,7 @@ class TestUserRoute(TestSuite):
         self.assertIn("class_year", user)
         self.assertIn("location", user)
         self.assertIn("favorite_event", user)
-        self.assertIn("activation_code", user)
+        self.assertNotIn("activation_code", user)
         self.assertIn("email", user)
         self.assertIn("last_signin", user)
         self.assertIn("week_start", user)
@@ -374,6 +370,42 @@ class TestUserRoute(TestSuite):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/users/andy")
         self.assertIsNotNone(response_json.get("user"))
+
+    def test_user_responses_have_no_credentials(self) -> None:
+        """
+        Prove that none of the endpoints that return users include credentials, for the signed in user or anyone else.
+        """
+        for route in (
+            "/v2/users/",
+            "/v2/users/andy",
+            "/v2/users/dotty",
+            "/v2/users/snapshot/andy",
+            "/v2/users/snapshot/dotty",
+        ):
+            response: Response = self.client.get(
+                route, headers={"Authorization": f"Bearer {self.jwt}"}
+            )
+            self.assertEqual(response.status_code, 200)
+            body: dict = response.get_json()
+
+            for user in body.get("users") or [body.get("user")]:
+                for field in ("password", "salt", "activation_code", "forgotpassword"):
+                    self.assertNotIn(field, user, msg=route)
+
+    def test_user_private_fields_only_in_own_account(self) -> None:
+        """
+        Prove that a user's email and notifications are only returned to the user themselves.
+        """
+        headers = {"Authorization": f"Bearer {self.jwt}"}
+
+        for route in ("/v2/users/andy", "/v2/users/snapshot/andy"):
+            user = self.client.get(route, headers=headers).get_json().get("user")
+            self.assertIn("email", user, msg=route)
+
+        for route in ("/v2/users/dotty", "/v2/users/snapshot/dotty"):
+            user = self.client.get(route, headers=headers).get_json().get("user")
+            self.assertNotIn("email", user, msg=route)
+            self.assertNotIn("notifications", user, msg=route)
 
     def test_user_by_username_get_route_forbidden(self) -> None:
         """
@@ -778,10 +810,8 @@ class TestUserRoute(TestSuite):
         self.assertIsInstance(user.get("first"), str)
         self.assertIn("last", user)
         self.assertIsInstance(user.get("last"), str)
-        self.assertIn("salt", user)
-        self.assertTrue(user.get("salt") is None or isinstance(user.get("salt"), str))
-        self.assertIn("password", user)
-        self.assertIsInstance(user.get("password"), str)
+        self.assertNotIn("salt", user)
+        self.assertNotIn("password", user)
         self.assertNotIn("profilepic", user)
         self.assertIn("profilepic_name", user)
         self.assertTrue(
@@ -807,8 +837,7 @@ class TestUserRoute(TestSuite):
             user.get("favorite_event") is None
             or isinstance(user.get("favorite_event"), str)
         )
-        self.assertIn("activation_code", user)
-        self.assertIsInstance(user.get("activation_code"), str)
+        self.assertNotIn("activation_code", user)
         self.assertIn("email", user)
         self.assertTrue(user.get("email") is None or isinstance(user.get("email"), str))
         self.assertIn("last_signin", user)
@@ -827,8 +856,7 @@ class TestUserRoute(TestSuite):
         # ... along with additional fields
         self.assertIn("flair", user)
         self.assertIsInstance(user.get("flair"), list)
-        self.assertIn("forgotpassword", user)
-        self.assertIsInstance(user.get("forgotpassword"), list)
+        self.assertNotIn("forgotpassword", user)
         self.assertIn("groups", user)
         self.assertIsInstance(user.get("groups"), list)
         self.assertIn("notifications", user)

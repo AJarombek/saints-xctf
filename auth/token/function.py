@@ -9,17 +9,19 @@ import boto3
 import json
 import re
 import time
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import jwt
 import bcrypt
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
-from boto3_type_annotations.secretsmanager import Client as SecretsManagerClient
-from boto3_type_annotations.rds import Client as RDSClient
 
 from User import User
+
+if TYPE_CHECKING:
+    from mypy_boto3_rds import RDSClient
+    from mypy_boto3_secretsmanager import SecretsManagerClient
 
 
 # Tokens are valid for seven days.  A key rotation can't end them sooner, because the previous key is still accepted.

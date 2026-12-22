@@ -7,14 +7,16 @@ Date: 7/8/2021
 import unittest
 import os
 import json
-from typing import Dict, Any, List
+from typing import TYPE_CHECKING, Any, Dict, List
 
 import boto3
-from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.sts import Client as STSClient
-from boto3_type_annotations.events import Client as EventsClient
 
 from aws_test_functions.IAM import IAM
+
+if TYPE_CHECKING:
+    from mypy_boto3_events import EventBridgeClient
+    from mypy_boto3_s3 import S3Client
+    from mypy_boto3_sts import STSClient
 
 try:
     prod_env = os.environ["TEST_ENV"] == "prod"
@@ -30,7 +32,7 @@ class TestSyntheticMonitoring(unittest.TestCase):
         self.s3: S3Client = boto3.client("s3", region_name="us-east-1")
         self.sts: STSClient = boto3.client("sts", region_name="us-east-1")
         self.synthetics = boto3.client("synthetics", region_name="us-east-1")
-        self.events: EventsClient = boto3.client("events", region_name="us-east-1")
+        self.events: EventBridgeClient = boto3.client("events", region_name="us-east-1")
 
         self.prod_env = prod_env
         self.bucket_name = "saints-xctf-canaries"

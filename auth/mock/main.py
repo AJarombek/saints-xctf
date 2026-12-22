@@ -6,7 +6,7 @@ Date: 10/10/2020
 
 import os
 import re
-from datetime import datetime
+import time
 
 import jwt
 import bcrypt
@@ -41,9 +41,9 @@ def authenticate():
         jwt.decode(
             jwt=jwt_token,
             key=public_key,
-            verify=True,
-            algorithms='RS256',
-            options={'require': ['exp', 'iat', 'iss']}
+            algorithms=['RS256'],
+            issuer='auth.saintsxctf.com',
+            options={'require': ['exp', 'iat', 'iss', 'sub']}
         )
         result = True
     except jwt.ExpiredSignatureError:
@@ -85,8 +85,8 @@ def token():
 
     if user is None:
         jwt_token = ''
-    elif bcrypt.checkpw(client_secret.encode('utf-8'), user.password.encode('utf-8')):
-        iat = int(datetime.utcnow().timestamp())
+    elif bcrypt.checkpw(client_secret.encode('utf-8')[:72], user.password.encode('utf-8')):
+        iat = int(time.time())
         exp = iat + 3600
 
         jwt_token = jwt.encode(

@@ -4,10 +4,13 @@ Author: Andrew Jarombek
 Date: 11/27/2020
 """
 
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.logs import Client as CloudWatchLogsClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_logs import CloudWatchLogsClient
 
 cloudwatch_logs: CloudWatchLogsClient = boto3.client("logs", region_name="us-east-1")
 

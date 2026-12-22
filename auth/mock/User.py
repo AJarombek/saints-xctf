@@ -5,7 +5,7 @@ Date: 3/13/2021
 """
 
 from sqlalchemy import Column, VARCHAR
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 

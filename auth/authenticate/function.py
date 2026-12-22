@@ -7,17 +7,19 @@ Date: 5/31/2020
 import os
 import boto3
 import json
-from typing import List
+from typing import TYPE_CHECKING, List
 
 import jwt
-from boto3_type_annotations.secretsmanager import Client
+
+if TYPE_CHECKING:
+    from mypy_boto3_secretsmanager import SecretsManagerClient
 
 
 def lambda_handler(event, context):
     token = event['token']
     env = os.environ['ENV']
 
-    secretsmanager: Client = boto3.client('secretsmanager')
+    secretsmanager: SecretsManagerClient = boto3.client('secretsmanager')
     secret = secretsmanager.get_secret_value(SecretId=f"saints-xctf-auth-public-{env}")
 
     secret_string = secret['SecretString']

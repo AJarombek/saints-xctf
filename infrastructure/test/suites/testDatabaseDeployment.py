@@ -4,17 +4,20 @@ Author: Andrew Jarombek
 Date: 9/19/2020
 """
 
+from typing import TYPE_CHECKING
 import unittest
 import os
 
 import boto3
-from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.ecs import Client as ECSClient
-from boto3_type_annotations.iam import Client as IAMClient
 
 from aws_test_functions.IAM import IAM
 from aws_test_functions.SecurityGroup import SecurityGroup
 from aws_test_functions.VPC import VPC
+
+if TYPE_CHECKING:
+    from mypy_boto3_ecs import ECSClient
+    from mypy_boto3_iam import IAMClient
+    from mypy_boto3_s3 import S3Client
 
 try:
     prod_env = os.environ["TEST_ENV"] == "prod"

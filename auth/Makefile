@@ -1,8 +1,5 @@
 .PHONY: all token-lambda-dist rotate-lambda-dist authorizer-lambda-dist authenticate-lambda-dist build-lambda
 
-AWS_ACCESS_KEY_ID ?= $(shell awk -F= '/^[[:space:]]*aws_access_key_id[[:space:]]*/{print $$2}' ~/.aws/credentials 2>/dev/null | tr -d '[:space:]')
-AWS_SECRET_ACCESS_KEY ?= $(shell awk -F= '/^[[:space:]]*aws_secret_access_key[[:space:]]*/{print $$2}' ~/.aws/credentials 2>/dev/null | tr -d '[:space:]')
-
 DOCKER ?= docker
 
 all: token-lambda-dist rotate-lambda-dist authorizer-lambda-dist authenticate-lambda-dist
@@ -26,7 +23,7 @@ build-lambda:
 	$(DOCKER) image build -t $(TARGET):latest $(DIR)
 	@$(DOCKER) container rm -f $(TARGET) >/dev/null 2>&1 || true
 	@echo "Running $(TARGET) container"
-	$(DOCKER) container run -d --name $(TARGET) --env AWS_ACCESS_KEY_ID=$(AWS_ACCESS_KEY_ID) --env AWS_SECRET_ACCESS_KEY=$(AWS_SECRET_ACCESS_KEY) $(TARGET):latest
+	$(DOCKER) container run -d --name $(TARGET) $(TARGET):latest
 	@echo "Copying /dist from $(TARGET) into dist/"
 	@mkdir -p dist
 	$(DOCKER) cp $(TARGET):/dist/. dist/

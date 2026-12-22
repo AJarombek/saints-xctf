@@ -6,17 +6,19 @@ Date: 11/22/2020
 
 import unittest
 import os
-from typing import List
+from typing import TYPE_CHECKING, List
 
 import boto3
-from boto3_type_annotations.apigateway import Client as ApiGatewayClient
-from boto3_type_annotations.lambda_ import Client as LambdaClient
 
 from aws_test_functions.APIGateway import APIGateway
 from aws_test_functions.IAM import IAM
 from aws_test_functions.Route53 import Route53
 from aws_test_functions.Lambda import Lambda
 from aws_test_functions.CloudWatchLogs import CloudWatchLogs
+
+if TYPE_CHECKING:
+    from mypy_boto3_apigateway import APIGatewayClient
+    from mypy_boto3_lambda_ import LambdaClient
 
 try:
     prod_env = os.environ["TEST_ENV"] == "prod"
@@ -29,7 +31,7 @@ class TestSXCTFFn(unittest.TestCase):
         """
         Perform set-up logic before executing any unit tests
         """
-        self.apigateway: ApiGatewayClient = boto3.client(
+        self.apigateway: APIGatewayClient = boto3.client(
             "apigateway", region_name="us-east-1"
         )
         self.aws_lambda: LambdaClient = boto3.client("lambda", region_name="us-east-1")

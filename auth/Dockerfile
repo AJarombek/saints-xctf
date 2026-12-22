@@ -2,7 +2,8 @@
 # Author: Andrew Jarombek
 # Date: 5/30/2020
 
-FROM public.ecr.aws/lambda/python:3.14
+# The functions run on x86_64.
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

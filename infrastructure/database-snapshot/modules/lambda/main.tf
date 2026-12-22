@@ -173,7 +173,7 @@ resource "aws_lambda_permission" "lambda-function-schedule-permission" {
 }
 
 module "security-group" {
-  source = "github.com/ajarombek/terraform-modules//security-group?ref=v0.1.6"
+  source = "../../../modules/security-group"
 
   # Mandatory arguments
   name     = "saints-xctf-lambda-rds-backup-security-${local.env}"

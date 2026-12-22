@@ -23,6 +23,8 @@ if TYPE_CHECKING:
     from mypy_boto3_rds import RDSClient
     from mypy_boto3_secretsmanager import SecretsManagerClient
 
+# The certificate authorities of RDS in us-east-1, from https://truststore.pki.rds.amazonaws.com
+RDS_CA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rds-ca.pem')
 
 # Tokens are valid for seven days.  A key rotation can't end them sooner, because the previous key is still accepted.
 TOKEN_LIFETIME_SECONDS = 7 * 24 * 60 * 60
@@ -141,7 +143,8 @@ def create_database_session(rds: RDSClient, db_secret: dict, env: str) -> Any:
     password = db_secret.get("password")
     database = 'saintsxctf'
 
-    db_url = f'mysql+pymysql://{username}:{password}@{hostname}/{database}'
+    # With a certificate authority, the connection requires TLS and checks that the server is the RDS host.
+    db_url = f'mysql+pymysql://{username}:{password}@{hostname}/{database}?ssl_ca={RDS_CA_PATH}'
 
     # Each request gets a new connection, which closes with the session.
     engine = create_engine(db_url, poolclass=NullPool)

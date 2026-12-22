@@ -10,7 +10,7 @@ import sys
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import bcrypt
 import jwt
@@ -68,6 +68,18 @@ class TestTokenFunction(unittest.TestCase):
             self.assertNotIn(str(value), output.getvalue())
 
         return token
+
+    def test_database_certificate_is_checked(self) -> None:
+        rds = MagicMock()
+        rds.describe_db_instances.return_value = {'DBInstances': [{'Endpoint': {'Address': 'db.example.com'}}]}
+        secret = {'username': 'user', 'password': 'password'}
+
+        with self.function.create_database_session(rds, secret, 'test') as session:
+            engine = session.get_bind()
+            _, options = engine.dialect.create_connect_args(engine.url)
+
+        self.assertEqual(options['ssl'], {'ca': self.function.RDS_CA_PATH})
+        self.assertTrue(Path(self.function.RDS_CA_PATH).is_file())
 
     def test_sign_in(self) -> None:
         for client_id in ('user1', 'user1@example.com'):

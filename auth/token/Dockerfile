@@ -10,6 +10,7 @@ LABEL maintainer="andrew@jarombek.com" \
 
 WORKDIR /src
 RUN zip -g ../dist/${ZIP_FILENAME}.zip function.py \
-    && zip -g ../dist/${ZIP_FILENAME}.zip User.py
+    && zip -g ../dist/${ZIP_FILENAME}.zip User.py \
+    && zip -g ../dist/${ZIP_FILENAME}.zip rds-ca.pem
 
 ENTRYPOINT ["sleep", "infinity"]

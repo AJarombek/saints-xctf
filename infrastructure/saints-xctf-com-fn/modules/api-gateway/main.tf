@@ -185,7 +185,7 @@ resource "aws_api_gateway_resource" "saints-xctf-com-fn-uasset-signed-url-path" 
 /* POST /email/forgot-password */
 
 module "api-gateway-forgot-password-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -221,7 +221,7 @@ resource "aws_lambda_permission" "allow_api_gateway" {
 /* POST /email/activation-code */
 
 module "api-gateway-activation-code-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -257,7 +257,7 @@ resource "aws_lambda_permission" "allow-api-gateway-email-activation-code" {
 /* POST /email/report */
 
 module "api-gateway-report-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -293,7 +293,7 @@ resource "aws_lambda_permission" "allow-api-gateway-email-report" {
 /* POST /email/welcome */
 
 module "api-gateway-welcome-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -329,7 +329,7 @@ resource "aws_lambda_permission" "allow-api-gateway-email-welcome" {
 /* POST /uasset/user */
 
 module "api-gateway-uasset-user-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -365,7 +365,7 @@ resource "aws_lambda_permission" "allow-api-gateway-uasset-user" {
 /* POST /uasset/group */
 
 module "api-gateway-uasset-group-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -401,7 +401,7 @@ resource "aws_lambda_permission" "allow-api-gateway-uasset-group" {
 /* POST /uasset/signed-url/user */
 
 module "api-gateway-uasset-signed-url-user-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
@@ -437,7 +437,7 @@ resource "aws_lambda_permission" "allow-api-gateway-uasset-signed-url-user" {
 /* POST /uasset/signed-url/group */
 
 module "api-gateway-uasset-signed-url-group-endpoint" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/api-gateway-endpoint?ref=v0.2.8"
+  source = "../../../modules/api-gateway-endpoint"
 
   # Mandatory arguments
   rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id

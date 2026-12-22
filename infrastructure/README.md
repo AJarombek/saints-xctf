@@ -43,6 +43,7 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `database-snapshot`      | Lambda functions for creating backups and restoring RDS databases.            |
 | `ecs`                    | ECS clusters and services and their corresponding load balancers.             |
 | `iam`                    | IAM policies used in the SaintsXCTF VPC.                                      |
+| `modules`                | Reusable Terraform modules, formerly in the `cloud-modules` repository.       |
 | `route53`                | Configures the DNS records for the application.                               |
 | `saints-xctf-com`        | Kubernetes configuration for the application front-end.                       |
 | `saints-xctf-com-api`    | Kubernetes configuration for the application API.                             |
@@ -53,7 +54,6 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `secrets-manager`        | Secrets for the SaintsXCTF application and infrastructure.                    |
 | `synthetic-monitoring`   | CloudWatch Synthetic Monitoring for end to end testing.                       |
 | `test`                   | Python AWS infrastructure test suite.                                         |
-| `test-k8s`               | Go Kubernetes infrastructure test suite.                                      |
 
 ### Versions
 

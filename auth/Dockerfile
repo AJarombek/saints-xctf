@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 5/30/2020
 
-FROM public.ecr.aws/lambda/python:3.14
+FROM public.ecr.aws/lambda/python:3.15
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

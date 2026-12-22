@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 7/22/2020
 
-FROM node:14.4.0 AS base
+FROM node:26.15.1 AS base
 
 COPY . src
 

@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 6/28/2019
 
-FROM python:3.8
+FROM python:3.15
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

@@ -75,7 +75,7 @@ const config = (env, publicPath) => merge([
         hash: true
       }),
       new webpack.DefinePlugin({
-        'process.env.NODE_ENV': env
+        'process.env.NODE_ENV': JSON.stringify(env)
       })
     ],
     output: {
@@ -159,10 +159,10 @@ const localConfig = {
 module.exports = (env) => {
   switch (env) {
     case 'local':
-      return merge(config(JSON.stringify(env), 'http://localhost:8090/'), localConfig);
+      return merge(config(env, 'http://localhost:8090/'), localConfig);
     case 'development':
-      return merge(config(JSON.stringify(env), 'https://dev.saintsxctf.com/'), devConfig);
+      return merge(config(env, 'https://dev.saintsxctf.com/'), devConfig);
     default:
-      return merge(config(JSON.stringify(env), 'https://saintsxctf.com/'), prodConfig);
+      return merge(config(env, 'https://saintsxctf.com/'), prodConfig);
   }
 };

@@ -158,57 +158,57 @@ INSERT INTO forgotpassword(
     'ABCD1234', 'andy', NOW() + INTERVAL 1 DAY, 0
 );
 
-DELETE FROM groups;
+DELETE FROM `groups`;
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     1, 'alumni', 'Alumni', NULL, 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     2, 'friends', 'Andy & Friends', NULL, 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     3, 'jarombek', 'Jarombek Family', NULL, 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     4, 'menstf', 'Men''s Track & Field', 'Go Saints!', 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     5, 'mensxc', 'Men''s Cross Country', 'Joust!', 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     6, 'tf_alumni', 'Track & Field Alumni', NULL, 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     7, 'wmensxc', 'Women''s Cross Country', 'Gung Ho!', 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     8, 'xc_alumni', 'Cross Country Alumni', NULL, 'sunday', 0
 );
 
-INSERT INTO groups(
+INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
     9, 'wmenstf', 'Women''s Track & Field', 'Go Saints!', 'sunday', 0

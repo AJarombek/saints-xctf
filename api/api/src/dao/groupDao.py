@@ -155,7 +155,7 @@ class GroupDao:
         # pylint: disable=no-member
         db.session.execute(
             """
-            UPDATE groups SET
+            UPDATE `groups` SET
                 grouppic_name=:grouppic_name, 
                 description=:description, 
                 week_start=:week_start,

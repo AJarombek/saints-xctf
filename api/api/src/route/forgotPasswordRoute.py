@@ -253,9 +253,11 @@ def forgot_password_validate_code_get(code: str) -> Response:
         {
             "self": f"/v2/forgot_password/validate/{code}",
             "is_valid": forgot_password_code is not None,
-            "username": forgot_password_code.username
-            if forgot_password_code is not None
-            else None,
+            "username": (
+                forgot_password_code.username
+                if forgot_password_code is not None
+                else None
+            ),
         }
     )
     response.status_code = 200 if forgot_password_code is not None else 400

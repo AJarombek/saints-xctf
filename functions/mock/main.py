@@ -36,16 +36,6 @@ def welcome_email():
     return jsonify({'result': True})
 
 
-@app.route('/uasset/group', methods=['POST'])
-def uasset_group():
-    return jsonify({'result': True})
-
-
-@app.route('/uasset/user', methods=['POST'])
-def uasset_user():
-    return jsonify({'result': True})
-
-
 @app.route('/uasset/signed-url/group', methods=['POST'])
 def uasset_signed_url_group():
     return jsonify({

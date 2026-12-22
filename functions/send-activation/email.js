@@ -21,15 +21,12 @@ function sendActivationCodeEmail(email, code) {
         }
     ];
 
-    const htmlFilename="email";
-    const cssFilename="email";
-
     const replacementValues = {
         code,
         prefix: process.env.PREFIX || ''
     };
 
-    send(subject, email, attachments, htmlFilename, cssFilename, replacementValues);
+    return send(subject, email, attachments, replacementValues);
 }
 
 module.exports = sendActivationCodeEmail;

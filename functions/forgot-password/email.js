@@ -24,9 +24,6 @@ function sendForgotPasswordEmail(to, code, username, firstName, lastName) {
         }
     ];
 
-    const htmlFilename="email";
-    const cssFilename="email";
-
     const replacementValues = {
         code,
         urlCode: `?code=${code}`,
@@ -36,7 +33,7 @@ function sendForgotPasswordEmail(to, code, username, firstName, lastName) {
         prefix: process.env.PREFIX || ''
     };
 
-    send(subject, to, attachments, htmlFilename, cssFilename, replacementValues);
+    return send(subject, to, attachments, replacementValues);
 }
 
 module.exports = sendForgotPasswordEmail;

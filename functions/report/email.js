@@ -23,9 +23,6 @@ function sendReportEmail(firstName, lastName, report) {
         }
     ];
 
-    const htmlFilename="email";
-    const cssFilename="email";
-
     const replacementValues = {
         firstName,
         lastName,
@@ -33,7 +30,7 @@ function sendReportEmail(firstName, lastName, report) {
         prefix: process.env.PREFIX || ''
     };
 
-    send(subject, to, attachments, htmlFilename, cssFilename, replacementValues);
+    return send(subject, to, attachments, replacementValues);
 }
 
 module.exports = sendReportEmail;

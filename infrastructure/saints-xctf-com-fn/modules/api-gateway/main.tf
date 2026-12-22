@@ -30,14 +30,6 @@ data "aws_lambda_function" "authorizer" {
   function_name = "SaintsXCTFAuthorizer${upper(local.env_short)}"
 }
 
-data "template_file" "api-gateway-auth-policy-file" {
-  template = file("${path.module}/api-gateway-auth-policy.json")
-
-  vars = {
-    lambda_arn = data.aws_lambda_function.authorizer.arn
-  }
-}
-
 #----------------------------------
 # New AWS Resources for API Gateway
 #----------------------------------
@@ -53,13 +45,25 @@ resource "aws_api_gateway_rest_api" "saints-xctf-com-fn" {
 resource "aws_api_gateway_deployment" "saints-xctf-com-fn-deployment" {
   rest_api_id = aws_api_gateway_rest_api.saints-xctf-com-fn.id
 
+  # Changes to the API only go live with a new deployment.
+  triggers = {
+    redeployment = sha1(join("", concat(
+      [for file in sort(fileset(path.module, "**/*.{tf,vm}")) : filesha1("${path.module}/${file}")],
+      [filesha1("${path.module}/../../../modules/api-gateway-endpoint/main.tf")]
+    )))
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
   depends_on = [
     module.api-gateway-forgot-password-endpoint,
     module.api-gateway-activation-code-endpoint,
     module.api-gateway-report-endpoint,
     module.api-gateway-welcome-endpoint,
-    module.api-gateway-uasset-group-endpoint,
-    module.api-gateway-uasset-user-endpoint
+    module.api-gateway-uasset-signed-url-group-endpoint,
+    module.api-gateway-uasset-signed-url-user-endpoint
   ]
 }
 
@@ -84,6 +88,10 @@ resource "aws_api_gateway_method_settings" "saints-xctf-com-fn-method-settings" 
   settings {
     metrics_enabled = true
     logging_level   = "INFO"
+
+    # Requests per second across all clients.  Far above normal use, which is a few requests a day.
+    throttling_rate_limit  = 5
+    throttling_burst_limit = 10
   }
 }
 
@@ -104,9 +112,11 @@ resource "aws_iam_role" "auth-invocation-role" {
 }
 
 resource "aws_iam_policy" "auth-invocation-policy" {
-  name        = "api-gateway-auth-policy-${local.env_short}"
-  path        = "/saints-xctf-com/"
-  policy      = data.template_file.api-gateway-auth-policy-file.rendered
+  name = "api-gateway-auth-policy-${local.env_short}"
+  path = "/saints-xctf-com/"
+  policy = templatefile("${path.module}/api-gateway-auth-policy.json", {
+    lambda_arn = data.aws_lambda_function.authorizer.arn
+  })
   description = "IAM Policy for invoking an authentication Lambda function from API Gateway in the ${local.env} environment"
 }
 
@@ -152,8 +162,6 @@ resource "aws_lambda_permission" "allow_api_gateway-authorizer" {
 # /email/report
 # /email/forgot-password
 # /email/activation-code
-# /uasset/user
-# /uasset/group
 # /uasset/signed-url/user
 # /uasset/signed-url/group
 
@@ -321,78 +329,6 @@ module "api-gateway-welcome-endpoint" {
 resource "aws_lambda_permission" "allow-api-gateway-email-welcome" {
   action        = "lambda:InvokeFunction"
   function_name = var.email-welcome-lambda-name
-  statement_id  = "AllowExecutionFromApiGateway"
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"
-}
-
-/* POST /uasset/user */
-
-module "api-gateway-uasset-user-endpoint" {
-  source = "../../../modules/api-gateway-endpoint"
-
-  # Mandatory arguments
-  rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
-  parent_path_id         = aws_api_gateway_resource.saints-xctf-com-fn-uasset-path.id
-  path                   = "user"
-  request_validator_name = "uasset-user-request-body-${local.env}"
-
-  request_templates = {
-    "application/json" = file("${path.module}/uasset/user/request.vm")
-  }
-
-  response_template = file("${path.module}/uasset/user/response.vm")
-
-  lambda_invoke_arn = var.uasset-user-lambda-invoke-arn
-
-  # Optional arguments
-  http_method                 = "POST"
-  validate_request_body       = true
-  validate_request_parameters = false
-  content_handling            = "CONVERT_TO_TEXT"
-  authorization               = "CUSTOM"
-  authorizer_id               = aws_api_gateway_authorizer.saints-xctf-com-fn-authorizer.id
-}
-
-resource "aws_lambda_permission" "allow-api-gateway-uasset-user" {
-  action        = "lambda:InvokeFunction"
-  function_name = var.uasset-user-lambda-name
-  statement_id  = "AllowExecutionFromApiGateway"
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"
-}
-
-/* POST /uasset/group */
-
-module "api-gateway-uasset-group-endpoint" {
-  source = "../../../modules/api-gateway-endpoint"
-
-  # Mandatory arguments
-  rest_api_id            = aws_api_gateway_rest_api.saints-xctf-com-fn.id
-  parent_path_id         = aws_api_gateway_resource.saints-xctf-com-fn-uasset-path.id
-  path                   = "group"
-  request_validator_name = "uasset-group-request-body-${local.env}"
-
-  request_templates = {
-    "application/json" = file("${path.module}/uasset/group/request.vm")
-  }
-
-  response_template = file("${path.module}/uasset/group/response.vm")
-
-  lambda_invoke_arn = var.uasset-group-lambda-invoke-arn
-
-  # Optional arguments
-  http_method                 = "POST"
-  validate_request_body       = true
-  validate_request_parameters = false
-  content_handling            = "CONVERT_TO_TEXT"
-  authorization               = "CUSTOM"
-  authorizer_id               = aws_api_gateway_authorizer.saints-xctf-com-fn-authorizer.id
-}
-
-resource "aws_lambda_permission" "allow-api-gateway-uasset-group" {
-  action        = "lambda:InvokeFunction"
-  function_name = var.uasset-group-lambda-name
   statement_id  = "AllowExecutionFromApiGateway"
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_api_gateway_rest_api.saints-xctf-com-fn.execution_arn}/*/*/*"

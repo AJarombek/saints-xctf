@@ -1,6 +1,6 @@
 {
   "name": "aws-lambda-emails",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Reusable module which facilitates sending emails with AWS Lambda",
   "main": "index.js",
   "repository": "https://github.com/AJarombek/saints-xctf/tree/main/functions/aws-lambda-emails",
@@ -9,11 +9,5 @@
   "keywords": [
     "NodeJS",
     "AWS Lambda"
-  ],
-  "dependencies": {
-    "aws-sdk": "^2.254.1",
-    "juice": "^4.3.1",
-    "nodemailer": "^4.6.5"
-  },
-  "typings": "./index.d.ts"
+  ]
 }

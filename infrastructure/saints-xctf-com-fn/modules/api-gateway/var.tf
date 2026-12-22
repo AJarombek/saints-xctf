@@ -100,46 +100,6 @@ variable "email-welcome-lambda-invoke-arn" {
   }
 }
 
-variable "uasset-user-lambda-name" {
-  description = "The name of the user asset 'user' Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = length(var.uasset-user-lambda-name) >= 1
-    error_message = "The uasset user lambda name must be of length greater than 1."
-  }
-}
-
-variable "uasset-user-lambda-invoke-arn" {
-  description = "The Amazon Resource Name of the user asset 'user' Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = substr(var.uasset-user-lambda-invoke-arn, 0, 19) == "arn:aws:apigateway:"
-    error_message = "The uasset user lambda arn is not formatted properly."
-  }
-}
-
-variable "uasset-group-lambda-name" {
-  description = "The name of the user asset 'group' Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = length(var.uasset-group-lambda-name) >= 1
-    error_message = "The uasset group lambda name must be of length greater than 1."
-  }
-}
-
-variable "uasset-group-lambda-invoke-arn" {
-  description = "The Amazon Resource Name of the user asset 'group' Lambda function to use with API Gateway"
-  type        = string
-
-  validation {
-    condition     = substr(var.uasset-group-lambda-invoke-arn, 0, 19) == "arn:aws:apigateway:"
-    error_message = "The uasset group lambda arn is not formatted properly."
-  }
-}
-
 variable "uasset-user-signed-url-lambda-name" {
   description = "The name of the user asset signed url 'user' Lambda function to use with API Gateway"
   type        = string

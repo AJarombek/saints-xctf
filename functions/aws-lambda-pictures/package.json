@@ -1,0 +1,9 @@
+{
+  "name": "aws-lambda-pictures",
+  "version": "1.0.0",
+  "description": "Reusable module which facilitates uploading profile and group pictures with AWS Lambda",
+  "main": "index.js",
+  "repository": "https://github.com/AJarombek/saints-xctf/tree/main/functions/aws-lambda-pictures",
+  "author": "Andrew Jarombek",
+  "license": "MIT"
+}

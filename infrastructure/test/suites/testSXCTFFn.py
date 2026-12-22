@@ -166,11 +166,9 @@ class TestSXCTFFn(unittest.TestCase):
             "/email/report",
             "/email/welcome",
             "/uasset",
-            "/uasset/group",
             "/uasset/signed-url",
             "/uasset/signed-url/group",
             "/uasset/signed-url/user",
-            "/uasset/user",
         ]
         APIGateway.api_has_expected_paths(self, self.api_name, expected_paths)
 
@@ -212,52 +210,6 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             api_name=self.api_name,
             path="/email/activation-code",
-            validator_name=validator_name,
-            lambda_function_name=lambda_function_name,
-            validate_request_body=True,
-            validate_request_parameters=False,
-            authorization_type="CUSTOM",
-        )
-
-    @unittest.skipIf(not prod_env, "Development Function API not under test.")
-    def test_fn_saintsxctf_com_api_uasset_user_endpoint(self) -> None:
-        """
-        Test that the '/uasset/user' endpoint exists in 'fn.saintsxctf.com.' as expected.
-        """
-        if self.prod_env:
-            lambda_function_name = "SaintsXCTFUassetUserPROD"
-            validator_name = "uasset-user-request-body-production"
-        else:
-            lambda_function_name = "SaintsXCTFUassetUserDEV"
-            validator_name = "uasset-user-request-body-development"
-
-        APIGateway.api_endpoint_as_expected(
-            test_case=self,
-            api_name=self.api_name,
-            path="/uasset/user",
-            validator_name=validator_name,
-            lambda_function_name=lambda_function_name,
-            validate_request_body=True,
-            validate_request_parameters=False,
-            authorization_type="CUSTOM",
-        )
-
-    @unittest.skipIf(not prod_env, "Development Function API not under test.")
-    def test_fn_saintsxctf_com_api_uasset_group_endpoint(self) -> None:
-        """
-        Test that the '/uasset/group' endpoint exists in 'fn.saintsxctf.com.' as expected.
-        """
-        if self.prod_env:
-            lambda_function_name = "SaintsXCTFUassetGroupPROD"
-            validator_name = "uasset-group-request-body-production"
-        else:
-            lambda_function_name = "SaintsXCTFUassetGroupDEV"
-            validator_name = "uasset-group-request-body-development"
-
-        APIGateway.api_endpoint_as_expected(
-            test_case=self,
-            api_name=self.api_name,
-            path="/uasset/group",
             validator_name=validator_name,
             lambda_function_name=lambda_function_name,
             validate_request_body=True,
@@ -330,7 +282,7 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="sendEmailAWS.sendForgotPasswordEmail",
-            runtime="nodejs12.x",
+            runtime="nodejs24.x",
             env_vars={"PREFIX": prefix},
         )
 
@@ -415,7 +367,7 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="sendEmailAWS.sendActivationCodeEmail",
-            runtime="nodejs12.x",
+            runtime="nodejs24.x",
             env_vars={"PREFIX": prefix},
         )
 
@@ -476,7 +428,7 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="sendEmailAWS.sendReportEmail",
-            runtime="nodejs12.x",
+            runtime="nodejs24.x",
             env_vars={"PREFIX": prefix},
         )
 
@@ -533,7 +485,7 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="sendEmailAWS.sendWelcomeEmail",
-            runtime="nodejs12.x",
+            runtime="nodejs24.x",
             env_vars={"PREFIX": prefix},
         )
 
@@ -572,62 +524,6 @@ class TestSXCTFFn(unittest.TestCase):
         )
 
     @unittest.skipIf(
-        not prod_env, "Development uasset user AWS Lambda function not under test."
-    )
-    def test_uasset_user_lambda_function_exists(self) -> None:
-        """
-        Test that an AWS Lambda function exists for uploading a user's profile picture to the uasset.saintsxctf.com
-        S3 bucket.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetUserPROD"
-            env = "prod"
-        else:
-            function_name = "SaintsXCTFUassetUserDEV"
-            env = "dev"
-
-        Lambda.lambda_function_as_expected(
-            test_case=self,
-            function_name=function_name,
-            handler="index.handler",
-            runtime="nodejs12.x",
-            env_vars={"ENV": env},
-        )
-
-    @unittest.skipIf(
-        not prod_env, "Development uasset user AWS Lambda function not under test."
-    )
-    def test_uasset_user_lambda_function_uses_layers(self) -> None:
-        """
-        Test that the AWS Lambda function for uploading a user's profile picture to the uasset.saintsxctf.com S3 bucket
-        has a single Lambda layer with the name 'upload-picture-layer'.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetUserPROD"
-        else:
-            function_name = "SaintsXCTFUassetUserDEV"
-
-        lambda_function_response = self.aws_lambda.get_function(
-            FunctionName=function_name
-        )
-        lambda_function_layers: List[dict] = lambda_function_response.get(
-            "Configuration"
-        ).get("Layers")
-        self.assertEqual(1, len(lambda_function_layers))
-
-        layers_response: dict = self.aws_lambda.list_layers(CompatibleRuntime="nodejs")
-        layers: List[dict] = layers_response.get("Layers")
-        matching_layers = [
-            layer
-            for layer in layers
-            if layer.get("LayerName") == "upload-picture-layer"
-        ]
-        self.assertEqual(1, len(matching_layers))
-
-        layer_arn: str = matching_layers[0].get("LayerArn")
-        self.assertTrue(layer_arn in lambda_function_layers[0].get("Arn"))
-
-    @unittest.skipIf(
         not prod_env, "Development uasset AWS Lambda functions not under test."
     )
     def test_uasset_lambda_role_exists(self) -> None:
@@ -651,131 +547,6 @@ class TestSXCTFFn(unittest.TestCase):
         )
 
     @unittest.skipIf(
-        not prod_env, "Development uasset user AWS Lambda function not under test."
-    )
-    def test_uasset_user_lambda_function_has_iam_role(self) -> None:
-        """
-        Test that an AWS Lambda function for uploading a user's profile picture to the uasset.saintsxctf.com
-        S3 bucket has the proper IAM role.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetUserPROD"
-        else:
-            function_name = "SaintsXCTFUassetUserDEV"
-
-        self.assertTrue(
-            Lambda.lambda_function_has_iam_role(
-                function_name=function_name, role_name="uasset-lambda-role"
-            )
-        )
-
-    @unittest.skipIf(
-        not prod_env, "Development uasset user AWS Lambda function not under test."
-    )
-    def test_uasset_user_lambda_function_has_cloudwatch_log_group(self) -> None:
-        """
-        Test that a Cloudwatch log group exists for the uasset user AWS Lambda function.
-        """
-        if self.prod_env:
-            log_group_name = "/aws/lambda/SaintsXCTFUassetUserPROD"
-        else:
-            log_group_name = "/aws/lambda/SaintsXCTFUassetUserDEV"
-
-        CloudWatchLogs.cloudwatch_log_group_exists(
-            test_case=self, log_group_name=log_group_name, retention_days=7
-        )
-
-    @unittest.skipIf(
-        not prod_env, "Development uasset group AWS Lambda function not under test."
-    )
-    def test_uasset_group_lambda_function_exists(self) -> None:
-        """
-        Test that an AWS Lambda function exists for uploading a group's picture to the uasset.saintsxctf.com S3 bucket.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetGroupPROD"
-            env = "prod"
-        else:
-            function_name = "SaintsXCTFUassetGroupDEV"
-            env = "dev"
-
-        Lambda.lambda_function_as_expected(
-            test_case=self,
-            function_name=function_name,
-            handler="index.handler",
-            runtime="nodejs12.x",
-            env_vars={"ENV": env},
-        )
-
-    @unittest.skipIf(
-        not prod_env, "Development uasset group AWS Lambda function not under test."
-    )
-    def test_uasset_group_lambda_function_uses_layers(self) -> None:
-        """
-        Test that the AWS Lambda function for uploading a group's picture to the uasset.saintsxctf.com S3 bucket has a
-        single Lambda layer with the name 'upload-picture-layer'.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetGroupPROD"
-        else:
-            function_name = "SaintsXCTFUassetGroupDEV"
-
-        lambda_function_response = self.aws_lambda.get_function(
-            FunctionName=function_name
-        )
-        lambda_function_layers: List[dict] = lambda_function_response.get(
-            "Configuration"
-        ).get("Layers")
-        self.assertEqual(1, len(lambda_function_layers))
-
-        layers_response: dict = self.aws_lambda.list_layers(CompatibleRuntime="nodejs")
-        layers: List[dict] = layers_response.get("Layers")
-        matching_layers = [
-            layer
-            for layer in layers
-            if layer.get("LayerName") == "upload-picture-layer"
-        ]
-        self.assertEqual(1, len(matching_layers))
-
-        layer_arn: str = matching_layers[0].get("LayerArn")
-        self.assertTrue(layer_arn in lambda_function_layers[0].get("Arn"))
-
-    @unittest.skipIf(
-        not prod_env, "Development uasset group AWS Lambda function not under test."
-    )
-    def test_uasset_group_lambda_function_has_iam_role(self) -> None:
-        """
-        Test that an AWS Lambda function for uploading a group's picture to the uasset.saintsxctf.com S3 bucket has the
-        proper IAM role.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetGroupPROD"
-        else:
-            function_name = "SaintsXCTFUassetGroupDEV"
-
-        self.assertTrue(
-            Lambda.lambda_function_has_iam_role(
-                function_name=function_name, role_name="uasset-lambda-role"
-            )
-        )
-
-    @unittest.skipIf(
-        not prod_env, "Development uasset group AWS Lambda function not under test."
-    )
-    def test_uasset_group_lambda_function_has_cloudwatch_log_group(self) -> None:
-        """
-        Test that a Cloudwatch log group exists for the uasset group AWS Lambda function.
-        """
-        if self.prod_env:
-            log_group_name = "/aws/lambda/SaintsXCTFUassetGroupPROD"
-        else:
-            log_group_name = "/aws/lambda/SaintsXCTFUassetGroupDEV"
-
-        CloudWatchLogs.cloudwatch_log_group_exists(
-            test_case=self, log_group_name=log_group_name, retention_days=7
-        )
-
-    @unittest.skipIf(
         not prod_env,
         "Development uasset signed url user AWS Lambda function not under test.",
     )
@@ -795,43 +566,9 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="index.handler",
-            runtime="nodejs12.x",
+            runtime="nodejs24.x",
             env_vars={"ENV": env},
         )
-
-    @unittest.skipIf(
-        not prod_env,
-        "Development uasset signed url user AWS Lambda function not under test.",
-    )
-    def test_uasset_signed_url_user_lambda_function_uses_layers(self) -> None:
-        """
-        Test that the AWS Lambda function for retrieving a signed URL used for uploading a user's profile picture to
-        the uasset.saintsxctf.com S3 bucket has no Lambda layers.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetSignedUrlUserPROD"
-        else:
-            function_name = "SaintsXCTFUassetSignedUrlUserDEV"
-
-        lambda_function_response = self.aws_lambda.get_function(
-            FunctionName=function_name
-        )
-        lambda_function_layers: List[dict] = lambda_function_response.get(
-            "Configuration"
-        ).get("Layers")
-        self.assertEqual(1, len(lambda_function_layers))
-
-        layers_response: dict = self.aws_lambda.list_layers(CompatibleRuntime="nodejs")
-        layers: List[dict] = layers_response.get("Layers")
-        matching_layers = [
-            layer
-            for layer in layers
-            if layer.get("LayerName") == "upload-picture-layer"
-        ]
-        self.assertEqual(1, len(matching_layers))
-
-        layer_arn: str = matching_layers[0].get("LayerArn")
-        self.assertTrue(layer_arn in lambda_function_layers[0].get("Arn"))
 
     @unittest.skipIf(
         not prod_env,
@@ -892,43 +629,9 @@ class TestSXCTFFn(unittest.TestCase):
             test_case=self,
             function_name=function_name,
             handler="index.handler",
-            runtime="nodejs12.x",
+            runtime="nodejs24.x",
             env_vars={"ENV": env},
         )
-
-    @unittest.skipIf(
-        not prod_env,
-        "Development uasset signed url group AWS Lambda function not under test.",
-    )
-    def test_uasset_signed_url_group_lambda_function_uses_layers(self) -> None:
-        """
-        Test that the AWS Lambda function for retrieving a signed URL used for uploading a group's picture to the
-        uasset.saintsxctf.com S3 bucket has no Lambda layers.
-        """
-        if self.prod_env:
-            function_name = "SaintsXCTFUassetSignedUrlGroupPROD"
-        else:
-            function_name = "SaintsXCTFUassetSignedUrlGroupDEV"
-
-        lambda_function_response = self.aws_lambda.get_function(
-            FunctionName=function_name
-        )
-        lambda_function_layers: List[dict] = lambda_function_response.get(
-            "Configuration"
-        ).get("Layers")
-        self.assertEqual(1, len(lambda_function_layers))
-
-        layers_response: dict = self.aws_lambda.list_layers(CompatibleRuntime="nodejs")
-        layers: List[dict] = layers_response.get("Layers")
-        matching_layers = [
-            layer
-            for layer in layers
-            if layer.get("LayerName") == "upload-picture-layer"
-        ]
-        self.assertEqual(1, len(matching_layers))
-
-        layer_arn: str = matching_layers[0].get("LayerArn")
-        self.assertTrue(layer_arn in lambda_function_layers[0].get("Arn"))
 
     @unittest.skipIf(
         not prod_env,

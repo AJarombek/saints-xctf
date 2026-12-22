@@ -251,10 +251,8 @@ describe('Profile Mock E2E Tests', () => {
       }))
       .filter((item) => item.miles);
 
-    cy.route({
-      method: 'GET',
-      url,
-      response: {
+    cy.intercept('GET', url, {
+      body: {
         range_view: rangeView,
         self: url
       }
@@ -329,14 +327,12 @@ describe('Profile Mock E2E Tests', () => {
     const start = end.clone().subtract(8, 'weeks').add(1, 'day');
     const url = `/api/v2/range_view/users/andy/r/${start.format('YYYY-MM-DD')}/${end.format('YYYY-MM-DD')}`;
 
-    cy.route({
-      method: 'GET',
-      url,
-      response: {
+    cy.intercept('GET', url, {
+      statusCode: 400,
+      body: {
         range_view: [],
         self: url
-      },
-      status: 400
+      }
     }).as('weeklyChartRangeViewErrorRoute');
 
     cy.getDataCy('alert').should('not.exist');
@@ -397,17 +393,13 @@ describe('Profile Mock E2E Tests', () => {
     cy.visit('/profile/andy');
     cy.profileMockAPICalls();
 
-    const userStatisticsAndyErrorRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/users/statistics/andy',
-      response: {
+    cy.intercept('GET', '**/api/v2/users/statistics/andy', {
+      statusCode: 500,
+      body: {
         self: '/v2/users/statistics/andy',
         stats: null
-      },
-      status: 500
-    });
-
-    userStatisticsAndyErrorRoute.as('userStatisticsAndyErrorRoute');
+      }
+    }).as('userStatisticsAndyErrorRoute');
 
     cy.get('.tabs p').contains('Details').click();
     cy.wait('@userStatisticsAndyErrorRoute');
@@ -782,15 +774,9 @@ describe('Profile Mock E2E Tests', () => {
     cy.getDataCy('pickTeam').eq(1).findDataCy('pickGroup').eq(0).find('.aj-text-button').click();
     cy.getDataCy('groupMembershipModal').find('.aj-contained-button').click();
 
-    cy.fixture('api/users/memberships/get/andyUpdated.json').as('userMembershipsAndyUpdated');
-
-    const userMembershipsAndyUpdatedRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/users/memberships/andy',
-      response: '@userMembershipsAndyUpdated'
-    });
-
-    userMembershipsAndyUpdatedRoute.as('userMembershipsAndyUpdatedRoute');
+    cy.intercept('GET', '**/api/v2/users/memberships/andy', {
+      fixture: 'api/users/memberships/get/andyUpdated.json'
+    }).as('userMembershipsAndyUpdatedRoute');
 
     cy.get('.aj-contained-button > button')
       .contains('Save Teams & Groups')
@@ -826,6 +812,7 @@ describe('Profile Mock E2E Tests', () => {
     cy.get('.aj-contained-button > button').contains('Save Picture').click();
 
     cy.wait('@uassetUserSuccessFnRoute');
+    cy.wait('@userPictureUploadRoute');
     cy.wait('@updateUserAndyRoute');
 
     cy.getDataCy('uploadFile').should('exist');
@@ -859,16 +846,12 @@ describe('Profile Mock E2E Tests', () => {
     cy.getDataCy('alert').should('not.exist');
     cy.getDataCy('uploadedFileError').should('not.exist');
 
-    const uassetUserFailureFnRoute = cy.route({
-      method: 'POST',
-      url: '**/fn/uasset/user',
-      response: {
+    cy.intercept('POST', '**/fn/uasset/signed-url/user', {
+      statusCode: 500,
+      body: {
         result: false
-      },
-      status: 500
-    });
-
-    uassetUserFailureFnRoute.as('uassetUserFailureFnRoute');
+      }
+    }).as('uassetUserFailureFnRoute');
 
     cy.get('.aj-contained-button > button').contains('Save Picture').click();
     cy.wait('@uassetUserFailureFnRoute');
@@ -930,18 +913,14 @@ describe('Profile Mock E2E Tests', () => {
     cy.getImageInput('location').clear().type('New York, NY');
     cy.getDataCy('radioButton').eq(0).findDataCy('customRadio').click();
 
-    const updateUserErrorRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/users/andy',
-      response: {
+    cy.intercept('PUT', '**/api/v2/users/andy', {
+      statusCode: 500,
+      body: {
         self: '/v2/users/andy',
         updated: true,
         user: null
-      },
-      status: 500
-    });
-
-    updateUserErrorRoute.as('updateUserErrorRoute');
+      }
+    }).as('updateUserErrorRoute');
 
     cy.get('.aj-contained-button > button').contains('Save Details').parent().should('not.have.attr', 'disabled');
     cy.get('.aj-contained-button > button').contains('Save Details').click();
@@ -981,18 +960,14 @@ describe('Profile Mock E2E Tests', () => {
     cy.getDataCy('pickTeam').eq(0).findDataCy('pickGroup').eq(0).find('.aj-text-button').click();
     cy.getDataCy('groupMembershipModal').find('.aj-contained-button').click();
 
-    const userMembershipsUpdateErrorRoute = cy.route({
-      method: 'PUT',
-      url: '**/api/v2/users/memberships/andy',
-      response: {
+    cy.intercept('PUT', '**/api/v2/users/memberships/andy', {
+      statusCode: 500,
+      body: {
         updated: false,
         self: '/v2/users/memberships/andy',
         error: 'An unexpected error occurred.'
-      },
-      status: 500
-    });
-
-    userMembershipsUpdateErrorRoute.as('userMembershipsUpdateErrorRoute');
+      }
+    }).as('userMembershipsUpdateErrorRoute');
 
     cy.get('.aj-contained-button > button')
       .contains('Save Teams & Groups')

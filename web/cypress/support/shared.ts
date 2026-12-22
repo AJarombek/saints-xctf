@@ -69,10 +69,8 @@ Cypress.Commands.add(
       }))
       .filter((item) => item.miles);
 
-    cy.route({
-      method: 'GET',
-      url,
-      response: {
+    cy.intercept('GET', url, {
+      body: {
         range_view: rangeView,
         self: url
       }
@@ -100,14 +98,12 @@ Cypress.Commands.add(
     const end = start.clone().add(6, 'weeks').subtract(1, 'day');
     const url = `/api/v2/range_view/users/andy/r/${start.format('YYYY-MM-DD')}/${end.format('YYYY-MM-DD')}`;
 
-    cy.route({
-      method: 'GET',
-      url,
-      response: {
+    cy.intercept('GET', url, {
+      statusCode: 400,
+      body: {
         range_view: [],
         self: url
-      },
-      status: 400
+      }
     }).as(routeName);
   }
 );

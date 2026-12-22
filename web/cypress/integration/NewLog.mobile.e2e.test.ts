@@ -6,7 +6,6 @@
 
 describe('New Log Mobile E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.viewport(400, 800);
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();

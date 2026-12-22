@@ -1,8 +1,8 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`LoadingSpinner Snapshot Tests renders correctly 1`] = `
 <div
-  className="spinner-0-1-2 customClass"
+  className="spinner-0-2-2 customClass"
 >
    
 </div>

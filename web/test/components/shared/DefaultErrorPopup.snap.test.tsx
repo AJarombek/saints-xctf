@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import DefaultErrorPopup from '../../../src/components/shared/DefaultErrorPopup';
 
 describe('DefaultErrorPopup Snapshot Tests', () => {

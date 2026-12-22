@@ -9,8 +9,6 @@
 
 import 'cypress-file-upload';
 
-import axios from 'axios';
-import * as moment from 'moment';
 import ImageInputStatusClass = Cypress.ImageInputStatusClass;
 
 Cypress.Commands.add('setUserInLocalStorage', () => {
@@ -41,40 +39,15 @@ Cypress.Commands.add('setUserInLocalStorage', () => {
 });
 
 Cypress.Commands.add('setTokenInLocalStorage', () => {
-  const existingToken = Cypress.env('authToken');
-  const existingTokenExpiration = Cypress.env('authTokenExpiration');
-
-  if (existingToken && moment(existingTokenExpiration) > moment()) {
-    cy.log('Using existing token');
-    cy.log(`Existing token expires ${existingTokenExpiration}`);
-    localStorage.setItem('token', existingToken);
-    return;
-  }
-
-  cy.log('Retrieving new auth token');
-
-  const instance = axios.create({
-    baseURL: Cypress.env('authUrl'),
-    timeout: 5000
-  });
-
-  instance
-    .post('/token', {
-      clientId: 'andy',
-      clientSecret: Cypress.env('SXCTF_PASSWORD')
-    })
-    .then((res) => {
-      const token = res.data.result;
-      Cypress.env('authToken', token);
-
-      const tokenExpiration = moment().add('45', 'minutes').format();
-      Cypress.env('authTokenExpiration', tokenExpiration);
-
-      localStorage.setItem('token', token);
-    })
-    .catch((error) => {
-      console.info(error);
+  // The session keeps the token, so there's one sign in for all the tests in a file.
+  cy.session('token', () => {
+    cy.env(['SXCTF_PASSWORD']).then(({ SXCTF_PASSWORD }) => {
+      cy.request('POST', `${Cypress.expose('authUrl')}/token`, {
+        clientId: 'andy',
+        clientSecret: SXCTF_PASSWORD
+      }).then((res) => localStorage.setItem('token', res.body.result));
     });
+  });
 });
 
 Cypress.Commands.add('setMockTokenInLocalStorage', () => {

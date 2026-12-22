@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import PageTabs from '../../../src/components/shared/PageTabs';
 import { ProfileTab } from '../../../src/components/profile/ProfileBody/ProfileBody';
 

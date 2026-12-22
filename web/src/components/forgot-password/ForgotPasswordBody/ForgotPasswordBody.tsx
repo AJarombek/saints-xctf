@@ -9,9 +9,6 @@ import React, { ChangeEvent, useState } from 'react';
 
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import { AJButton } from 'jarombek-react-components';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import emailLogo from '../../../../assets/email.png';
 import { createForgotPasswordCode, ForgotPasswordCreationResult } from '../../../redux/modules/auth';
 import { useDispatch } from 'react-redux';
@@ -115,7 +112,7 @@ const ForgotPasswordBody: React.FunctionComponent<Props> = () => {
             <p
               className={classes.enterCode}
               data-cypress="forgotPasswordEnterCode"
-              onClick={(): void => navigate('/forgotpassword/reset')}
+              onClick={(): void | Promise<void> => navigate('/forgotpassword/reset')}
             >
               Enter Code
             </p>

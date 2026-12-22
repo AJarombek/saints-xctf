@@ -4,7 +4,7 @@
  * @since 12/22/2020
  */
 
-import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 export const fn = axios.create({
   baseURL: '/fn/',
@@ -13,12 +13,10 @@ export const fn = axios.create({
 });
 
 fn.interceptors.request.use(
-  (req: AxiosRequestConfig) => {
+  (req: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem('token') ?? '';
 
-    req.headers = {
-      authorization: token,
-    };
+    req.headers.set('Authorization', token);
 
     return req;
   },

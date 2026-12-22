@@ -28,7 +28,7 @@ const GroupMembers: React.FunctionComponent<Props> = ({ members }) => {
           key={member.username}
           className={classes.member}
           data-cypress="groupMember"
-          onClick={(): void => navigate(`/profile/${member.username}`)}
+          onClick={(): void | Promise<void> => navigate(`/profile/${member.username}`)}
         >
           <p>
             {member.first} {member.last}

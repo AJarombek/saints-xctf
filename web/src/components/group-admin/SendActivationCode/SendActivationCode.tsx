@@ -73,7 +73,7 @@ const SendActivationCode: React.FunctionComponent<Props> = ({ groupId }) => {
   const onSendActivationCode = async (): Promise<void> => {
     setSending(true);
     const result = await dispatch(createActivationCode(email, groupId));
-    const { created, emailed } = (result as unknown) as CreateActivationCodeResult;
+    const { created, emailed } = result as unknown as CreateActivationCodeResult;
 
     setErrorCreatingActivationCode(!created);
     setErrorSendingActivationCodeEmail(created && !emailed);

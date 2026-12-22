@@ -12,7 +12,6 @@
 
 describe('Dashboard E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
   });
@@ -72,12 +71,12 @@ describe('Dashboard E2E Tests', () => {
     cy.dashboardRouteAliases();
 
     // Mocked API calls
-    cy.route('GET', '/api/v2/users/memberships/andy', {
+    cy.intercept('GET', '/api/v2/users/memberships/andy', {
       memberships: [],
       self: '/v2/users/memberships/andy'
     }).as('userMembershipsNone');
 
-    cy.route('GET', '/api/v2/users/groups/andy', {
+    cy.intercept('GET', '/api/v2/users/groups/andy', {
       groups: [],
       self: '/v2/users/groups/andy'
     }).as('userGroupsNone');
@@ -183,7 +182,7 @@ describe('Dashboard E2E Tests', () => {
 
   it('has the ability to comment on logs', () => {
     cy.dashboardRouteAliases();
-    cy.route('POST', '/api/v2/comments/').as('createCommentRoute');
+    cy.intercept('POST', '/api/v2/comments/').as('createCommentRoute');
     cy.visit('/dashboard');
     cy.andyDashboardAPICalls();
 

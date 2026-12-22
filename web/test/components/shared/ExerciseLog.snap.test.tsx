@@ -6,11 +6,11 @@
 
 import React from 'react';
 import ExerciseLog from '../../../src/components/shared/ExerciseLog';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import { LogType, Metric } from '../../../src/redux/types';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { Store } from 'redux';

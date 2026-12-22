@@ -6,7 +6,7 @@
 
 import React from 'react';
 import HomeBody from '../../../src/components/home/HomeBody';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { MemoryRouter } from 'react-router-dom';
 
 it('renders correctly', () => {

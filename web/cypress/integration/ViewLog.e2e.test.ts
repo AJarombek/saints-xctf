@@ -6,13 +6,12 @@
 
 describe('View Log E2E Tests', () => {
   beforeEach(() => {
-    cy.server();
     cy.setUserInLocalStorage();
     cy.setTokenInLocalStorage();
   });
 
   it("'Profile' header button navigates to the signed in user's profile page", () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/view/1');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/view/1`);
@@ -22,7 +21,7 @@ describe('View Log E2E Tests', () => {
   });
 
   it("'Teams' header button navigates to the teams list page", () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/view/1');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/view/1`);
@@ -32,7 +31,7 @@ describe('View Log E2E Tests', () => {
   });
 
   it("'Sign Out' header button signs out the user and navigates to the home page", () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/view/1');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/view/1`);
@@ -42,7 +41,7 @@ describe('View Log E2E Tests', () => {
   });
 
   it('header title navigates to the dashboard page', () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/view/1');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/view/1`);
@@ -52,7 +51,7 @@ describe('View Log E2E Tests', () => {
   });
 
   it('header icon navigates to the dashboard page', () => {
-    cy.route('GET', '/api/v2/users/groups/andy').as('andyGroups');
+    cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
 
     cy.visit('/log/view/1');
     cy.url().should('equal', `${Cypress.config('baseUrl')}/log/view/1`);

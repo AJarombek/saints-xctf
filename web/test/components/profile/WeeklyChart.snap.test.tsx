@@ -5,12 +5,12 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Provider } from 'react-redux';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import { andy } from '../../test-utils/userMocks';
 import WeeklyChart from '../../../src/components/profile/WeeklyChart';
 import { oneRun } from '../../test-utils/rangeViewMocks';

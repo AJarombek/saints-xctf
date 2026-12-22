@@ -2,7 +2,6 @@ import React, { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import qs, { ParsedQuery } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, ValidateForgotPasswordCode } from '../../../redux/types';
 import {
@@ -15,9 +14,6 @@ import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import { AJButton } from 'jarombek-react-components';
 import NotFound from '../../shared/NotFound';
 import ImageInputSet, { ImageInputDirection } from '../../shared/ImageInputSet';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import passwordLogo from '../../../../assets/password.png';
 
 type Props = {};
@@ -49,8 +45,7 @@ const ForgotPasswordResetBody: React.FunctionComponent<Props> = () => {
   const [confirmPasswordValid, setConfirmPasswordValid] = useState(false);
 
   const urlForgotPasswordCode: string = useMemo(() => {
-    const queryStrings: ParsedQuery = qs.parse(location.search);
-    return queryStrings.code as string;
+    return new URLSearchParams(location.search).get('code');
   }, [location.search]);
 
   const urlForgotPasswordCodeValidation: ValidateForgotPasswordCode = useMemo(() => {
@@ -188,7 +183,7 @@ const ForgotPasswordResetBody: React.FunctionComponent<Props> = () => {
               Request Another Code
             </Link>
             <div className="form-buttons">
-              <AJButton type="text" onClick={(): void => navigate('/')}>
+              <AJButton type="text" onClick={(): void | Promise<void> => navigate('/')}>
                 Cancel
               </AJButton>
               <AJButton type="contained" onClick={onVerify} disabled={validatingCode}>
@@ -231,7 +226,7 @@ const ForgotPasswordResetBody: React.FunctionComponent<Props> = () => {
             <p className={classes.inputTip}>Password must be 8 or more characters long.</p>
             {errorStatus && <p className="errorStatus">{errorStatus}</p>}
             <div className="form-buttons">
-              <AJButton type="text" onClick={(): void => navigate('/')}>
+              <AJButton type="text" onClick={(): void | Promise<void> => navigate('/')}>
                 Cancel
               </AJButton>
               <AJButton
@@ -252,7 +247,11 @@ const ForgotPasswordResetBody: React.FunctionComponent<Props> = () => {
             <h5 className={classes.successDescription} data-cypress="passwordResetSuccessMessage">
               Your password was successfully changed.
             </h5>
-            <p className={classes.signIn} data-cypress="passwordRestSignIn" onClick={(): void => navigate('/signin')}>
+            <p
+              className={classes.signIn}
+              data-cypress="passwordRestSignIn"
+              onClick={(): void | Promise<void> => navigate('/signin')}
+            >
               Sign In
             </p>
           </>

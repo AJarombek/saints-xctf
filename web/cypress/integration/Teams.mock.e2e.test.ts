@@ -35,18 +35,14 @@ describe('Team Mock E2E Tests', () => {
   });
 
   it('shows an error if an API call to get memberships fails', () => {
-    const userMembershipsErrorRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/users/memberships/andy',
-      response: {
+    cy.intercept('GET', '**/api/v2/users/memberships/andy', {
+      statusCode: 500,
+      body: {
         memberships: null,
         self: '/v2/users/memberships/andy',
         error: 'An unexpected error occurred.'
-      },
-      status: 500
-    });
-
-    userMembershipsErrorRoute.as('userMembershipsErrorRoute');
+      }
+    }).as('userMembershipsErrorRoute');
 
     cy.visit('/teams');
 
@@ -62,19 +58,15 @@ describe('Team Mock E2E Tests', () => {
   });
 
   it('shows an error if an API call to get team groups fails', () => {
-    const teamGroupsErrorRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/teams/groups/saintsxctf',
-      response: {
+    cy.intercept('GET', '**/api/v2/teams/groups/saintsxctf', {
+      statusCode: 500,
+      body: {
         group: '/v2/teams/saintsxctf',
         self: '/v2/teams/groups/saintsxctf',
         team_groups: null,
         error: 'An unexpected error occurred.'
-      },
-      status: 500
-    });
-
-    teamGroupsErrorRoute.as('teamGroupsErrorRoute');
+      }
+    }).as('teamGroupsErrorRoute');
 
     cy.visit('/teams');
 

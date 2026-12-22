@@ -1,26 +1,26 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`EditProfile Snapshot Tests renders correctly 1`] = `
 <div
-  className="editProfile-0-1-1"
+  className="editProfile-0-2-1"
   id="editProfile"
 >
   <h3
-    className="title-0-1-2"
+    className="title-0-2-2"
   >
     Profile Details
   </h3>
   <div
-    className="form-0-1-3"
+    className="form-0-2-3"
   >
     <div
-      className="twoInputs-0-1-7"
+      className="twoInputs-0-2-7"
     >
       <div
-        className="firstNameInput-0-1-11"
+        className="firstNameInput-0-2-11"
       >
         <p
-          className="inputTitle-0-1-6"
+          className="inputTitle-0-2-6"
         >
           First Name*
         </p>
@@ -39,6 +39,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="first"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
             value="Andy"
           />
@@ -51,7 +56,7 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <p
-          className="inputTip-0-1-22"
+          className="inputTip-0-2-22"
           data-cypress="firstNameInputTip"
           hidden={true}
         >
@@ -59,10 +64,10 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="lastNameInput-0-1-12"
+        className="lastNameInput-0-2-12"
       >
         <p
-          className="inputTitle-0-1-6"
+          className="inputTitle-0-2-6"
         >
           Last Name*
         </p>
@@ -81,6 +86,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="last"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
             value="Jarombek"
           />
@@ -93,7 +103,7 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <p
-          className="inputTip-0-1-22"
+          className="inputTip-0-2-22"
           data-cypress="lastNameInputTip"
           hidden={true}
         >
@@ -102,13 +112,13 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="twoInputs-0-1-7"
+      className="twoInputs-0-2-7"
     >
       <div
-        className="emailInput-0-1-13"
+        className="emailInput-0-2-13"
       >
         <p
-          className="inputTitle-0-1-6"
+          className="inputTitle-0-2-6"
         >
           Email*
         </p>
@@ -127,6 +137,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="email"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="email"
             value="andrew@jarombek.com"
           />
@@ -139,7 +154,7 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <p
-          className="inputTip-0-1-22"
+          className="inputTip-0-2-22"
           data-cypress="emailInputTip"
           hidden={true}
         >
@@ -147,10 +162,10 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="classYearInput-0-1-14"
+        className="classYearInput-0-2-14"
       >
         <p
-          className="inputTitle-0-1-6"
+          className="inputTitle-0-2-6"
         >
           Class Year
         </p>
@@ -169,6 +184,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="classYear"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="number"
             value="2017"
           />
@@ -183,13 +203,13 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="twoInputs-0-1-7"
+      className="twoInputs-0-2-7"
     >
       <div
-        className="locationInput-0-1-15"
+        className="locationInput-0-2-15"
       >
         <p
-          className="inputTitle-0-1-6"
+          className="inputTitle-0-2-6"
         >
           Location
         </p>
@@ -208,6 +228,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="location"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
             value="Riverside, CT"
           />
@@ -221,10 +246,10 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         </div>
       </div>
       <div
-        className="favoriteEventInput-0-1-16"
+        className="favoriteEventInput-0-2-16"
       >
         <p
-          className="inputTitle-0-1-6"
+          className="inputTitle-0-2-6"
         >
           Favorite Event
         </p>
@@ -243,6 +268,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="favoriteEvent"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
             value="5000m, 8K"
           />
@@ -258,82 +288,97 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
     </div>
     <div>
       <p
-        className="inputTitle-0-1-6"
+        className="inputTitle-0-2-6"
       >
         Description
       </p>
       <textarea
-        className="textArea-0-1-23 textArea-0-1-8"
+        className="textArea-0-2-23 textArea-0-2-8"
         disabled={false}
         maxLength={255}
         onChange={[Function]}
         onKeyUp={[Function]}
         placeholder="..."
+        ref={
+          {
+            "current": null,
+          }
+        }
         value="I sometimes like to run."
       />
     </div>
     <div>
       <p
-        className="inputTitle-0-1-6"
+        className="inputTitle-0-2-6"
       >
         Week Start
       </p>
       <div
-        className="radioGroup-0-1-9"
+        className="radioGroup-0-2-9"
       >
         <div
-          className="radio-0-1-24 radio-0-1-10"
+          className="radio-0-2-24 radio-0-2-10"
           data-cypress="radioButton"
         >
           <label>
             <div
-              className="inputWrapper-0-1-25"
+              className="inputWrapper-0-2-25"
             >
               <input
-                className="input-0-1-26"
+                className="input-0-2-26"
                 defaultChecked={false}
                 id="sunday"
                 name="weekStart"
                 onChange={[Function]}
+                ref={
+                  {
+                    "current": null,
+                  }
+                }
                 type="radio"
                 value="sunday"
               />
               <div
-                className="customRadio-0-1-27"
+                className="customRadio-0-2-27"
                 data-cypress="customRadio"
               />
             </div>
             <div
-              className="customLabel-0-1-28 radioButtonLabel"
+              className="customLabel-0-2-28 radioButtonLabel"
             >
               Sunday
             </div>
           </label>
         </div>
         <div
-          className="radio-0-1-24 radio-0-1-10"
+          className="radio-0-2-24 radio-0-2-10"
           data-cypress="radioButton"
         >
           <label>
             <div
-              className="inputWrapper-0-1-25"
+              className="inputWrapper-0-2-25"
             >
               <input
-                className="input-0-1-26"
+                className="input-0-2-26"
                 defaultChecked={true}
                 id="monday"
                 name="weekStart"
                 onChange={[Function]}
+                ref={
+                  {
+                    "current": null,
+                  }
+                }
                 type="radio"
                 value="monday"
               />
               <div
-                className="customRadio-0-1-27"
+                className="customRadio-0-2-27"
                 data-cypress="customRadio"
               />
             </div>
             <div
-              className="customLabel-0-1-28 radioButtonLabel"
+              className="customLabel-0-2-28 radioButtonLabel"
             >
               Monday
             </div>
@@ -342,11 +387,12 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="actions-0-1-17"
+      className="actions-0-2-17"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonDisabled-2-2-3 submitButton-0-1-18 disabledSubmitButton-0-1-20"
+        className="ajBaseButton-0-2-32 ajBaseButtonDisabled-0-2-34 aj-contained-button ajContainedButton-0-2-29 ajContainedButtonDisabled-0-2-31 submitButton-0-2-18 disabledSubmitButton-0-2-20"
         onClick={null}
+        ref={null}
       >
         <button
           disabled={true}
@@ -358,8 +404,9 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8 cancelButton-0-1-19"
+        className="ajBaseButton-0-2-32 ajBaseButtonEnabled-0-2-33 aj-text-button ajTextButton-0-2-35 ajTextButtonEnabled-0-2-36 cancelButton-0-2-19"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -371,18 +418,18 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <h3
-    className="title-0-1-2"
+    className="title-0-2-2"
   >
     Profile Picture
   </h3>
   <div
-    className="form-0-1-3"
+    className="form-0-2-3"
   >
     <div
-      className="pictureContainer-0-1-29"
+      className="pictureContainer-0-2-38"
     >
       <figure
-        className="picture-0-1-30"
+        className="picture-0-2-39"
       >
         <img
           alt=""
@@ -390,7 +437,7 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         />
       </figure>
       <div
-        className="uploadFile-0-1-37 uploadFileBoxEmpty-0-1-39"
+        className="uploadFile-0-2-46 uploadFileBoxEmpty-0-2-48"
         data-cypress="uploadFile"
         onClick={[Function]}
         onDragEnter={[Function]}
@@ -400,30 +447,36 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
       >
         <input
           accept="image/*"
-          className="hiddenInput-0-1-40"
+          className="hiddenInput-0-2-49"
           onChange={[Function]}
+          ref={
+            {
+              "current": null,
+            }
+          }
           type="file"
         />
         <p
-          className="uploadText-0-1-41 uploadTextEmpty-0-1-43"
+          className="uploadText-0-2-50 uploadTextEmpty-0-2-52"
         >
           Click here or drag and drop a file.
         </p>
       </div>
     </div>
     <div
-      className="note-0-1-36"
+      className="note-0-2-45"
     >
       <p>
         NOTE: For best results, crop your image into a square.
       </p>
     </div>
     <div
-      className="actions-0-1-31"
+      className="actions-0-2-40"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonDisabled-2-2-3 submitButton-0-1-32 disabledSubmitButton-0-1-33"
+        className="ajBaseButton-0-2-32 ajBaseButtonDisabled-0-2-34 aj-contained-button ajContainedButton-0-2-29 ajContainedButtonDisabled-0-2-31 submitButton-0-2-41 disabledSubmitButton-0-2-42"
         onClick={null}
+        ref={null}
       >
         <button
           disabled={true}
@@ -435,8 +488,9 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8 cancelButton-0-1-35"
+        className="ajBaseButton-0-2-32 ajBaseButtonEnabled-0-2-33 aj-text-button ajTextButton-0-2-35 ajTextButtonEnabled-0-2-36 cancelButton-0-2-44"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -448,18 +502,18 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <h3
-    className="title-0-1-2"
+    className="title-0-2-2"
   >
     Teams and Groups
   </h3>
   <div
-    className="form-0-1-3"
+    className="form-0-2-3"
   >
     <div
-      className="pickTeams-0-1-44"
+      className="pickTeams-0-2-53"
     >
       <div
-        className="search-0-1-45"
+        className="search-0-2-54"
       >
         <div
           className="sxctf-image-input"
@@ -475,6 +529,11 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
             name="team"
             onChange={[Function]}
             placeholder="Search Teams (eg. SaintsXCTF Alumni)"
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
           />
           <div>
@@ -486,17 +545,18 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="searchedTeams-0-1-47"
+          className="searchedTeams-0-2-56"
         />
       </div>
       <div />
     </div>
     <div
-      className="actions-0-1-49"
+      className="actions-0-2-58"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonDisabled-2-2-3 submitButton-0-1-50 disabledSubmitButton-0-1-51"
+        className="ajBaseButton-0-2-32 ajBaseButtonDisabled-0-2-34 aj-contained-button ajContainedButton-0-2-29 ajContainedButtonDisabled-0-2-31 submitButton-0-2-59 disabledSubmitButton-0-2-60"
         onClick={null}
+        ref={null}
       >
         <button
           disabled={true}
@@ -508,8 +568,9 @@ exports[`EditProfile Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8 cancelButton-0-1-53"
+        className="ajBaseButton-0-2-32 ajBaseButtonEnabled-0-2-33 aj-text-button ajTextButton-0-2-35 ajTextButtonEnabled-0-2-36 cancelButton-0-2-62"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}

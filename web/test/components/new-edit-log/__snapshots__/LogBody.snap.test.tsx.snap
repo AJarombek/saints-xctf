@@ -1,28 +1,28 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`LogBody Snapshot Tests renders correctly 1`] = `
 <div
-  className="newLogBody-0-1-1"
+  className="newLogBody-0-2-1"
 >
   <h3
-    className="title-0-1-2"
+    className="title-0-2-2"
   >
     Create a new exercise log.
   </h3>
   <div
-    className="logForm-0-1-3 logForm-d0-0-1-24"
+    className="logForm-0-2-3 logForm-d0-0-2-24"
   >
     <p
-      className="feel-0-1-4"
+      className="feel-0-2-4"
       data-cypress="logFeel"
     >
       Average
     </p>
     <div
-      className="nameBody-0-1-6"
+      className="nameBody-0-2-6"
     >
       <p
-        className="inputTitle-0-1-5"
+        className="inputTitle-0-2-5"
       >
         Exercise Name*
       </p>
@@ -40,6 +40,11 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           name="name"
           onChange={[Function]}
           placeholder=""
+          ref={
+            {
+              "current": null,
+            }
+          }
           type="text"
           value=""
         />
@@ -52,7 +57,7 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
         </div>
       </div>
       <p
-        className="inputTip-0-1-23"
+        className="inputTip-0-2-23"
         data-cypress="nameInputTip"
         hidden={true}
       >
@@ -60,13 +65,13 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
       </p>
     </div>
     <div
-      className="twoInputs-0-1-7 metadata-0-1-8"
+      className="twoInputs-0-2-7 metadata-0-2-8"
     >
       <div
-        className="locationInput-0-1-9"
+        className="locationInput-0-2-9"
       >
         <p
-          className="inputTitle-0-1-5"
+          className="inputTitle-0-2-5"
         >
           Location
         </p>
@@ -84,6 +89,11 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
             name="location"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
             value=""
           />
@@ -97,10 +107,10 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
         </div>
       </div>
       <div
-        className="dateInput-0-1-10"
+        className="dateInput-0-2-10"
       >
         <p
-          className="inputTitle-0-1-5"
+          className="inputTitle-0-2-5"
         >
           Date*
         </p>
@@ -118,8 +128,13 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
             name="date"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="date"
-            value=""
+            value="2026-12-15"
           />
           <div>
             <div
@@ -130,7 +145,7 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <p
-          className="inputTip-0-1-23"
+          className="inputTip-0-2-23"
           data-cypress="dateInputTip"
           hidden={true}
         >
@@ -140,20 +155,22 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
     </div>
     <div>
       <p
-        className="inputTitle-0-1-5"
+        className="inputTitle-0-2-5"
       >
         Exercise Type
       </p>
       <div
-        className="aj-select ajSelect-2-2-1 aj-select-closed select-0-1-14 exerciseTypeSelect"
+        className="aj-select ajSelect-0-2-25 aj-select-closed select-0-2-14 exerciseTypeSelect"
       >
         <div
-          className="ajSelectLabel-2-2-3"
+          className="ajSelectLabel-0-2-27"
           onClick={[Function]}
         >
-          <div />
+          <div>
+            Run
+          </div>
           <div
-            className="ajSelectArrow-2-2-2"
+            className="ajSelectArrow-0-2-26"
           >
             C
           </div>
@@ -161,13 +178,13 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="twoInputs-0-1-7 metrics-0-1-11"
+      className="twoInputs-0-2-7 metrics-0-2-11"
     >
       <div
-        className="distanceInput-0-1-12"
+        className="distanceInput-0-2-12"
       >
         <p
-          className="inputTitle-0-1-5"
+          className="inputTitle-0-2-5"
         >
           Distance
         </p>
@@ -187,6 +204,11 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
               name="distance"
               onChange={[Function]}
               placeholder=""
+              ref={
+                {
+                  "current": null,
+                }
+              }
               type="number"
               value=""
             />
@@ -199,15 +221,17 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
             </div>
           </div>
           <div
-            className="aj-select ajSelect-2-2-1 aj-select-closed select-0-1-14 exerciseMetricSelect"
+            className="aj-select ajSelect-0-2-25 aj-select-closed select-0-2-14 exerciseMetricSelect"
           >
             <div
-              className="ajSelectLabel-2-2-3"
+              className="ajSelectLabel-0-2-27"
               onClick={[Function]}
             >
-              <div />
+              <div>
+                Miles
+              </div>
               <div
-                className="ajSelectArrow-2-2-2"
+                className="ajSelectArrow-0-2-26"
               >
                 C
               </div>
@@ -215,7 +239,7 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <p
-          className="inputTip-0-1-23"
+          className="inputTip-0-2-23"
           data-cypress="distanceInputTip"
           hidden={true}
         >
@@ -223,10 +247,10 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="timeInput-0-1-13"
+        className="timeInput-0-2-13"
       >
         <p
-          className="inputTitle-0-1-5"
+          className="inputTitle-0-2-5"
         >
           Time
         </p>
@@ -244,6 +268,11 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
             name="time"
             onChange={[Function]}
             placeholder=""
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
             value=""
           />
@@ -256,7 +285,7 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <p
-          className="inputTip-0-1-23"
+          className="inputTip-0-2-23"
           data-cypress="timeInputTip"
           hidden={true}
         >
@@ -266,34 +295,39 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
     </div>
     <div>
       <p
-        className="inputTitle-0-1-5"
+        className="inputTitle-0-2-5"
       >
         Feel
       </p>
       <div
-        className="stepSlider-0-1-25 stepSlider"
+        className="stepSlider-0-2-30 stepSlider"
         data-cypress="stepSlider"
         onMouseDown={[Function]}
         onTouchStart={[Function]}
+        ref={
+          {
+            "current": null,
+          }
+        }
       >
         <div
-          className="mainEdge-0-1-28 mainEdge-d1-0-1-36"
+          className="mainEdge-0-2-33 mainEdge-d1-0-2-41"
         >
           <div
-            className="filledEdge-0-1-32 filledEdge-d2-0-1-37"
+            className="filledEdge-0-2-37 filledEdge-d2-0-2-42"
             style={
-              Object {
+              {
                 "backgroundColor": "#AAAAAA",
               }
             }
           />
           <div
-            className="currentVertex-0-1-33 currentVertex-d3-0-1-38"
+            className="currentVertex-0-2-38 currentVertex-d3-0-2-43"
           >
             <div
-              className="currentInnerVertex-0-1-34"
+              className="currentInnerVertex-0-2-39"
               style={
-                Object {
+                {
                   "backgroundColor": "#E3E3E3",
                 }
               }
@@ -301,20 +335,20 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="firstStep-0-1-27"
+          className="firstStep-0-2-32"
         >
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#AAAAAA",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "transparent",
                 }
               }
@@ -322,25 +356,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#AAAAAA",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "transparent",
                 }
               }
@@ -348,25 +382,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#AAAAAA",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "transparent",
                 }
               }
@@ -374,25 +408,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#AAAAAA",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "transparent",
                 }
               }
@@ -400,25 +434,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#AAAAAA",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "transparent",
                 }
               }
@@ -426,25 +460,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#BBB",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "#E3E3E3",
                 }
               }
@@ -452,25 +486,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#BBB",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "#C7F599",
                 }
               }
@@ -478,25 +512,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#BBB",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "#99D699",
                 }
               }
@@ -504,25 +538,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#BBB",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "#99C199",
                 }
               }
@@ -530,25 +564,25 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
           </div>
         </div>
         <div
-          className="step-0-1-26 step-d0-0-1-35"
+          className="step-0-2-31 step-d0-0-2-40"
         >
           <div
-            className="edge-0-1-29"
+            className="edge-0-2-34"
           >
              
           </div>
           <div
-            className="vertex-0-1-30"
+            className="vertex-0-2-35"
             style={
-              Object {
+              {
                 "backgroundColor": "#BBB",
               }
             }
           >
             <div
-              className="innerVertex-0-1-31"
+              className="innerVertex-0-2-36"
               style={
-                Object {
+                {
                   "backgroundColor": "#A3A3FF",
                 }
               }
@@ -559,26 +593,32 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
     </div>
     <div>
       <p
-        className="inputTitle-0-1-5"
+        className="inputTitle-0-2-5"
       >
         Description
       </p>
       <textarea
-        className="textArea-0-1-39 textArea-0-1-15"
+        className="textArea-0-2-44 textArea-0-2-15"
         disabled={false}
         maxLength={1000}
         onChange={[Function]}
         onKeyUp={[Function]}
         placeholder="..."
+        ref={
+          {
+            "current": null,
+          }
+        }
         value=""
       />
     </div>
     <div
-      className="actions-0-1-16"
+      className="actions-0-2-16"
     >
       <div
-        className="ajBaseButton-2-2-9 ajBaseButtonEnabled-2-2-10 aj-contained-button ajContainedButton-2-2-6 ajContainedButtonEnabled-2-2-7 submitButton-0-1-17 createButton-0-1-19"
+        className="ajBaseButton-0-2-48 ajBaseButtonEnabled-0-2-49 aj-contained-button ajContainedButton-0-2-45 ajContainedButtonEnabled-0-2-46 submitButton-0-2-17 createButton-0-2-19"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -588,8 +628,9 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-9 ajBaseButtonEnabled-2-2-10 aj-text-button ajTextButton-2-2-12 ajTextButtonEnabled-2-2-13 cancelButton-0-1-20"
+        className="ajBaseButton-0-2-48 ajBaseButtonEnabled-0-2-49 aj-text-button ajTextButton-0-2-51 ajTextButtonEnabled-0-2-52 cancelButton-0-2-20"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}

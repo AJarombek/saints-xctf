@@ -5,8 +5,7 @@
  */
 
 import React, { ChangeEvent, KeyboardEvent, useRef } from 'react';
-import classNames from 'classnames';
-import { ClassValue } from 'classnames/types';
+import classNames, { Argument } from 'classnames';
 
 enum ImageInputStatus {
   NONE,
@@ -28,7 +27,7 @@ interface Props {
   value?: string;
   icon?: any;
   status: ImageInputStatus;
-  className?: ClassValue;
+  className?: Argument;
 }
 
 const ImageInput: React.FunctionComponent<Props> = ({

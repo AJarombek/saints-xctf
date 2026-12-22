@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import StepSlider from '../../../src/components/shared/StepSlider';
 import { FeelColors } from '../../../src/styles/colors';
 

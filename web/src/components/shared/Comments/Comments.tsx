@@ -55,7 +55,7 @@ const Comments: React.FunctionComponent<Props> = ({
 
   useEffect(() => {
     if (newComments) {
-      const newComment = Object.entries(newComments).filter(([commentLogId, _]) => +commentLogId === logId);
+      const newComment = Object.entries(newComments).filter(([commentLogId]) => +commentLogId === logId);
 
       if (newComment.length) {
         if (newComment[0][1].serverError && newComment[0][1].lastUpdated !== prevErrorTime) {

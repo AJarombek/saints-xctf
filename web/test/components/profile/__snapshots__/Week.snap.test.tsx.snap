@@ -1,34 +1,34 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Week Snapshot Tests renders correctly 1`] = `
 <div
-  className="week-0-1-1"
+  className="week-0-2-1"
   data-cypress="week"
 >
   <div
-    className="day-0-1-2 currentMonth-0-1-4"
+    className="day-0-2-2 currentMonth-0-2-4"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         1
       </p>
     </div>
   </div>
   <div
-    className="day-0-1-2 currentMonth-0-1-4 feel-0-1-3 feel-d1-0-1-8"
+    className="day-0-2-2 currentMonth-0-2-4 feel-0-2-3 feel-d1-0-2-8"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         2
       </p>
       <div
-        className="miles-0-1-6"
+        className="miles-0-2-6"
       >
         <p>
           4.50
@@ -40,17 +40,17 @@ exports[`Week Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <div
-    className="day-0-1-2 currentMonth-0-1-4 feel-0-1-3 feel-d2-0-1-9"
+    className="day-0-2-2 currentMonth-0-2-4 feel-0-2-3 feel-d2-0-2-9"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         3
       </p>
       <div
-        className="miles-0-1-6"
+        className="miles-0-2-6"
       >
         <p>
           5.45
@@ -62,17 +62,17 @@ exports[`Week Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <div
-    className="day-0-1-2 currentMonth-0-1-4 feel-0-1-3 feel-d3-0-1-10"
+    className="day-0-2-2 currentMonth-0-2-4 feel-0-2-3 feel-d3-0-2-10"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         4
       </p>
       <div
-        className="miles-0-1-6"
+        className="miles-0-2-6"
       >
         <p>
           5.45
@@ -84,17 +84,17 @@ exports[`Week Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <div
-    className="day-0-1-2 currentMonth-0-1-4 feel-0-1-3 feel-d4-0-1-11"
+    className="day-0-2-2 currentMonth-0-2-4 feel-0-2-3 feel-d4-0-2-11"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         5
       </p>
       <div
-        className="miles-0-1-6"
+        className="miles-0-2-6"
       >
         <p>
           6.30
@@ -106,17 +106,17 @@ exports[`Week Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <div
-    className="day-0-1-2 currentMonth-0-1-4 feel-0-1-3 feel-d5-0-1-12"
+    className="day-0-2-2 currentMonth-0-2-4 feel-0-2-3 feel-d5-0-2-12"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         6
       </p>
       <div
-        className="miles-0-1-6"
+        className="miles-0-2-6"
       >
         <p>
           6.01
@@ -128,23 +128,23 @@ exports[`Week Snapshot Tests renders correctly 1`] = `
     </div>
   </div>
   <div
-    className="day-0-1-2 currentMonth-0-1-4"
+    className="day-0-2-2 currentMonth-0-2-4"
     data-cypress="day"
   >
     <div>
       <p
-        className="dayOfMonth-0-1-5"
+        className="dayOfMonth-0-2-5"
       >
         7
       </p>
     </div>
   </div>
   <div
-    className="weekTotal-0-1-14"
+    className="weekTotal-0-2-14"
     data-cypress="weekTotal"
   >
     <div
-      className="miles-0-1-15"
+      className="miles-0-2-15"
     >
       <p>
         27.71

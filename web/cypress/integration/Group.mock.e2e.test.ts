@@ -230,18 +230,14 @@ describe('Group Mock E2E Tests', () => {
     cy.visit('/group/1');
     cy.alumniGroupMockAPICalls();
 
-    const groupLeaderboardErrorRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/leaderboard/1',
-      response: {
+    cy.intercept('GET', '**/api/v2/groups/leaderboard/1', {
+      statusCode: 500,
+      body: {
         self: '/v2/groups/leaderboard/1',
         leaderboard: null,
         error: 'An unexpected error occurred retrieving leaderboard data.'
-      },
-      status: 500
-    });
-
-    groupLeaderboardErrorRoute.as('groupLeaderboardErrorRoute');
+      }
+    }).as('groupLeaderboardErrorRoute');
 
     cy.get('.tabs p').contains('Leaderboard').click();
 
@@ -287,10 +283,8 @@ describe('Group Mock E2E Tests', () => {
   });
 
   it('displays as member if the user is a standard member of the group', () => {
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: {
+    cy.intercept('GET', '**/api/v2/groups/members/1', {
+      body: {
         group: '/v2/groups/1',
         group_members: [
           {
@@ -304,9 +298,7 @@ describe('Group Mock E2E Tests', () => {
         ],
         self: '/v2/groups/members/1'
       }
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    }).as('groupAlumniMembersRoute');
 
     cy.visit('/group/1');
     cy.alumniGroupMockAPICalls();
@@ -314,10 +306,8 @@ describe('Group Mock E2E Tests', () => {
   });
 
   it('displays as administrator if the user is an admin of the group', () => {
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: {
+    cy.intercept('GET', '**/api/v2/groups/members/1', {
+      body: {
         group: '/v2/groups/1',
         group_members: [
           {
@@ -331,9 +321,7 @@ describe('Group Mock E2E Tests', () => {
         ],
         self: '/v2/groups/members/1'
       }
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    }).as('groupAlumniMembersRoute');
 
     cy.visit('/group/1');
     cy.alumniGroupMockAPICalls();
@@ -341,10 +329,8 @@ describe('Group Mock E2E Tests', () => {
   });
 
   it("displays as pending if the user's membership is not approved yet", () => {
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: {
+    cy.intercept('GET', '**/api/v2/groups/members/1', {
+      body: {
         group: '/v2/groups/1',
         group_members: [
           {
@@ -358,9 +344,7 @@ describe('Group Mock E2E Tests', () => {
         ],
         self: '/v2/groups/members/1'
       }
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    }).as('groupAlumniMembersRoute');
 
     cy.visit('/group/1');
     cy.alumniGroupMockAPICalls();
@@ -368,10 +352,8 @@ describe('Group Mock E2E Tests', () => {
   });
 
   it('displays as non member if the user has no membership to the group', () => {
-    const groupAlumniMembersRoute = cy.route({
-      method: 'GET',
-      url: '**/api/v2/groups/members/1',
-      response: {
+    cy.intercept('GET', '**/api/v2/groups/members/1', {
+      body: {
         group: '/v2/groups/1',
         group_members: [
           {
@@ -385,9 +367,7 @@ describe('Group Mock E2E Tests', () => {
         ],
         self: '/v2/groups/members/1'
       }
-    });
-
-    groupAlumniMembersRoute.as('groupAlumniMembersRoute');
+    }).as('groupAlumniMembersRoute');
 
     cy.visit('/group/1');
     cy.alumniGroupMockAPICalls();

@@ -17,7 +17,7 @@ import { putGroup } from '../../../redux/modules/groups';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 import LoadingSpinner from '../../shared/LoadingSpinner';
 import classNames from 'classnames';
-import { usePrompt } from 'react-router-dom';
+import { useUnsavedChangesPrompt } from '../../../hooks/shared';
 import AlertPopup from '../../shared/AlertPopup';
 
 interface Props {
@@ -49,7 +49,10 @@ const EditGroup: React.FunctionComponent<Props> = ({ group }) => {
     return detailChangesMade || pictureChangesMade;
   }, [detailChangesMade, pictureChangesMade]);
 
-  usePrompt('You have unsaved changes to the group.  Are you sure you want to navigate away?', changesMade);
+  useUnsavedChangesPrompt(
+    'You have unsaved changes to the group.  Are you sure you want to navigate away?',
+    changesMade,
+  );
 
   const resetDetails = (groupDetails: Group): void => {
     setDescription(groupDetails.description);

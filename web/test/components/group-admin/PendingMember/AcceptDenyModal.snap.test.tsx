@@ -5,12 +5,12 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../../test-utils/renderer';
 import { Store } from 'redux';
 import { emptyStore } from '../../../test-utils/storeMocks';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import AcceptDenyModal from '../../../../src/components/group-admin/PendingMember/AcceptDenyModal';
 import { alumni } from '../../../test-utils/groupMocks';
 

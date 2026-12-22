@@ -10,7 +10,7 @@ import moment from 'moment';
 import { RegistrationState } from '../types';
 import { Dispatch } from 'redux';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const REGISTER_PERSONAL_INFO_REQUEST = 'saints-xctf-web/registration/REGISTER_PERSONAL_INFO_REQUEST';
@@ -261,7 +261,7 @@ export function registerPersonalInfo(
       // If a user already exists with this email, registration should fail.
       dispatch(registerPersonalInfoFailure('USER ALREADY EXISTS', null));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response.status === 400) {
@@ -287,7 +287,7 @@ async function validateUsername(dispatch: Dispatch, username: string): Promise<b
     dispatch(registerCredentialsFailure('USERNAME ALREADY IN USE', null));
     return false;
   } catch (error) {
-    const { response } = error as AxiosError;
+    const { response } = error as ApiError;
     const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
     if (response.status !== 400 && response.status !== 403) {
@@ -336,7 +336,7 @@ export function registerCredentials(
 
         dispatch(registerCredentialsSuccess(username));
       } catch (error) {
-        const { response } = error as AxiosError;
+        const { response } = error as ApiError;
         const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
         if (response.status === 400 || response.status === 409) {

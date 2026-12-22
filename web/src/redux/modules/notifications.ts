@@ -9,7 +9,7 @@ import { Dispatch } from 'redux';
 import { Notification, NotificationsState } from '../types';
 import moment from 'moment';
 import { AppThunk } from '../store';
-import { AxiosError } from 'axios';
+import { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const GET_USER_NOTIFICATIONS_REQUEST = 'saints-xctf-web/notifications/GET_USER_NOTIFICATIONS_REQUEST';
@@ -251,7 +251,7 @@ export function getUserNotifications(username: string): AppThunk<Promise<void>, 
 
       dispatch(getUserNotificationsSuccess(notifications));
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
@@ -272,7 +272,7 @@ export function putNotification(notification: Notification): AppThunk<Promise<bo
       dispatch(putNotificationSuccess(notification.notification_id, updated));
       return updated;
     } catch (error) {
-      const { response } = error as AxiosError;
+      const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {

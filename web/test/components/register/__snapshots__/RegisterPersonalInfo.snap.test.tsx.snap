@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`RegisterPersonalInfo Snapshot Tests renders correctly 1`] = `
 <div
@@ -29,6 +29,11 @@ exports[`RegisterPersonalInfo Snapshot Tests renders correctly 1`] = `
             name="firstName"
             onChange={[Function]}
             placeholder="First Name"
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
           />
           <div>
@@ -54,6 +59,11 @@ exports[`RegisterPersonalInfo Snapshot Tests renders correctly 1`] = `
             name="lastName"
             onChange={[Function]}
             placeholder="Last Name"
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
           />
           <div>
@@ -80,6 +90,11 @@ exports[`RegisterPersonalInfo Snapshot Tests renders correctly 1`] = `
         name="email"
         onChange={[Function]}
         placeholder="Email"
+        ref={
+          {
+            "current": null,
+          }
+        }
         type="text"
       />
       <div>
@@ -97,6 +112,7 @@ exports[`RegisterPersonalInfo Snapshot Tests renders correctly 1`] = `
     <div
       className="ajBaseButton-0-2-4 ajBaseButtonDisabled-0-2-6 aj-contained-button ajContainedButton-0-2-1 ajContainedButtonDisabled-0-2-3"
       onClick={null}
+      ref={null}
     >
       <button
         disabled={true}
@@ -108,6 +124,7 @@ exports[`RegisterPersonalInfo Snapshot Tests renders correctly 1`] = `
     <div
       className="ajBaseButton-0-2-4 ajBaseButtonEnabled-0-2-5 aj-text-button ajTextButton-0-2-7 ajTextButtonEnabled-0-2-8"
       onClick={[Function]}
+      ref={null}
     >
       <button
         disabled={false}

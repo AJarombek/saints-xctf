@@ -1,12 +1,12 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`PickTeams Snapshot Tests renders correctly 1`] = `
-Array [
+[
   <div
-    className="pickTeams-0-1-1"
+    className="pickTeams-0-2-1"
   >
     <div
-      className="search-0-1-2"
+      className="search-0-2-2"
     >
       <div
         className="sxctf-image-input"
@@ -22,6 +22,11 @@ Array [
           name="team"
           onChange={[Function]}
           placeholder="Search Teams (eg. SaintsXCTF Alumni)"
+          ref={
+            {
+              "current": null,
+            }
+          }
           type="text"
         />
         <div>
@@ -33,28 +38,28 @@ Array [
         </div>
       </div>
       <div
-        className="searchedTeams-0-1-4"
+        className="searchedTeams-0-2-4"
       />
     </div>
     <div>
       <div
-        className="team-0-1-17"
+        className="team-0-2-26"
         data-cypress="pickTeam"
       >
         <div
-          className="teamTitleHeader-0-1-18"
+          className="teamTitleHeader-0-2-27"
         >
           <p
-            className="title-0-1-19"
+            className="title-0-2-28"
             data-cypress="pickTeamTitle"
           >
             SaintsXCTF Cross Country and Track & Field
           </p>
           <div
-            className="ajTag-2-2-10 ajTag-d0-2-2-11 aj-tag memberTag-0-1-20 memberTag-d0-0-1-22"
+            className="ajTag-0-2-32 ajTag-d0-0-2-33 aj-tag memberTag-0-2-29 memberTag-d0-0-2-31"
           >
             <div
-              className="memberTagContent-0-1-21"
+              className="memberTagContent-0-2-30"
               data-cypress="pickTeamMemberTag"
               onClick={[Function]}
             >
@@ -71,10 +76,10 @@ Array [
           data-cypress="pickGroups"
         >
           <div
-            className="pickGroups-0-1-23"
+            className="pickGroups-0-2-34"
           />
           <div
-            className="showMore-0-1-24"
+            className="showMore-0-2-35"
           >
             <div
               data-cypress="loadMoreGroups"
@@ -93,11 +98,12 @@ Array [
     </div>
   </div>,
   <div
-    className="actions-0-1-6"
+    className="actions-0-2-6"
   >
     <div
-      className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-1 ajContainedButtonDisabled-2-2-3 submitButton-0-1-7 disabledSubmitButton-0-1-8"
+      className="ajBaseButton-0-2-20 ajBaseButtonDisabled-0-2-22 aj-contained-button ajContainedButton-0-2-17 ajContainedButtonDisabled-0-2-19 submitButton-0-2-7 disabledSubmitButton-0-2-8"
       onClick={null}
+      ref={null}
     >
       <button
         disabled={true}
@@ -109,8 +115,9 @@ Array [
       </button>
     </div>
     <div
-      className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-7 ajTextButtonEnabled-2-2-8 cancelButton-0-1-10"
+      className="ajBaseButton-0-2-20 ajBaseButtonEnabled-0-2-21 aj-text-button ajTextButton-0-2-23 ajTextButtonEnabled-0-2-24 cancelButton-0-2-10"
       onClick={[Function]}
+      ref={null}
     >
       <button
         disabled={false}

@@ -2,14 +2,17 @@
 # Author: Andrew Jarombek
 # Date: 7/22/2020
 
-FROM node:14.4.0 AS base
+FROM node:24-bookworm AS base
 
-COPY . src
+WORKDIR /src
 
-WORKDIR src
-RUN yarn && yarn build:local
+COPY package.json yarn.lock ./
+RUN CYPRESS_INSTALL_BINARY=0 PUPPETEER_SKIP_DOWNLOAD=1 yarn install --frozen-lockfile
 
-FROM nginx AS host
+COPY . .
+RUN yarn build:local
+
+FROM nginx:1.30 AS host
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \

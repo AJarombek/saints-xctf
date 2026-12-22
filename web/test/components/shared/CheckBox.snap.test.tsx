@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import CheckBox from '../../../src/components/shared/CheckBox';
 
 describe('CheckBox Snapshot Tests', () => {

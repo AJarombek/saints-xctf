@@ -1,12 +1,12 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
 <div
-  className="profileDetails-0-1-1"
+  className="profileDetails-0-2-1"
   id="profileDetails"
 >
   <div
-    className="profileDetail-0-1-3 defaultText-0-1-4"
+    className="profileDetail-0-2-3 defaultText-0-2-4"
     data-cypress="memberSince"
   >
     <p>
@@ -17,22 +17,22 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
     </p>
   </div>
   <div
-    className="profileDetail-0-1-3"
+    className="profileDetail-0-2-3"
     data-cypress="classYear"
   >
     <p
-      className="normal-0-1-6"
+      className="normal-0-2-6"
     >
       Class of 
     </p>
     <p
-      className="strong-0-1-7"
+      className="strong-0-2-7"
     >
       2017
     </p>
   </div>
   <div
-    className="profileDetail-0-1-3 defaultText-0-1-4"
+    className="profileDetail-0-2-3 defaultText-0-2-4"
     data-cypress="favoriteEvent"
   >
     <p>
@@ -43,27 +43,27 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
     </p>
   </div>
   <div
-    className="profileDetail-0-1-3 description-0-1-8"
+    className="profileDetail-0-2-3 description-0-2-8"
     data-cypress="description"
   >
     <p
-      className="thin-0-1-5"
+      className="thin-0-2-5"
     >
       I sometimes like to run.
     </p>
   </div>
   <div
-    className="statisticSections-0-1-2"
+    className="statisticSections-0-2-2"
   >
     <div
-      className="stats-0-1-10"
+      className="stats-0-2-10"
       data-cypress="statisticSection"
     >
       <h3>
         Exercise Statistics
       </h3>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
           All Time
@@ -74,10 +74,10 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
-          2021
+          2026
            
         </p>
         <p>
@@ -85,10 +85,10 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
-          October 2021
+          December 2026
            
         </p>
         <p>
@@ -96,7 +96,7 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
           This Week
@@ -108,14 +108,14 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="stats-0-1-10"
+      className="stats-0-2-10"
       data-cypress="statisticSection"
     >
       <h3>
         Running Statistics
       </h3>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
           All Time
@@ -126,10 +126,10 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
-          2021
+          2026
            
         </p>
         <p>
@@ -137,10 +137,10 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
-          October 2021
+          December 2026
            
         </p>
         <p>
@@ -148,7 +148,7 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
           This Week
@@ -160,14 +160,14 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="stats-0-1-10"
+      className="stats-0-2-10"
       data-cypress="statisticSection"
     >
       <h3>
         Feel Statistics
       </h3>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
           All Time
@@ -178,10 +178,10 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
-          2021
+          2026
            
         </p>
         <p>
@@ -189,10 +189,10 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
-          October 2021
+          December 2026
            
         </p>
         <p>
@@ -200,7 +200,7 @@ exports[`ProfileDetails Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="section-0-1-11"
+        className="section-0-2-11"
       >
         <p>
           This Week

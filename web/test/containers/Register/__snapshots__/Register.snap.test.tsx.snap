@@ -1,11 +1,16 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Register Snapshot Tests renders correctly 1`] = `
 <div
   className="sxctf-register"
+  ref={
+    {
+      "current": null,
+    }
+  }
 >
   <div
-    className="sxctf-nav-bar sxctf-nav-bar-dropdown-hidden dry-0-1-10 lightTheme-0-1-1 lightDropdownHeaderTheme-0-1-6"
+    className="sxctf-nav-bar sxctf-nav-bar-dropdown-hidden dry-0-2-10 lightTheme-0-2-1 lightDropdownHeaderTheme-0-2-6"
   >
     <figure
       className="sxctf-logo"
@@ -25,8 +30,9 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
       className="sxctf-nav-buttons"
     >
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-1 ajTextButtonEnabled-2-2-2 homeButton"
+        className="ajBaseButton-0-2-20 ajBaseButtonEnabled-0-2-21 aj-text-button ajTextButton-0-2-17 ajTextButtonEnabled-0-2-18 homeButton"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -36,8 +42,9 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
         </button>
       </div>
       <div
-        className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-contained-button ajContainedButton-2-2-7 ajContainedButtonEnabled-2-2-8 signInButton"
+        className="ajBaseButton-0-2-20 ajBaseButtonEnabled-0-2-21 aj-contained-button ajContainedButton-0-2-23 ajContainedButtonEnabled-0-2-24 signInButton"
         onClick={[Function]}
+        ref={null}
       >
         <button
           disabled={false}
@@ -51,27 +58,32 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
       className="sxctf-nav-hamburger"
     >
       <div
-        className="aj-mobile-hamburger ajMobileHamburger-2-2-10"
+        className="aj-mobile-hamburger ajMobileHamburger-0-2-26"
         onClick={[Function]}
+        ref={
+          {
+            "current": null,
+          }
+        }
       >
         <button
           type="button"
         >
           <span
-            className="aj-mobile-hamburger-inactive ajMobileHamburgerInactive-2-2-12"
+            className="aj-mobile-hamburger-inactive ajMobileHamburgerInactive-0-2-28"
           />
         </button>
       </div>
     </div>
   </div>
   <div
-    className="sxctf-nav-dropdown sxctf-nav-dropdown-hidden dryDropdown-0-1-12 lightDropdownTheme-0-1-4"
+    className="sxctf-nav-dropdown sxctf-nav-dropdown-hidden dryDropdown-0-2-12 lightDropdownTheme-0-2-4"
   >
     <div
-      className="ajNavList-2-2-13 aj-nav-list navList-0-1-13"
+      className="ajNavList-0-2-29 aj-nav-list navList-0-2-13"
     >
       <div
-        className="ajNavListItem-2-2-14 aj-nav-list-item"
+        className="ajNavListItem-0-2-30 aj-nav-list-item"
       >
         <div
           onClick={[Function]}
@@ -82,7 +94,7 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
         </div>
       </div>
       <div
-        className="ajNavListItem-2-2-14 aj-nav-list-item"
+        className="ajNavListItem-0-2-30 aj-nav-list-item"
       >
         <div
           onClick={[Function]}
@@ -93,7 +105,7 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
         </div>
       </div>
       <div
-        className="ajNavListItem-2-2-14 aj-nav-list-item ajNavListLastItem-2-2-15 aj-nav-list-last-item"
+        className="ajNavListItem-0-2-30 aj-nav-list-item ajNavListLastItem-0-2-31 aj-nav-list-last-item"
       >
         <div
           onClick={[Function]}
@@ -140,6 +152,11 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
                 name="firstName"
                 onChange={[Function]}
                 placeholder="First Name"
+                ref={
+                  {
+                    "current": null,
+                  }
+                }
                 type="text"
               />
               <div>
@@ -165,6 +182,11 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
                 name="lastName"
                 onChange={[Function]}
                 placeholder="Last Name"
+                ref={
+                  {
+                    "current": null,
+                  }
+                }
                 type="text"
               />
               <div>
@@ -191,6 +213,11 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
             name="email"
             onChange={[Function]}
             placeholder="Email"
+            ref={
+              {
+                "current": null,
+              }
+            }
             type="text"
           />
           <div>
@@ -206,8 +233,9 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
         className="form-buttons"
       >
         <div
-          className="ajBaseButton-2-2-4 ajBaseButtonDisabled-2-2-6 aj-contained-button ajContainedButton-2-2-7 ajContainedButtonDisabled-2-2-9"
+          className="ajBaseButton-0-2-20 ajBaseButtonDisabled-0-2-22 aj-contained-button ajContainedButton-0-2-23 ajContainedButtonDisabled-0-2-25"
           onClick={null}
+          ref={null}
         >
           <button
             disabled={true}
@@ -217,8 +245,9 @@ exports[`Register Snapshot Tests renders correctly 1`] = `
           </button>
         </div>
         <div
-          className="ajBaseButton-2-2-4 ajBaseButtonEnabled-2-2-5 aj-text-button ajTextButton-2-2-1 ajTextButtonEnabled-2-2-2"
+          className="ajBaseButton-0-2-20 ajBaseButtonEnabled-0-2-21 aj-text-button ajTextButton-0-2-17 ajTextButtonEnabled-0-2-18"
           onClick={[Function]}
+          ref={null}
         >
           <button
             disabled={false}

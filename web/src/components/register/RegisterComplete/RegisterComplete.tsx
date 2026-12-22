@@ -24,7 +24,11 @@ const RegisterComplete: React.FunctionComponent = () => {
       <h5 className={classes.successDescription}>
         You are registered! A welcome email was sent to your email address.
       </h5>
-      <p className={classes.signInLink} data-cypress="signInLink" onClick={(): void => navigate('/signin')}>
+      <p
+        className={classes.signInLink}
+        data-cypress="signInLink"
+        onClick={(): void | Promise<void> => navigate('/signin')}
+      >
         Sign In
       </p>
     </div>

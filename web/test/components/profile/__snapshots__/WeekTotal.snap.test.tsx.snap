@@ -1,12 +1,12 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`WeekTotal Snapshot Tests renders correctly 1`] = `
 <div
-  className="weekTotal-0-1-1"
+  className="weekTotal-0-2-1"
   data-cypress="weekTotal"
 >
   <div
-    className="miles-0-1-2"
+    className="miles-0-2-2"
   >
     <p>
       36.21

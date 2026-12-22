@@ -52,16 +52,9 @@ describe('Register Mock E2E Tests', () => {
     cy.get('p.errorStatus').should('not.exist');
     cy.getDataCy('image-input-activation-code').find('.status.failure').should('not.exist');
 
-    cy.fixture('api/users/post/unusedUserSuccess.json').as('userPostSuccess');
-
-    const userPostSuccessRoute = cy.route({
-      method: 'POST',
-      url: '**/api/v2/users/',
-      response: '@userPostSuccess',
-      status: 201
-    });
-
-    userPostSuccessRoute.as('userPostSuccessRoute');
+    cy.intercept('POST', '**/api/v2/users/', { statusCode: 201, fixture: 'api/users/post/unusedUserSuccess.json' }).as(
+      'userPostSuccessRoute'
+    );
 
     cy.get('.aj-contained-button > button').contains('Register').click();
     cy.wait('@userPostSuccessRoute');

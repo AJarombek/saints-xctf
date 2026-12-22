@@ -4,9 +4,9 @@
  * @since 5/2/2020
  */
 
-@import "../../../fonts";
-@import "../../../vars";
-@import "../../../mixins";
+@use "../../../fonts" as *;
+@use "../../../vars" as *;
+@use "../../../mixins" as *;
 
 .sxctf-sign-in-body {
   @include centeredBody;

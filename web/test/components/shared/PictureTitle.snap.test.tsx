@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import PictureTitle from '../../../src/components/shared/PictureTitle';
 
 describe('PaginationBar Snapshot Tests', () => {

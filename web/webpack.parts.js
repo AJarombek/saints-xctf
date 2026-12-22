@@ -4,23 +4,7 @@
  * @since 1/14/2020
  */
 
-const webpack = require('webpack');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-
-/**
- * Ignore Markdown (.md) files from the bundling process.
- * @return {{module: {rules: *[]}}}
- */
-exports.markdownModule = () => ({
-  module: {
-    rules: [
-      {
-        test: /\.md$/,
-        loader: 'ignore-loader'
-      }
-    ]
-  }
-});
 
 /**
  * Set the mode of the webpack build.  Setting the mode will apply certain built-in optimizations.

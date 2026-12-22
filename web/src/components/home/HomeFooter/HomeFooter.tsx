@@ -5,8 +5,6 @@
  */
 
 import React from 'react';
-
-// @ts-ignore
 import saints_xctf_logo from '../../../../assets/saintsxctf_logo.png';
 
 interface IProps {

@@ -10,9 +10,6 @@ import { useNavigate } from 'react-router-dom';
 import classnames from 'classnames';
 import styles from './styles';
 import { AJButton, AJMobileHamburger, AJNavList } from 'jarombek-react-components';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import saintsXCTFLogo from '../../../../assets/saintsxctf_logo.png';
 import { UserMeta } from '../../../redux/types';
 import { useDispatch } from 'react-redux';
@@ -78,8 +75,8 @@ const NavBar: React.FunctionComponent<Props> = ({
     stickyTheme === 'light'
       ? classes.lightTheme
       : stickyTheme === 'dark'
-      ? classes.darkTheme
-      : classes.transparentTheme;
+        ? classes.darkTheme
+        : classes.transparentTheme;
 
   const dryHeaderClass =
     dryTheme === 'light' ? classes.lightTheme : dryTheme === 'dark' ? classes.darkTheme : classes.transparentTheme;
@@ -88,15 +85,15 @@ const NavBar: React.FunctionComponent<Props> = ({
     stickyDropdownHeaderTheme === 'light'
       ? classes.lightDropdownHeaderTheme
       : stickyDropdownHeaderTheme === 'dark'
-      ? classes.darkDropdownHeaderTheme
-      : classes.transparentDropdownHeaderTheme;
+        ? classes.darkDropdownHeaderTheme
+        : classes.transparentDropdownHeaderTheme;
 
   const dryDropdownHeaderClass =
     dryDropdownHeaderTheme === 'light'
       ? classes.lightDropdownHeaderTheme
       : dryDropdownHeaderTheme === 'dark'
-      ? classes.darkDropdownHeaderTheme
-      : classes.transparentDropdownHeaderTheme;
+        ? classes.darkDropdownHeaderTheme
+        : classes.transparentDropdownHeaderTheme;
 
   const headerClass = stickyHeader
     ? classnames(classes.sticky, stickyHeaderClass, stickyDropdownHeaderClass)
@@ -222,12 +219,16 @@ const NavBar: React.FunctionComponent<Props> = ({
     <>
       <div className={navBarClass}>
         <figure className="sxctf-logo">
-          <img src={saintsXCTFLogo} onClick={(): void => navigate(signedIn ? '/dashboard' : '/')} alt="" />
+          <img
+            src={saintsXCTFLogo}
+            onClick={(): void | Promise<void> => navigate(signedIn ? '/dashboard' : '/')}
+            alt=""
+          />
         </figure>
-        <h1 onClick={(): void => navigate(signedIn ? '/dashboard' : '/')}>SaintsXCTF</h1>
+        <h1 onClick={(): void | Promise<void> => navigate(signedIn ? '/dashboard' : '/')}>SaintsXCTF</h1>
         <div className="sxctf-nav-buttons">
           {includeHeaders.includes('home') && (
-            <AJButton type="text" className="homeButton" onClick={(): void => navigate('/')}>
+            <AJButton type="text" className="homeButton" onClick={(): void | Promise<void> => navigate('/')}>
               Home
             </AJButton>
           )}
@@ -256,17 +257,29 @@ const NavBar: React.FunctionComponent<Props> = ({
             </AJButton>
           )}
           {includeHeaders.includes('register') && (
-            <AJButton type="outlined" className="registerButton" onClick={(): void => navigate('/register')}>
+            <AJButton
+              type="outlined"
+              className="registerButton"
+              onClick={(): void | Promise<void> => navigate('/register')}
+            >
               Register
             </AJButton>
           )}
           {includeHeaders.includes('signIn') && (
-            <AJButton type="contained" className="signInButton" onClick={(): void => navigate('/signin')}>
+            <AJButton
+              type="contained"
+              className="signInButton"
+              onClick={(): void | Promise<void> => navigate('/signin')}
+            >
               Sign In
             </AJButton>
           )}
           {includeHeaders.includes('dashboard') && (
-            <AJButton type="text" className="dashboardButton" onClick={(): void => navigate('/dashboard')}>
+            <AJButton
+              type="text"
+              className="dashboardButton"
+              onClick={(): void | Promise<void> => navigate('/dashboard')}
+            >
               Dashboard
             </AJButton>
           )}
@@ -274,18 +287,18 @@ const NavBar: React.FunctionComponent<Props> = ({
             <AJButton
               type="text"
               className="profileButton"
-              onClick={(): void => navigate(`/profile/${user?.username}`)}
+              onClick={(): void | Promise<void> => navigate(`/profile/${user?.username}`)}
             >
               Profile
             </AJButton>
           )}
           {includeHeaders.includes('teams') && (
-            <AJButton type="text" className="teamsButton" onClick={(): void => navigate('/teams')}>
+            <AJButton type="text" className="teamsButton" onClick={(): void | Promise<void> => navigate('/teams')}>
               Teams
             </AJButton>
           )}
           {includeHeaders.includes('admin') && (
-            <AJButton type="outlined" className="adminButton" onClick={(): void => navigate('/admin')}>
+            <AJButton type="outlined" className="adminButton" onClick={(): void | Promise<void> => navigate('/admin')}>
               Admin
             </AJButton>
           )}

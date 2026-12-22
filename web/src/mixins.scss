@@ -4,8 +4,8 @@
  * @since 5/10/2020
  */
 
-@import "fonts";
-@import "vars";
+@use "fonts" as *;
+@use "vars" as *;
 
 /**
  * Center a page body component using flex.  Provide enough room for the NavBar at the top of the page.

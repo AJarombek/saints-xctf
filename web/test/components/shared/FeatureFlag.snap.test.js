@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { FeatureFlag } from '../../../src/components/shared/FeatureFlag';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 it('renders correctly', () => {
   const tree = renderer.create(

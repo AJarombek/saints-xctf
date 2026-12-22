@@ -7,14 +7,13 @@
 import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames from 'classnames';
-import { ClassValue } from 'classnames/types';
+import classNames, { Argument } from 'classnames';
 
 interface Props {
   id?: string;
   checked: boolean;
   onChange: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void;
-  className?: ClassValue;
+  className?: Argument;
 }
 
 const useStyles = createUseStyles(styles);

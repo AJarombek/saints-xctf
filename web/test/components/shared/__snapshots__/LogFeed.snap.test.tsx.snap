@@ -1,49 +1,51 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`LogFeed Snapshot Tests renders correctly 1`] = `
 <div
-  className="logFeed-0-1-1"
+  className="logFeed-0-2-1"
   id="logFeed"
 >
   <div
-    className="exerciseLog-0-1-3 exerciseLog-d0-0-1-20 exerciseLog average"
+    className="exerciseLog-0-2-3 exerciseLog-d0-0-2-20 exerciseLog average"
     onMouseLeave={[Function]}
     onMouseOver={[Function]}
   >
     <div
-      className="headerSection-0-1-4"
+      className="headerSection-0-2-4"
     >
       <div
-        className="titles-0-1-5"
+        className="titles-0-2-5"
       >
         <a
-          className="titleLink-0-1-6"
+          className="titleLink-0-2-6"
           data-cypress="exerciseLogUser"
+          data-discover="true"
           href="/profile/andy"
           onClick={[Function]}
+          ref={[Function]}
         >
           Andy
            
           Jarombek
         </a>
         <h6
-          className="title-0-1-7"
+          className="title-0-2-7"
           data-cypress="exerciseLogTitle"
         >
           Central Park Trails + Strides
         </h6>
       </div>
       <div
-        className="metadata-0-1-8"
+        className="metadata-0-2-8"
       >
         <p
-          className="date-0-1-9"
+          className="date-0-2-9"
           data-cypress="exerciseLogDate"
         >
           Mar. 6th, 2021
         </p>
         <p
-          className="type-0-1-10"
+          className="type-0-2-10"
           data-cypress="exerciseLogType"
         >
           RUN
@@ -51,10 +53,10 @@ exports[`LogFeed Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="bodySection-0-1-11"
+      className="bodySection-0-2-11"
     >
       <div
-        className="dataFields-0-1-12"
+        className="dataFields-0-2-12"
       >
         <p
           data-cypress="exerciseLogLocation"
@@ -79,43 +81,48 @@ exports[`LogFeed Snapshot Tests renders correctly 1`] = `
       </div>
     </div>
     <div
-      className="commentSection-0-1-14"
+      className="commentSection-0-2-14"
     >
       <div
-        className="comments-0-1-21 comments"
+        className="comments-0-2-21 comments"
       >
         <div
-          className="newCommentForm-0-1-22"
+          className="newCommentForm-0-2-22"
         >
           <textarea
-            className="newComment-0-1-23 newComment-d0-0-1-35 blurNewComment-0-1-25"
+            className="newComment-0-2-23 newComment-d0-0-2-35 blurNewComment-0-2-25"
             disabled={false}
             maxLength={1000}
             onChange={[Function]}
             onKeyUp={[Function]}
             placeholder="Comment"
+            ref={
+              {
+                "current": null,
+              }
+            }
           />
         </div>
         <div
-          className="commentList commentList-0-1-29"
+          className="commentList commentList-0-2-29"
         />
       </div>
     </div>
   </div>
   <div
-    className="loading-0-1-2"
+    className="loading-0-2-2"
   >
     <div
-      className="aj-loading-dots container-2-2-1"
+      className="aj-loading-dots container-0-2-40"
     >
       <div
-        className="aj-loading-circle circle-2-2-2 first-2-2-3"
+        className="aj-loading-circle circle-0-2-41 first-0-2-42"
       />
       <div
-        className="aj-loading-circle circle-2-2-2 second-2-2-4"
+        className="aj-loading-circle circle-0-2-41 second-0-2-43"
       />
       <div
-        className="aj-loading-circle circle-2-2-2 third-2-2-5"
+        className="aj-loading-circle circle-0-2-41 third-0-2-44"
       />
     </div>
   </div>

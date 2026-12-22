@@ -7,8 +7,7 @@
 import React, { forwardRef, RefObject, useCallback, useEffect } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames from 'classnames';
-import { ClassValue } from 'classnames/types';
+import classNames, { Argument } from 'classnames';
 
 interface Props {
   maxLength: number;
@@ -17,7 +16,7 @@ interface Props {
   useCustomValue?: boolean;
   value?: string;
   disabled: boolean;
-  className: ClassValue;
+  className: Argument;
 }
 
 type TRef = HTMLTextAreaElement;

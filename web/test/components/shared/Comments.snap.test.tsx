@@ -6,13 +6,13 @@
 
 import React from 'react';
 import Comments from '../../../src/components/shared/Comments';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { MemoryRouter } from 'react-router-dom';
 import { andy } from '../../test-utils/userMocks';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import { Provider } from 'react-redux';
 
 const mockStore = configureStore([thunk]);

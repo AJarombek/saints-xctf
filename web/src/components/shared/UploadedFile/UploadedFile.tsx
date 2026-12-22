@@ -7,8 +7,7 @@
 import React, { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames from 'classnames';
-import { ClassValue } from 'classnames/types';
+import classNames, { Argument } from 'classnames';
 import { Meta, UploadingPicture } from '../../../redux/types';
 import ProgressBar from '../ProgressBar';
 
@@ -16,7 +15,7 @@ interface Props {
   file: File;
   setFile: Dispatch<SetStateAction<File>>;
   uploadingPicture: UploadingPicture & Meta;
-  className?: ClassValue;
+  className?: Argument;
 }
 
 const useStyles = createUseStyles(styles);
@@ -28,7 +27,7 @@ const UploadedFile: React.FunctionComponent<Props> = ({ file, setFile, uploading
     return uploadingPicture ? (uploadingPicture.uploadedSize / uploadingPicture.totalSize) * 100 : 0;
   }, [uploadingPicture]);
 
-  const generateFileSize = useCallback((size) => {
+  const generateFileSize = useCallback((size: number) => {
     if (size) {
       if (size < 1_000) {
         return `${Math.round(size)}B`;

@@ -20,7 +20,7 @@ const HomeBody: React.FunctionComponent = () => {
           <FeatureFlag flag="DEMO">
             <AJButton type="contained">Try the Demo</AJButton>
           </FeatureFlag>
-          <AJButton type="text" onClick={(): void => navigate('/register')}>
+          <AJButton type="text" onClick={(): void | Promise<void> => navigate('/register')}>
             Get Started
           </AJButton>
         </div>

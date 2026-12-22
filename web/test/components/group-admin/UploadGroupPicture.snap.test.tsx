@@ -5,12 +5,12 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import UploadGroupPicture from '../../../src/components/group-admin/UploadGroupPicture';
 import { alumni } from '../../test-utils/groupMocks';
 
@@ -27,7 +27,7 @@ describe('UploadGroupPicture Snapshot Tests', () => {
     const tree = renderer
       .create(
         <Provider store={store}>
-          <UploadGroupPicture group={alumni} groupPictureUrl="picture.png" setPictureChangesMade={null} />
+          <UploadGroupPicture group={alumni} groupPictureUrl="picture.png" setPictureChangesMade={jest.fn()} />
         </Provider>
       )
       .toJSON();

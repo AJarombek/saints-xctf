@@ -1,12 +1,12 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`GroupMembers Snapshot Tests renders correctly 1`] = `
 <div
-  className="container-0-1-1"
+  className="container-0-2-1"
   id="groupMembers"
 >
   <div
-    className="member-0-1-2"
+    className="member-0-2-2"
     data-cypress="groupMember"
     onClick={[Function]}
   >

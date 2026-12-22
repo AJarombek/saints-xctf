@@ -148,7 +148,7 @@ const ExerciseLog: React.FunctionComponent<Props> = ({
           <div className={classes.optionsButtons}>
             <button
               className={classNames(classes.optionsButton, classes.optionsIcon, 'edit')}
-              onClick={(): void => navigate(`/log/edit/${log.log_id}`)}
+              onClick={(): void | Promise<void> => navigate(`/log/edit/${log.log_id}`)}
               disabled={false}
             >
               <p>&#x6a;</p>

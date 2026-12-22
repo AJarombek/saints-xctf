@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import FilterButtons from '../../../src/components/shared/FilterButtons';
 
 describe('FilterButtons Snapshot Tests', () => {

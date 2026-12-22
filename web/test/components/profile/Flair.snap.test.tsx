@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import Flair from '../../../src/components/profile/Flair/Flair';
 
 describe('Flair Snapshot Tests', () => {

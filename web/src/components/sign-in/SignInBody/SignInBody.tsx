@@ -14,13 +14,7 @@ import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import ImageInputSet from '../../shared/ImageInputSet';
 import { signIn } from '../../../redux/modules/auth';
 import { useDispatch } from 'react-redux';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import usernameLogo from '../../../../assets/username.png';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
 import passwordLogo from '../../../../assets/password.png';
 
 interface Props {
@@ -115,7 +109,7 @@ const SignInBody: React.FunctionComponent<Props> = ({ isFetching, status }) => {
           <AJButton type="contained" onClick={onClickSignIn} disabled={isFetching || loading}>
             Sign In
           </AJButton>
-          <AJButton type="text" onClick={(): void => navigate('/register')}>
+          <AJButton type="text" onClick={(): void | Promise<void> => navigate('/register')}>
             Create Account
           </AJButton>
         </div>

@@ -179,14 +179,14 @@ declare namespace Cypress {
 
         /**
          * Return static JSON files defined in the fixtures directory when a Function API call is made to a
-         * '/uasset/user' endpoint.
+         * '/uasset/signed-url/user' endpoint, and the upload to S3.
          * @example mockUassetUserFnAPI()
          */
         mockUassetUserFnAPI(): void;
 
         /**
          * Return static JSON files defined in the fixtures directory when a Function API call is made to a
-         * '/uasset/group' endpoint.
+         * '/uasset/signed-url/group' endpoint, and the upload to S3.
          * @example mockUassetGroupFnAPI()
          */
         mockUassetGroupFnAPI(): void;

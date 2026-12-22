@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import PaginationBar from '../../../src/components/shared/PaginationBar';
 
 describe('PaginationBar Snapshot Tests', () => {

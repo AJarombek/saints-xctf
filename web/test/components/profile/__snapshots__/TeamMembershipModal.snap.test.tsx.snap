@@ -1,20 +1,20 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`TeamMembershipsModal Snapshot Tests renders correctly 1`] = `
 <div
-  className="ajModalBackdrop-2-2-2 ajModalColorBackdrop-2-2-3 aj-modal-backdrop"
+  className="ajModalBackdrop-0-2-5 ajModalColorBackdrop-0-2-6 aj-modal-backdrop"
   onClick={[Function]}
 >
   <div
-    className="ajModal-2-2-1"
+    className="ajModal-0-2-4"
     onClick={[Function]}
   >
     <div
-      className="body-0-1-1"
+      className="body-0-2-1"
       data-cypress="teamMembershipModal"
     >
       <div
-        className="title-0-1-2"
+        className="title-0-2-2"
       >
         <p>
           Are you sure you want to leave the team 
@@ -26,11 +26,12 @@ exports[`TeamMembershipsModal Snapshot Tests renders correctly 1`] = `
         </p>
       </div>
       <div
-        className="buttons-0-1-3"
+        className="buttons-0-2-3"
       >
         <div
-          className="ajBaseButton-2-2-7 ajBaseButtonEnabled-2-2-8 aj-text-button ajTextButton-2-2-4 ajTextButtonEnabled-2-2-5"
+          className="ajBaseButton-0-2-10 ajBaseButtonEnabled-0-2-11 aj-text-button ajTextButton-0-2-7 ajTextButtonEnabled-0-2-8"
           onClick={[Function]}
+          ref={null}
         >
           <button
             disabled={false}
@@ -42,8 +43,9 @@ exports[`TeamMembershipsModal Snapshot Tests renders correctly 1`] = `
           </button>
         </div>
         <div
-          className="ajBaseButton-2-2-7 ajBaseButtonEnabled-2-2-8 aj-contained-button ajContainedButton-2-2-10 ajContainedButtonEnabled-2-2-11"
+          className="ajBaseButton-0-2-10 ajBaseButtonEnabled-0-2-11 aj-contained-button ajContainedButton-0-2-13 ajContainedButtonEnabled-0-2-14"
           onClick={[Function]}
+          ref={null}
         >
           <button
             disabled={false}

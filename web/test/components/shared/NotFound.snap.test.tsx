@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import NotFound from '../../../src/components/shared/NotFound';
 
 describe('NotFound Snapshot Tests', () => {

@@ -5,10 +5,10 @@
  */
 
 Cypress.Commands.add('groupRouteAliases', () => {
-  cy.route('GET', '/api/v2/groups/1').as('alumniGroup');
-  cy.route('GET', '/api/v2/groups/members/1').as('alumniGroupMembers');
-  cy.route('GET', '/api/v2/users/groups/andy').as('userGroups');
-  cy.route('GET', '/api/v2/log_feed/group/1/10/0').as('alumniLogFeedPageOne');
+  cy.intercept('GET', '/api/v2/groups/1').as('alumniGroup');
+  cy.intercept('GET', '/api/v2/groups/members/1').as('alumniGroupMembers');
+  cy.intercept('GET', '/api/v2/users/groups/andy').as('userGroups');
+  cy.intercept('GET', '/api/v2/log_feed/group/1/10/0').as('alumniLogFeedPageOne');
 });
 
 Cypress.Commands.add('groupAPICalls', () => {

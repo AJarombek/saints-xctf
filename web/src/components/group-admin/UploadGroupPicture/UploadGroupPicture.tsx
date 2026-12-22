@@ -75,7 +75,7 @@ const UploadGroupPicture: React.FunctionComponent<Props> = ({ group, groupPictur
     setErrorUploading(false);
     setErrorUpdatingGroup(false);
 
-    const result = ((await dispatch(uploadGroupPicture(group.id, file))) as unknown) as string;
+    const result = (await dispatch(uploadGroupPicture(group.id, file))) as unknown as string;
 
     if (result) {
       setImageName(result);

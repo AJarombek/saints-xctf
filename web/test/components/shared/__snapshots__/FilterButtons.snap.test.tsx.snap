@@ -1,12 +1,13 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`FilterButtons Snapshot Tests renders correctly 1`] = `
 <div
-  className="buttonGroup-2-2-1 filterButtons-0-1-1 leaderboardFilterButtons"
+  className="buttonGroup-0-2-2 filterButtons-0-2-1 leaderboardFilterButtons"
 >
   <div
-    className="ajBaseButton-2-2-5 ajBaseButtonEnabled-2-2-6 aj-contained-button ajContainedButton-2-2-2 ajContainedButtonEnabled-2-2-3"
+    className="ajBaseButton-0-2-6 ajBaseButtonEnabled-0-2-7 aj-contained-button ajContainedButton-0-2-3 ajContainedButtonEnabled-0-2-4"
     onClick={[Function]}
+    ref={null}
   >
     <button
       disabled={false}
@@ -16,8 +17,9 @@ exports[`FilterButtons Snapshot Tests renders correctly 1`] = `
     </button>
   </div>
   <div
-    className="ajBaseButton-2-2-5 ajBaseButtonEnabled-2-2-6 aj-outlined-button ajOutlinedButton-2-2-8 ajOutlinedButtonEnabled-2-2-9"
+    className="ajBaseButton-0-2-6 ajBaseButtonEnabled-0-2-7 aj-outlined-button ajOutlinedButton-0-2-9 ajOutlinedButtonEnabled-0-2-10"
     onClick={[Function]}
+    ref={null}
   >
     <button
       disabled={false}
@@ -27,8 +29,9 @@ exports[`FilterButtons Snapshot Tests renders correctly 1`] = `
     </button>
   </div>
   <div
-    className="ajBaseButton-2-2-5 ajBaseButtonEnabled-2-2-6 aj-outlined-button ajOutlinedButton-2-2-8 ajOutlinedButtonEnabled-2-2-9"
+    className="ajBaseButton-0-2-6 ajBaseButtonEnabled-0-2-7 aj-outlined-button ajOutlinedButton-0-2-9 ajOutlinedButtonEnabled-0-2-10"
     onClick={[Function]}
+    ref={null}
   >
     <button
       disabled={false}
@@ -38,8 +41,9 @@ exports[`FilterButtons Snapshot Tests renders correctly 1`] = `
     </button>
   </div>
   <div
-    className="ajBaseButton-2-2-5 ajBaseButtonEnabled-2-2-6 aj-contained-button ajContainedButton-2-2-2 ajContainedButtonEnabled-2-2-3"
+    className="ajBaseButton-0-2-6 ajBaseButtonEnabled-0-2-7 aj-contained-button ajContainedButton-0-2-3 ajContainedButtonEnabled-0-2-4"
     onClick={[Function]}
+    ref={null}
   >
     <button
       disabled={false}

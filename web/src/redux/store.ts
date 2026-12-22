@@ -5,32 +5,21 @@
  * @since 5/1/2020
  */
 
-import { createBrowserHistory } from 'history';
-import { createStore, applyMiddleware, Store, Action, Middleware } from 'redux';
-import { routerMiddleware } from 'connected-react-router';
+import { legacy_createStore as createStore, applyMiddleware, Store, Action, Middleware } from 'redux';
 import { createLogger } from 'redux-logger';
-import thunkMiddleware, { ThunkAction } from 'redux-thunk';
+import { thunk, ThunkAction } from 'redux-thunk';
 import reducer from './modules/reducers';
 import { RootState } from './types';
 
-export const history = createBrowserHistory();
-
 export default function configureStore(): Store {
-  const middleware: Middleware[] = [routerMiddleware(history), thunkMiddleware];
+  const middleware: Middleware[] = [thunk];
 
   // The logger prints the whole state, so it is only for development.
   if (process.env.NODE_ENV !== 'production') {
     middleware.push(createLogger());
   }
 
-  const createStoreWithMiddleware = applyMiddleware(...middleware)(createStore);
-  const store = createStoreWithMiddleware(reducer(history));
-
-  if (process.env.NODE_ENV !== 'production' && module.hot) {
-    module.hot.accept('./modules/reducers', () => store.replaceReducer(reducer));
-  }
-
-  return store;
+  return createStore(reducer, applyMiddleware(...middleware));
 }
 
 export type AppThunk<ReturnType = void, State = RootState> = ThunkAction<ReturnType, State, unknown, Action<string>>;

@@ -1,8 +1,8 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Flair Snapshot Tests renders correctly 1`] = `
 <div
-  className="flair-0-1-1 flairList"
+  className="flair-0-2-1 flairList"
 >
   <p
     data-cypress="flair"

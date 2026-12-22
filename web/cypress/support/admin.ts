@@ -5,19 +5,11 @@
  */
 
 Cypress.Commands.add('andyAdminMemberships', () => {
-  const userGroupsAndyRoute = cy.route({
-    method: 'GET',
-    url: '**/api/v2/users/groups/andy',
-    response: '@userGroupsAndyAdmin'
-  });
+  cy.intercept('GET', '**/api/v2/users/groups/andy', { fixture: 'api/users/groups/get/andyAdmin.json' }).as(
+    'userGroupsAndyRoute'
+  );
 
-  userGroupsAndyRoute.as('userGroupsAndyRoute');
-
-  const userMembershipsAndyRoute = cy.route({
-    method: 'GET',
-    url: '**/api/v2/users/memberships/andy',
-    response: '@userMembershipsAndyAdmin'
-  });
-
-  userMembershipsAndyRoute.as('userMembershipsAndyAdminRoute');
+  cy.intercept('GET', '**/api/v2/users/memberships/andy', { fixture: 'api/users/memberships/get/andyAdmin.json' }).as(
+    'userMembershipsAndyAdminRoute'
+  );
 });

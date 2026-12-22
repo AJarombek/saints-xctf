@@ -5,12 +5,12 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import { Provider } from 'react-redux';
 import { Store } from 'redux';
 import { emptyStore } from '../../test-utils/storeMocks';
 import configureStore from 'redux-mock-store';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import UploadProfilePicture from '../../../src/components/profile/UploadProfilePicture';
 import { andy } from '../../test-utils/userMocks';
 
@@ -27,7 +27,7 @@ describe('UploadProfilePicture Snapshot Tests', () => {
     const tree = renderer
       .create(
         <Provider store={store}>
-          <UploadProfilePicture user={andy} profilePictureUrl="picture.png" setPictureChangesMade={null} />
+          <UploadProfilePicture user={andy} profilePictureUrl="picture.png" setPictureChangesMade={jest.fn()} />
         </Provider>
       )
       .toJSON();

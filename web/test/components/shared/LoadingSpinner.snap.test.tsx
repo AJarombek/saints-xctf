@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 import LoadingSpinner from '../../../src/components/shared/LoadingSpinner';
 
 describe('LoadingSpinner Snapshot Tests', () => {

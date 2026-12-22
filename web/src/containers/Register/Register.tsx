@@ -7,7 +7,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
-import queryString from 'query-string';
 
 import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
@@ -33,10 +32,10 @@ const Register: React.FunctionComponent<Props> = () => {
   // In the development environment, stages can be skipped by adding the 'stage' query parameter
   // to the URL.
   if (process.env.NODE_ENV === 'local') {
-    const parsed = queryString.parse(location.search);
+    const urlStage = new URLSearchParams(location.search).get('stage');
 
-    if (parsed.stage) {
-      setStage(+parsed.stage);
+    if (urlStage) {
+      setStage(+urlStage);
     }
   }
 

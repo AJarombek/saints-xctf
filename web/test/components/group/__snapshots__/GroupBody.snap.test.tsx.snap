@@ -1,16 +1,16 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`GroupBody Snapshot Tests renders correctly 1`] = `
 <div
-  className="groupBody-0-1-1"
+  className="groupBody-0-2-1"
 >
   <aside>
     <div>
       <div
-        className="container-0-1-7 pictureTitleContainer"
+        className="container-0-2-7 pictureTitleContainer"
       >
         <figure
-          className="picture-0-1-8"
+          className="picture-0-2-8"
         >
           <img
             alt=""
@@ -18,70 +18,72 @@ exports[`GroupBody Snapshot Tests renders correctly 1`] = `
           />
         </figure>
         <h5
-          className="title-0-1-9"
+          className="title-0-2-9"
           data-cypress="pictureTitle"
         >
           Alumni
         </h5>
         <div
-          className="subTitle-0-1-10"
+          className="subTitle-0-2-10"
           data-cypress="pictureSubTitle"
         >
           Members: 0
         </div>
       </div>
       <div
-        className="membershipTagContainer-0-1-4"
+        className="membershipTagContainer-0-2-4"
         data-cypress="groupMembershipTag"
       >
         <div
-          className="ajTag-2-2-1 ajTag-d0-2-2-2 aj-tag membershipTag-0-1-5 membershipTag-d0-0-1-6"
+          className="ajTag-0-2-11 ajTag-d0-0-2-12 aj-tag membershipTag-0-2-5 membershipTag-d0-0-2-6"
         >
           Non-Member
         </div>
       </div>
     </div>
     <div
-      className="tabs-0-1-11 tabs"
+      className="tabs-0-2-13 tabs"
     >
       <p
-        className="tab-0-1-12 currentTab-0-1-13"
+        className="tab-0-2-14 currentTab-0-2-15"
         onClick={[Function]}
       >
         Exercise Logs
       </p>
       <p
-        className="tab-0-1-12"
+        className="tab-0-2-14"
         onClick={[Function]}
       >
         Members
       </p>
       <p
-        className="tab-0-1-12"
+        className="tab-0-2-14"
         onClick={[Function]}
       >
         Leaderboard
       </p>
       <p
-        className="tab-0-1-12"
+        className="tab-0-2-14"
         onClick={[Function]}
       >
         Details
       </p>
     </div>
     <div
-      className="mobileTabs-0-1-2"
+      className="mobileTabs-0-2-2"
     >
       <div
-        className="aj-select ajSelect-2-2-3 aj-select-closed select-0-1-3"
+        className="aj-select ajSelect-0-2-16 aj-select-closed select-0-2-3"
       >
         <div
-          className="ajSelectLabel-2-2-5"
+          className="ajSelectLabel-0-2-18"
           onClick={[Function]}
         >
-          <div />
+          <div>
+            Exercise Logs
+          </div>
           <div
-            className="ajSelectArrow-2-2-4"
+            className="ajSelectArrow-0-2-17"
           >
             C
           </div>
@@ -91,33 +93,33 @@ exports[`GroupBody Snapshot Tests renders correctly 1`] = `
   </aside>
   <section>
     <div
-      className="logFeed-0-1-14"
+      className="logFeed-0-2-21"
       id="logFeed"
     >
       <div
-        className="loading-0-1-15"
+        className="loading-0-2-22"
       >
         <div
-          className="aj-loading-dots container-2-2-8"
+          className="aj-loading-dots container-0-2-23"
         >
           <div
-            className="aj-loading-circle circle-2-2-9 first-2-2-10"
+            className="aj-loading-circle circle-0-2-24 first-0-2-25"
           />
           <div
-            className="aj-loading-circle circle-2-2-9 second-2-2-11"
+            className="aj-loading-circle circle-0-2-24 second-0-2-26"
           />
           <div
-            className="aj-loading-circle circle-2-2-9 third-2-2-12"
+            className="aj-loading-circle circle-0-2-24 third-0-2-27"
           />
         </div>
       </div>
     </div>
     <div
-      className="paginationBar-0-1-16"
+      className="paginationBar-0-2-29"
       id="paginationBar"
     >
       <div
-        className="page-0-1-17 currentPage-0-1-19"
+        className="page-0-2-30 currentPage-0-2-32"
       >
         1
       </div>

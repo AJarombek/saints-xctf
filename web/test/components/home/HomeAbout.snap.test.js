@@ -6,7 +6,7 @@
 
 import React from 'react';
 import HomeAbout from '../../../src/components/home/HomeAbout';
-import renderer from 'react-test-renderer';
+import renderer from '../../test-utils/renderer';
 
 it('renders correctly', () => {
   const tree = renderer.create(<HomeAbout />).toJSON();

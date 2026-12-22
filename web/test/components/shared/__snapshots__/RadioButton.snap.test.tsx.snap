@@ -1,60 +1,62 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`RadioButton Snapshot Tests renders correctly 1`] = `
-Array [
+[
   <div
-    className="radio-0-1-1 customClass1"
+    className="radio-0-2-1 customClass1"
     data-cypress="radioButton"
   >
     <label>
       <div
-        className="inputWrapper-0-1-2"
+        className="inputWrapper-0-2-2"
       >
         <input
-          className="input-0-1-3"
+          className="input-0-2-3"
           defaultChecked={true}
           id="sunday"
           name="weekStart"
           onChange={[Function]}
+          ref={null}
           type="radio"
           value="sunday"
         />
         <div
-          className="customRadio-0-1-4"
+          className="customRadio-0-2-4"
           data-cypress="customRadio"
         />
       </div>
       <div
-        className="customLabel-0-1-5 radioButtonLabel"
+        className="customLabel-0-2-5 radioButtonLabel"
       >
         Sunday
       </div>
     </label>
   </div>,
   <div
-    className="radio-0-1-1 customClass2"
+    className="radio-0-2-1 customClass2"
     data-cypress="radioButton"
   >
     <label>
       <div
-        className="inputWrapper-0-1-2"
+        className="inputWrapper-0-2-2"
       >
         <input
-          className="input-0-1-3"
+          className="input-0-2-3"
           defaultChecked={false}
           id="monday"
           name="weekStart"
           onChange={[Function]}
+          ref={null}
           type="radio"
           value="monday"
         />
         <div
-          className="customRadio-0-1-4"
+          className="customRadio-0-2-4"
           data-cypress="customRadio"
         />
       </div>
       <div
-        className="customLabel-0-1-5 radioButtonLabel"
+        className="customLabel-0-2-5 radioButtonLabel"
       >
         Monday
       </div>

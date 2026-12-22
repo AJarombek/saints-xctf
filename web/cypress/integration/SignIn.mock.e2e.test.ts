@@ -18,15 +18,7 @@ describe('Sign In Mock E2E Tests', () => {
     cy.get('.sxctf-image-input input[name="username"]').type('invalid_username');
     cy.get('.sxctf-image-input input[name="password"]').type('invalid_password');
 
-    cy.fixture('auth/token/invalid_user.json').as('invalidUserAuthToken');
-
-    const invalidUserAuthTokenRoute = cy.route({
-      method: 'POST',
-      url: '**/auth/token',
-      response: '@invalidUserAuthToken'
-    });
-
-    invalidUserAuthTokenRoute.as('invalidUserAuthTokenRoute');
+    cy.intercept('POST', '**/auth/token', { fixture: 'auth/token/invalid_user.json' }).as('invalidUserAuthTokenRoute');
 
     cy.get('.aj-contained-button').contains('Sign In').click();
     cy.wait('@invalidUserAuthTokenRoute');
@@ -45,17 +37,10 @@ describe('Sign In Mock E2E Tests', () => {
     cy.getDataCy('image-input-password').find('.status.failure').should('exist');
 
     // Valid username and password
-    cy.fixture('auth/token/andy.json').as('andyAuthToken');
 
-    const andyAuthTokenRoute = cy.route({
-      method: 'POST',
-      url: '**/auth/token',
-      response: '@andyAuthToken'
-    });
+    cy.intercept('POST', '**/auth/token', { fixture: 'auth/token/andy.json' }).as('andyAuthTokenRoute');
 
-    andyAuthTokenRoute.as('andyAuthTokenRoute');
-
-    cy.get('.sxctf-image-input input[name="password"]').clear().type(Cypress.env('SXCTF_PASSWORD'));
+    cy.env(['SXCTF_PASSWORD']).then(({ SXCTF_PASSWORD }) => cy.get('.sxctf-image-input input[name="password"]').clear().type(SXCTF_PASSWORD));
     cy.get('.aj-contained-button').contains('Sign In').click();
     cy.wait('@andyAuthTokenRoute');
     cy.wait('@userAndyRoute');

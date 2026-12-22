@@ -1,0 +1,7 @@
+.idea
+__pycache__
+**/local-db.sql
+venv/*
+api/src/tmp/*
+api/src/credentials
+infra/docker-compose/logs

@@ -1,0 +1,37 @@
+# Docker Compose configuration for the API.  Simulates the setup of the application in production.
+# Author: Andrew Jarombek
+# Date: 9/20/2020
+
+version: '3.7'
+services:
+  saints-xctf-api-flask:
+    domainname: saints-xctf-api-flask
+    build:
+      context: ../../api/src/
+      dockerfile: api.flask.dockerfile
+      network: host
+    environment:
+      - FLASK_ENV=${FLASK_ENV}
+      - ENV=${ENV}
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_SHARED_CREDENTIALS_FILE=.aws/credentials
+    networks:
+      - saints-xctf-api-net
+    volumes:
+      - ./logs:/logs
+  saints-xctf-api:
+    domainname: saints-xctf-api
+    build:
+      context: ../../api/src/
+      dockerfile: api.nginx.dockerfile
+      network: host
+    ports:
+      - 5002:80
+    networks:
+      - saints-xctf-api-net
+    depends_on:
+      - saints-xctf-api-flask
+
+networks:
+  saints-xctf-api-net:
+    driver: bridge

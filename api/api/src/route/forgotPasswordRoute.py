@@ -6,15 +6,14 @@ Date: 7/4/2019
 """
 
 from datetime import datetime, timedelta
-import asyncio
 
 from flask import Blueprint, request, jsonify, Response, current_app, abort
 from flasgger import swag_from
 from sqlalchemy.engine.cursor import ResultProxy
-import aiohttp
 
 from decorators import auth_required, GET
 from utils.codes import generate_code
+from utils.emails import send_forgot_password_email
 from utils.jwt import get_claims
 from dao.forgotPasswordDao import ForgotPasswordDao
 from dao.userDao import UserDao
@@ -205,26 +204,8 @@ def forgot_password_post(username) -> Response:
     if forgot_password_inserted:
         new_forgot_password = ForgotPasswordDao.get_forgot_password_code(code)
 
-        async def send_forgot_password_email():
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    url=f"{current_app.config['FUNCTION_URL']}/email/forgot-password",
-                    json={
-                        "to": user.email,
-                        "code": new_forgot_password.forgot_code,
-                        "username": user.username,
-                        "firstName": user.first,
-                        "lastName": user.last,
-                    },
-                ) as response:
-                    response_body = await response.json()
-                    if not response_body.get("result"):
-                        current_app.logger.error(
-                            "Failed to send the activation code to the user"
-                        )
-                        abort(424)
-
-        asyncio.run(send_forgot_password_email())
+        if not send_forgot_password_email(user, new_forgot_password.forgot_code):
+            abort(424)
 
         response = jsonify({"self": f"/v2/forgot_password/{username}", "created": True})
         response.status_code = 201

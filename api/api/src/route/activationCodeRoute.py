@@ -23,6 +23,7 @@ from flasgger import swag_from
 from decorators import auth_required
 from utils.jwt import get_claims
 from utils.codes import generate_code
+from utils.emails import send_activation_code_email
 from dao.activationCodeDao import ActivationCodeDao
 from model.Code import Code
 from model.CodeData import CodeData
@@ -183,11 +184,15 @@ def activation_code_post() -> Response:
             code=code_to_add.activation_code
         )
         code_added_dict: dict = CodeData(code_added).__dict__
+        emailed = send_activation_code_email(
+            code_added.email, code_added.activation_code
+        )
 
         response = jsonify(
             {
                 "self": "/v2/activation_code",
                 "added": True,
+                "emailed": emailed,
                 "activation_code": code_added_dict,
             }
         )

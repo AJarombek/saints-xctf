@@ -99,6 +99,7 @@ updates:
       - "/infrastructure/database-backup/env/prod"
       - "/infrastructure/database-client-ecs"
       - "/infrastructure/database-deployment"
+      - "/infrastructure/database-snapshot/env/all"
       - "/infrastructure/database/env/prod"
       - "/infrastructure/ecs"
       - "/infrastructure/iam-github-terraform"

@@ -122,6 +122,15 @@ resource "aws_security_group" "ecs_sg" {
   }
 }
 
+resource "aws_vpc_security_group_ingress_rule" "database" {
+  security_group_id            = one(data.aws_db_instance.database.vpc_security_groups)
+  description                  = "MySQL from the database client"
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  referenced_security_group_id = aws_security_group.ecs_sg.id
+}
+
 # Application Load Balancer
 resource "aws_lb" "database_client_alb" {
   name               = "saints-xctf-db-client-alb"

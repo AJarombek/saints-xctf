@@ -1,5 +1,5 @@
 /**
- * Infrastructure needed in the SaintsXCTF VPC for the lambda backup function to work.
+ * Infrastructure needed in the SaintsXCTF VPC for Lambda functions to reach AWS services.
  * Author: Andrew Jarombek
  * Date: 9/1/2019
  */
@@ -30,12 +30,6 @@ data "aws_subnet" "application-vpc-public-subnet-1" {
   }
 }
 
-data "aws_route_table" "saints-xctf-com-route-table-public" {
-  tags = {
-    Name = "application-vpc-public-subnet-rt"
-  }
-}
-
 #----------------------------------
 # SaintsXCTF VPC Endpoint Resources
 #----------------------------------
@@ -52,16 +46,6 @@ resource "aws_vpc_endpoint" "saints-xctf-secrets-manager-vpc-endpoint" {
 
   security_group_ids  = [module.vpc-endpoint-security-group.security_group_id[0]]
   private_dns_enabled = true
-}
-
-resource "aws_vpc_endpoint" "saints-xctf-s3-vpc-endpoint" {
-  vpc_id            = data.aws_vpc.application-vpc.id
-  service_name      = "com.amazonaws.us-east-1.s3"
-  vpc_endpoint_type = "Gateway"
-
-  route_table_ids = [
-    data.aws_route_table.saints-xctf-com-route-table-public.id
-  ]
 }
 
 module "vpc-endpoint-security-group" {

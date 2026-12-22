@@ -5,7 +5,6 @@ secret/cred.sh
 **/saints-xctf-backup.sql
 web-app/env/dev/contents/*
 web-app/env/prod/contents/*
-database-snapshot/modules/lambda/dist
 **/__pycache__/*
 venv/*
 *.zip

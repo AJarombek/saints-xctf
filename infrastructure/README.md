@@ -40,7 +40,7 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `database-backup`        | S3 buckets for storing RDS database backups.                                  |
 | `database-client-ecs`    | MySQL database client for access to the RDS database from a web GUI.          |
 | `database-deployment`    | ECS task and GitHub Actions role for deploying SQL scripts to RDS.            |
-| `database-snapshot`      | Lambda functions for creating backups and restoring RDS databases.            |
+| `database-snapshot`      | VPC endpoint that Lambda functions use to reach Secrets Manager.              |
 | `ecs`                    | ECS clusters and services and their corresponding load balancers.             |
 | `iam`                    | IAM policies used in the SaintsXCTF VPC.                                      |
 | `modules`                | Reusable Terraform modules, formerly in the `cloud-modules` repository.       |

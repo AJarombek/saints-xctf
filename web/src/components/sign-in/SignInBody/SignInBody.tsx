@@ -46,7 +46,6 @@ const SignInBody: React.FunctionComponent<Props> = ({ isFetching, status }) => {
   useEffect(() => {
     let message;
     switch (status) {
-      case 'INVALID PASSWORD':
       case 'INVALID USER':
         message = 'Invalid username and password combination.';
         setErrorStatus(message);

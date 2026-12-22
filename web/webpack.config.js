@@ -71,7 +71,8 @@ const config = (env, publicPath) => merge([
     plugins: [
       new HtmlWebPackPlugin({
         template: './src/index.html',
-        filename: 'index.html'
+        filename: 'index.html',
+        hash: true
       }),
       new webpack.DefinePlugin({
         'process.env.NODE_ENV': env

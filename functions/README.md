@@ -20,6 +20,7 @@ yarn
 
 | Directory Name               | Description                                                                       |
 |------------------------------|-----------------------------------------------------------------------------------|
+| `aws-lambda-emails`          | Module the email functions use to send emails, formerly its own repository.       |
 | `forgot-password`            | AWS Lambda function for sending a forgot password email.                          |
 | `report`                     | AWS Lambda function for sending me an email with a user's report/feedback.        |
 | `send-authentication`        | AWS Lambda function for sending an authentication code email to a new user.       |

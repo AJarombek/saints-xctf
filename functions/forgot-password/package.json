@@ -11,7 +11,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "aws-lambda-emails": "git://github.com/ajarombek/aws-lambda-emails.git#v1.0.0"
+    "aws-lambda-emails": "file:../aws-lambda-emails"
   },
   "devDependencies": {
     "aws-sdk": "^2.797.0"

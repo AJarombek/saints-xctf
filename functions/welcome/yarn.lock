@@ -41,9 +41,8 @@ asynckit@^0.4.0:
   resolved "https://registry.yarnpkg.com/asynckit/-/asynckit-0.4.0.tgz#c79ed97f7f34cb8f2ba1bc9790bcc366474b4b79"
   integrity sha1-x57Zf380y48robyXkLzDZkdLS3k=
 
-"aws-lambda-emails@git://github.com/ajarombek/aws-lambda-emails.git#v1.0.0":
+"aws-lambda-emails@file:../aws-lambda-emails":
   version "1.0.0"
-  resolved "git://github.com/ajarombek/aws-lambda-emails.git#984bbe45f84e67a5d8a0d2f48eb6ec49d24f7644"
   dependencies:
     aws-sdk "^2.254.1"
     juice "^4.3.1"

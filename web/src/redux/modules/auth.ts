@@ -626,7 +626,8 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
 
       const { result: token } = authResponse.data;
 
-      if (!token) {
+      // For a wrong username or password, the result is the text '{}' instead of a token.
+      if (token?.split('.').length !== 3) {
         dispatch(signInFailure('INVALID USER'));
         return;
       }

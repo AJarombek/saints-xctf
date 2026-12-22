@@ -1,5 +1,5 @@
 /**
- * IAM infrastructure for GitHub Actions Terraform deployments.
+ * IAM roles for GitHub Actions.  This stack is applied by hand, so that no workflow can change its own permissions.
  * Author: Andrew Jarombek
  * Date: 6/23/2026
  */
@@ -9,10 +9,13 @@ provider "aws" {
 }
 
 terraform {
-  required_version = ">= 1.12"
+  required_version = "~> 1.14.5"
 
   required_providers {
-    aws = "~> 6.2.0"
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
   }
 
   backend "s3" {
@@ -30,30 +33,152 @@ data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-resource "aws_iam_role" "github_terraform" {
-  name = "saints-xctf-github-terraform"
+locals {
+  account_id = data.aws_caller_identity.current.account_id
 
-  assume_role_policy = jsonencode({
+  # GitHub immutable subject: owner and repository IDs, so a recreated repository with the same name can't assume a role.
+  repository = "repo:AJarombek@12420525/saints-xctf@1507511278"
+
+  # The workflow runs that can assume each role.
+  subjects = {
+    tests     = ["${local.repository}:pull_request", "${local.repository}:ref:refs/heads/main"]
+    images    = ["${local.repository}:ref:refs/heads/main"]
+    terraform = ["${local.repository}:environment:production"]
+  }
+}
+
+data "aws_iam_policy_document" "github_trust" {
+  for_each = local.subjects
+
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = each.value
+    }
+  }
+}
+
+#------------------------------------
+# Role for the AWS tests (read only)
+#------------------------------------
+
+resource "aws_iam_role" "github_tests" {
+  name               = "saints-xctf-github-tests"
+  description        = "Read the configuration of AWS resources in tests that run on GitHub Actions"
+  assume_role_policy = data.aws_iam_policy_document.github_trust["tests"].json
+}
+
+resource "aws_iam_role_policy" "github_tests" {
+  name = "read-configuration"
+  role = aws_iam_role.github_tests.id
+
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Effect = "Allow"
-        Principal = {
-          Federated = data.aws_iam_openid_connect_provider.github.arn
-        }
-        Action = "sts:AssumeRoleWithWebIdentity"
-        Condition = {
-          StringEquals = {
-            "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          }
-          # GitHub immutable subject: owner and repository IDs, so a recreated repository with the same name can't assume the role.
-          StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:AJarombek@12420525/saints-xctf@1507511278:*"
-          }
-        }
+        Action = [
+          "acm:DescribeCertificate",
+          "acm:ListCertificates",
+          "apigateway:GET",
+          "autoscaling:Describe*",
+          "cloudfront:Get*",
+          "cloudfront:List*",
+          "ec2:Describe*",
+          "ecr:DescribeImages",
+          "ecr:DescribeRepositories",
+          "ecs:Describe*",
+          "ecs:List*",
+          "elasticloadbalancing:Describe*",
+          "events:DescribeRule",
+          "events:List*",
+          "iam:GetInstanceProfile",
+          "iam:GetRole",
+          "iam:ListAttachedRolePolicies",
+          "lambda:GetFunction",
+          "lambda:GetFunctionConfiguration",
+          "lambda:GetProvisionedConcurrencyConfig",
+          "lambda:List*",
+          "logs:DescribeLogGroups",
+          "rds:Describe*",
+          "route53:Get*",
+          "route53:List*",
+          "s3:GetBucketPolicy",
+          "s3:GetBucketPublicAccessBlock",
+          "s3:ListBucket",
+          "secretsmanager:DescribeSecret",
+          "synthetics:Describe*",
+          "synthetics:GetCanary"
+        ]
+        Resource = "*"
       }
     ]
   })
+}
+
+#----------------------------------
+# Role for pushing the API's images
+#----------------------------------
+
+resource "aws_iam_role" "github_images" {
+  name               = "saints-xctf-github-images"
+  description        = "Push Docker images of the API from GitHub Actions"
+  assume_role_policy = data.aws_iam_policy_document.github_trust["images"].json
+}
+
+resource "aws_iam_role_policy" "github_images" {
+  name = "push-images"
+  role = aws_iam_role.github_images.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:CompleteLayerUpload",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:InitiateLayerUpload",
+          "ecr:PutImage",
+          "ecr:UploadLayerPart"
+        ]
+        Resource = [
+          "arn:aws:ecr:us-east-1:${local.account_id}:repository/saints-xctf-api-flask",
+          "arn:aws:ecr:us-east-1:${local.account_id}:repository/saints-xctf-api-nginx"
+        ]
+      }
+    ]
+  })
+}
+
+#------------------------------------
+# Role for deployments with Terraform
+#------------------------------------
+
+resource "aws_iam_role" "github_terraform" {
+  name               = "saints-xctf-github-terraform"
+  assume_role_policy = data.aws_iam_policy_document.github_trust["terraform"].json
 }
 
 resource "aws_iam_policy" "terraform_backend" {
@@ -67,13 +192,17 @@ resource "aws_iam_policy" "terraform_backend" {
         Effect = "Allow"
         Action = [
           "s3:GetObject",
-          "s3:PutObject",
-          "s3:ListBucket"
+          "s3:PutObject"
         ]
         Resource = [
-          "arn:aws:s3:::andrew-jarombek-terraform-state",
-          "arn:aws:s3:::andrew-jarombek-terraform-state/*"
+          "arn:aws:s3:::andrew-jarombek-terraform-state/saints-xctf/*",
+          "arn:aws:s3:::andrew-jarombek-terraform-state/saints-xctf-infrastructure/*"
         ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:ListBucket"
+        Resource = "arn:aws:s3:::andrew-jarombek-terraform-state"
       },
       {
         Effect = "Allow"
@@ -83,7 +212,7 @@ resource "aws_iam_policy" "terraform_backend" {
           "dynamodb:DeleteItem",
           "dynamodb:UpdateItem"
         ]
-        Resource = "arn:aws:dynamodb:us-east-1:${data.aws_caller_identity.current.account_id}:table/terraform-locks"
+        Resource = "arn:aws:dynamodb:us-east-1:${local.account_id}:table/terraform-locks"
       }
     ]
   })
@@ -124,49 +253,64 @@ resource "aws_iam_policy" "terraform_services" {
           "iam:CreateServiceLinkedRole"
         ]
         Resource = [
-          "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/saints*",
-          "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/ecs*",
-          "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/saints*",
-          "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/aws-service-role/*"
+          "arn:aws:iam::${local.account_id}:role/saints*",
+          "arn:aws:iam::${local.account_id}:role/ecs*",
+          "arn:aws:iam::${local.account_id}:policy/saints*",
+          "arn:aws:iam::${local.account_id}:role/aws-service-role/*"
+        ]
+      },
+      # These roles and policies are only changed by hand.
+      {
+        Effect = "Deny"
+        NotAction = [
+          "iam:Get*",
+          "iam:List*"
+        ]
+        Resource = [
+          "arn:aws:iam::${local.account_id}:role/saints-xctf-github-*",
+          "arn:aws:iam::${local.account_id}:policy/saints-xctf-github-*",
+          "arn:aws:iam::${local.account_id}:policy/saints-xctf-terraform-backend-access"
         ]
       },
       {
         Effect = "Allow"
         Action = [
-          "acm:*",
-          "application-autoscaling:*",
-          "cloudwatch:*",
-          "dynamodb:*",
-          "ec2:*",
-          "ecr:*",
+          "acm:Describe*",
+          "acm:Get*",
+          "acm:List*",
+          "ec2:AuthorizeSecurityGroup*",
+          "ec2:CreateSecurityGroup",
+          "ec2:CreateTags",
+          "ec2:DeleteSecurityGroup",
+          "ec2:DeleteTags",
+          "ec2:Describe*",
+          "ec2:ModifySecurityGroupRules",
+          "ec2:RevokeSecurityGroup*",
+          "ec2:UpdateSecurityGroupRuleDescriptions*",
           "ecs:*",
-          "eks:*",
           "elasticloadbalancing:*",
-          "events:*",
-          "kms:*",
-          "logs:*",
-          "rds:*",
-          "route53:*",
-          "s3:*",
-          "secretsmanager:*",
-          "ssm:*"
+          "logs:CreateLogGroup",
+          "logs:DeleteLogGroup",
+          "logs:DeleteRetentionPolicy",
+          "logs:Describe*",
+          "logs:List*",
+          "logs:PutRetentionPolicy",
+          "logs:TagResource",
+          "logs:UntagResource",
+          "rds:Describe*",
+          "rds:List*",
+          "route53:ChangeResourceRecordSets",
+          "route53:Get*",
+          "route53:List*",
+          "secretsmanager:DescribeSecret",
+          "secretsmanager:GetResourcePolicy"
         ]
         Resource = "*"
       },
-      # Read-only access for the AWS tests to services that Terraform in CI doesn't manage.
       {
-        Effect = "Allow"
-        Action = [
-          "apigateway:GET",
-          "cloudfront:Get*",
-          "cloudfront:List*",
-          "lambda:Get*",
-          "lambda:List*",
-          "synthetics:Describe*",
-          "synthetics:Get*",
-          "synthetics:List*"
-        ]
-        Resource = "*"
+        Effect   = "Allow"
+        Action   = "s3:*"
+        Resource = "arn:aws:s3:::saints-xctf-database-deployment*"
       }
     ]
   })

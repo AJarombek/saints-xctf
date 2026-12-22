@@ -43,7 +43,7 @@ jobs:
         id: configure-aws-credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::739088120071:role/saints-xctf-github-terraform
+          role-to-assume: arn:aws:iam::739088120071:role/saints-xctf-github-images
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR

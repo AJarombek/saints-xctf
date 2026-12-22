@@ -11,7 +11,6 @@ on:
           - ecs
           - database-client-ecs
           - database-deployment
-          - iam-github-terraform
       action:
         description: 'Terraform action to perform'
         required: true
@@ -25,6 +24,9 @@ jobs:
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    # Only main can use this environment, and every run waits for approval.
+    environment: production
 
     permissions:
       id-token: write   # required for OIDC

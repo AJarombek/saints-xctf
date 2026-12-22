@@ -37,10 +37,12 @@ class TestSXCTFFn(unittest.TestCase):
 
         if self.prod_env:
             self.domain_name = "fn.saintsxctf.com"
+            self.api_url = "https://api.saintsxctf.com"
             self.api_name = "saints-xctf-com-fn"
             self.env = "prod"
         else:
             self.domain_name = "dev.fn.saintsxctf.com"
+            self.api_url = "https://dev.api.saintsxctf.com"
             self.api_name = "saints-xctf-com-fn-dev"
             self.env = "dev"
 
@@ -519,7 +521,7 @@ class TestSXCTFFn(unittest.TestCase):
             function_name=function_name,
             handler="index.handler",
             runtime="nodejs24.x",
-            env_vars={"ENV": env},
+            env_vars={"ENV": env, "API_URL": self.api_url},
         )
 
     @unittest.skipIf(
@@ -582,7 +584,7 @@ class TestSXCTFFn(unittest.TestCase):
             function_name=function_name,
             handler="index.handler",
             runtime="nodejs24.x",
-            env_vars={"ENV": env},
+            env_vars={"ENV": env, "API_URL": self.api_url},
         )
 
     @unittest.skipIf(

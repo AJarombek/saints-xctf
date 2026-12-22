@@ -2,6 +2,8 @@
  * HTTP Request for the uasset/signed-url/group REST endpoint
  * Author: Andrew Jarombek
  * Date: 8/20/2021
+ *
+ * The username comes from the verified token.  The token is used to look up whether the user is an admin of the group.
  *#
 
 #set($groupId = $input.json('$.groupId'))
@@ -9,5 +11,7 @@
 
 {
     "groupId": $groupId,
-    "contentType": $contentType
+    "contentType": $contentType,
+    "username": "$util.escapeJavaScript($context.authorizer.username)",
+    "token": "$util.escapeJavaScript($input.params('Authorization'))"
 }

@@ -91,7 +91,10 @@ def create_test_user(case: TestCase) -> str:
     :param case: Unittest test case from which to make assertions and access variables.
     :return: The username of the test user.
     """
-    request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+    random_username = f"andy{random_code()}"
+    email = f"{random_username}@example.com"
+
+    request_body = json.dumps({"email": email, "group_id": 1})
     response: Response = case.client.post(
         "/v2/activation_code/",
         data=request_body,
@@ -108,14 +111,13 @@ def create_test_user(case: TestCase) -> str:
     activation_code = activation_code_json.get("activation_code")
     case.assertEqual(6, len(activation_code_json.get("activation_code")))
     case.assertEqual(1, activation_code_json.get("group_id"))
-    case.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
+    case.assertEqual(email, activation_code_json.get("email"))
     case.assertIn("expiration_date", activation_code_json)
 
-    random_username = f"andy{random_code()}"
     request_body = json.dumps(
         {
             "username": random_username,
-            "email": "andrew@jarombek.com",
+            "email": email,
             "first": "Andrew",
             "last": "Jarombek",
             "password": "password",
@@ -162,7 +164,7 @@ def create_andy2_test_user(case: TestCase) -> None:
     )
 
     if response.status_code != 200:
-        request_body = json.dumps({"group_id": 1, "email": "andrew@jarombek.com"})
+        request_body = json.dumps({"group_id": 1, "email": "andy2@example.com"})
         response: Response = case.client.post(
             "/v2/activation_code/",
             data=request_body,
@@ -183,7 +185,7 @@ def create_andy2_test_user(case: TestCase) -> None:
         request_body = json.dumps(
             {
                 "username": "andy2",
-                "email": "andrew@jarombek.com",
+                "email": "andy2@example.com",
                 "first": "Andrew",
                 "last": "Jarombek",
                 "password": "B0unDTw0",

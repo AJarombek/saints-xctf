@@ -57,13 +57,15 @@ parameters:
           type: string
           description: Day that marks the start of a week for the user.  Options are 'sunday' or 'monday'.
 responses:
-  200:
+  201:
     description: Successfully created a new user.
   400:
-    description: The request body isn't populated, required fields are missing, the activation code is invalid or expired, or the username, password, or email are invalid.
+    description: The request body isn't populated, required fields are missing, the activation code is invalid, expired or was created for another email, or the username, password, or email are invalid.
   401:
     $ref: '#/components/responses/UnauthorizedError'
   403:
     $ref: '#/components/responses/ForbiddenError'
+  409:
+    description: A user already exists with this username or email.
   500:
     description: Failed to create a user.

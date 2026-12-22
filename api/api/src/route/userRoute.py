@@ -36,17 +36,16 @@ from dao.flairDao import FlairDao
 from dao.notificationDao import NotificationDao
 from dao.logDao import LogDao
 from dao.teamMemberDao import TeamMemberDao
-from dao.codeDao import CodeDao
-from dao.activationCodeDao import ActivationCodeDao
-from dao.teamDao import TeamDao
-from model.Code import Code
+from dao.registrationDao import (
+    AccountExistsError,
+    InvalidActivationCodeError,
+    RegistrationDao,
+)
 from model.FlairData import FlairData
 from model.Flair import Flair
 from model.User import User
 from model.UserData import UserData
 from model.ForgotPassword import ForgotPassword
-from model.Team import Team
-from model.Group import Group
 
 user_route = Blueprint("user_route", __name__, url_prefix="/v2/users")
 
@@ -353,20 +352,21 @@ def user_post() -> Response:
     """
     user_data: dict = request.get_json(silent=True)
 
-    def create_validation_error_response(message: str):
+    def create_error_response(message: str, status_code: int = 400) -> Response:
         """
-        Reusable 400 HTTP error response for the users POST request.
+        Reusable HTTP error response for the users POST request.
         :param message: Message sent in the response JSON's 'error' field.
+        :param status_code: HTTP status code of the response.
         :return: An HTTP response object.
         """
         error_response = jsonify(
             {"self": "/v2/users", "added": False, "user": None, "error": message}
         )
-        error_response.status_code = 400
+        error_response.status_code = status_code
         return error_response
 
     if user_data is None:
-        return create_validation_error_response("The request body isn't populated.")
+        return create_error_response("The request body isn't populated.")
 
     user_to_add = User(user_data)
 
@@ -378,19 +378,17 @@ def user_post() -> Response:
         user_to_add.activation_code,
         user_to_add.email,
     ]:
-        return create_validation_error_response(
+        return create_error_response(
             "'username', 'first', 'last', 'email', 'password', and 'activation_code' are required fields"
         )
 
     if len(user_to_add.password) < 6:
-        return create_validation_error_response(
-            "Password must contain at least 6 characters."
-        )
+        return create_error_response("Password must contain at least 6 characters.")
 
     username_pattern = re.compile("^[a-zA-Z0-9]+$")
 
     if not username_pattern.match(user_to_add.username):
-        return create_validation_error_response(
+        return create_error_response(
             "Username can only contain Roman characters and numbers."
         )
 
@@ -399,91 +397,57 @@ def user_post() -> Response:
     )
 
     if not email_pattern.match(user_to_add.email):
-        return create_validation_error_response("The email address is invalid.")
+        return create_error_response("The email address is invalid.")
 
     # Passwords must be hashed before stored in the database
     password = user_to_add.password
     hashed_password = flask_bcrypt.generate_password_hash(password).decode("utf-8")
     user_to_add.password = hashed_password
 
-    activation_code_count = CodeDao.get_code_count(
-        activation_code=user_to_add.activation_code
-    )
+    now = datetime.now()
+    user_to_add.member_since = now.date()
+    user_to_add.created_date = now
+    user_to_add.last_signin = now
+    user_to_add.created_app = "saints-xctf-api"
+    user_to_add.created_user = None
+    user_to_add.modified_date = None
+    user_to_add.modified_app = None
+    user_to_add.modified_user = None
+    user_to_add.deleted_date = None
+    user_to_add.deleted_app = None
+    user_to_add.deleted_user = None
+    user_to_add.deleted = False
+    username = user_to_add.username
 
-    if activation_code_count == 1:
-        now = datetime.now()
-        user_to_add.member_since = now.date()
-        user_to_add.created_date = now
-        user_to_add.last_signin = now
-        user_to_add.created_app = "saints-xctf-api"
-        user_to_add.created_user = None
-        user_to_add.modified_date = None
-        user_to_add.modified_app = None
-        user_to_add.modified_user = None
-        user_to_add.deleted_date = None
-        user_to_add.deleted_app = None
-        user_to_add.deleted_user = None
-        user_to_add.deleted = False
-
-        # First, add the user since its activation code is valid.
-        UserDao.add_user(user_to_add)
-
-        # Second, set the initial team and group for the user.
-        code: Code = ActivationCodeDao.get_activation_code(user_to_add.activation_code)
-
-        initial_group_id = int(code.group_id)
-        initial_group: Group = GroupDao.get_group_by_id(initial_group_id)
-        initial_team: Team = TeamDao.get_team_by_group_id(initial_group_id)
-
-        TeamMemberDao.set_initial_membership(
-            username=user_to_add.username,
-            team_name=initial_team.name,
-            group_id=initial_group_id,
-            group_name=initial_group.group_name,
+    try:
+        RegistrationDao.register_user(user_to_add)
+    except InvalidActivationCodeError:
+        current_app.logger.info("Failed to create new User: Invalid activation code.")
+        return create_error_response("The activation code is invalid or expired.")
+    except AccountExistsError:
+        current_app.logger.info("Failed to create new User: The account exists.")
+        return create_error_response(
+            "A user already exists with this username or email.", status_code=409
+        )
+    except SQLAlchemyError as error:
+        current_app.logger.error("Failed to create new User: Database error.")
+        current_app.logger.error(error.args)
+        return create_error_response(
+            "An unexpected error occurred creating the user.", status_code=500
         )
 
-        # Third, remove the activation code so it cant be used again.
-        CodeDao.remove_code(code)
+    added_user = UserDao.get_user_by_username(username)
+    send_welcome_email(added_user)
 
-        added_user = UserDao.get_user_by_username(user_to_add.username)
-
-        if added_user is None:
-            response = jsonify(
-                {
-                    "self": "/v2/users",
-                    "added": False,
-                    "user": None,
-                    "error": "An unexpected error occurred creating the user.",
-                }
-            )
-            response.status_code = 500
-            return response
-
-        send_welcome_email(added_user)
-
-        response = jsonify(
-            {
-                "self": "/v2/users",
-                "added": True,
-                "user": UserData(added_user, include_private=True).__dict__,
-                "new_user": f"/v2/users/{added_user.username}",
-            }
-        )
-        response.status_code = 201
-        return response
-
-    current_app.logger.error(
-        "Failed to create new User: The Activation Code does not exist."
-    )
     response = jsonify(
         {
             "self": "/v2/users",
-            "added": False,
-            "user": None,
-            "error": "The activation code is invalid or expired.",
+            "added": True,
+            "user": UserData(added_user, include_private=True).__dict__,
+            "new_user": f"/v2/users/{username}",
         }
     )
-    response.status_code = 400
+    response.status_code = 201
     return response
 
 

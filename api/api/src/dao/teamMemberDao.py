@@ -83,16 +83,15 @@ class TeamMemberDao:
         )
 
     @staticmethod
-    def set_initial_membership(
+    def add_initial_membership(
         username: str, team_name: str, group_id: int, group_name: str
-    ) -> bool:
+    ) -> None:
         """
-        Set the team and group memberships for a new user when they join SaintsXCTF.
+        Add the team and group memberships of a new user to the current transaction.  The caller commits them.
         :param username: Unique identifier for the new user.
         :param team_name: Unique name of a team.
         :param group_id: Unique id of a group.
         :param group_name: Unique name of a group within a team.
-        :return: Whether or not the team and group memberships were successfully created.
         """
         team_membership = TeamMember(
             {
@@ -126,8 +125,6 @@ class TeamMemberDao:
 
         # pylint: disable=no-member
         db.session.add(group_membership)
-
-        return BasicDao.safe_commit()
 
     @staticmethod
     def accept_user_team_membership(

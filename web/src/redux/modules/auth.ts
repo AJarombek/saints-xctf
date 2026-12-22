@@ -9,7 +9,6 @@ import moment from 'moment';
 import { AuthState, User } from '../types';
 import { Dispatch } from 'redux';
 import { auth } from '../../datasources/authRequest';
-import { fn } from '../../datasources/fnRequest';
 import { AppThunk } from '../store';
 import { AxiosError } from 'axios';
 
@@ -28,9 +27,6 @@ const SET_USER_FROM_STORAGE = 'saints-xctf-web/auth/SET_USER_FROM_STORAGE';
 const POST_ACTIVATION_CODE_REQUEST = 'saints-xctf-web/auth/POST_ACTIVATION_CODE_REQUEST';
 const POST_ACTIVATION_CODE_FAILURE = 'saints-xctf-web/auth/POST_ACTIVATION_CODE_FAILURE';
 const POST_ACTIVATION_CODE_SUCCESS = 'saints-xctf-web/auth/POST_ACTIVATION_CODE_SUCCESS';
-const ACTIVATION_CODE_EMAIL_REQUEST = 'saints-xctf-web/auth/ACTIVATION_CODE_EMAIL_REQUEST';
-const ACTIVATION_CODE_EMAIL_FAILURE = 'saints-xctf-web/auth/ACTIVATION_CODE_EMAIL_FAILURE';
-const ACTIVATION_CODE_EMAIL_SUCCESS = 'saints-xctf-web/auth/ACTIVATION_CODE_EMAIL_SUCCESS';
 const CHANGE_USER_PASSWORD_REQUEST = 'saints-xctf-web/auth/CHANGE_USER_PASSWORD_REQUEST';
 const CHANGE_USER_PASSWORD_FAILURE = 'saints-xctf-web/auth/CHANGE_USER_PASSWORD_FAILURE';
 const CHANGE_USER_PASSWORD_SUCCESS = 'saints-xctf-web/auth/CHANGE_USER_PASSWORD_SUCCESS';
@@ -114,25 +110,6 @@ interface PostActivationCodeFailureAction {
   serverError: string;
 }
 
-interface ActivationCodeEmailRequestAction {
-  type: typeof ACTIVATION_CODE_EMAIL_REQUEST;
-  email: string;
-  code: string;
-}
-
-interface ActivationCodeEmailSuccessAction {
-  type: typeof ACTIVATION_CODE_EMAIL_SUCCESS;
-  email: string;
-  code: string;
-}
-
-interface ActivationCodeEmailFailureAction {
-  type: typeof ACTIVATION_CODE_EMAIL_FAILURE;
-  email: string;
-  code: string;
-  serverError: string;
-}
-
 interface ChangeUserPasswordRequestAction {
   type: typeof CHANGE_USER_PASSWORD_REQUEST;
   username: string;
@@ -164,9 +141,6 @@ type AuthActionTypes =
   | PostActivationCodeRequestAction
   | PostActivationCodeSuccessAction
   | PostActivationCodeFailureAction
-  | ActivationCodeEmailRequestAction
-  | ActivationCodeEmailSuccessAction
-  | ActivationCodeEmailFailureAction
   | ChangeUserPasswordRequestAction
   | ChangeUserPasswordSuccessAction
   | ChangeUserPasswordFailureAction;
@@ -176,7 +150,6 @@ const initialState: AuthState = {
   auth: {},
   user: {},
   createActivationCode: {},
-  emailActivationCode: {},
   createForgotPasswordCode: {},
   validateForgotPasswordCode: {},
   changePassword: {},
@@ -349,7 +322,6 @@ function signOutReducer(): AuthState {
     changePassword: {},
     createActivationCode: {},
     createForgotPasswordCode: {},
-    emailActivationCode: {},
     validateForgotPasswordCode: {},
   };
 }
@@ -421,51 +393,6 @@ function postActivationCodeFailureReducer(state: AuthState, action: PostActivati
   };
 }
 
-function emailActivationCodeRequestReducer(state: AuthState, action: ActivationCodeEmailRequestAction): AuthState {
-  return {
-    ...state,
-    emailActivationCode: {
-      ...state.emailActivationCode,
-      [action.email]: {
-        isFetching: true,
-        code: action.code,
-        lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-function emailActivationCodeSuccessReducer(state: AuthState, action: ActivationCodeEmailSuccessAction): AuthState {
-  return {
-    ...state,
-    emailActivationCode: {
-      ...state.emailActivationCode,
-      [action.email]: {
-        isFetching: false,
-        code: action.code,
-        lastUpdated: moment().unix(),
-        emailed: true,
-      },
-    },
-  };
-}
-
-function emailActivationCodeFailureReducer(state: AuthState, action: ActivationCodeEmailFailureAction): AuthState {
-  return {
-    ...state,
-    emailActivationCode: {
-      ...state.emailActivationCode,
-      [action.email]: {
-        isFetching: false,
-        code: action.code,
-        lastUpdated: moment().unix(),
-        serverError: action.serverError,
-        emailed: false,
-      },
-    },
-  };
-}
-
 function changeUserPasswordRequestReducer(state: AuthState, action: ChangeUserPasswordRequestAction): AuthState {
   return {
     ...state,
@@ -532,12 +459,6 @@ export default function reducer(state = initialState, action: AuthActionTypes): 
       return postActivationCodeSuccessReducer(state, action);
     case POST_ACTIVATION_CODE_FAILURE:
       return postActivationCodeFailureReducer(state, action);
-    case ACTIVATION_CODE_EMAIL_REQUEST:
-      return emailActivationCodeRequestReducer(state, action);
-    case ACTIVATION_CODE_EMAIL_SUCCESS:
-      return emailActivationCodeSuccessReducer(state, action);
-    case ACTIVATION_CODE_EMAIL_FAILURE:
-      return emailActivationCodeFailureReducer(state, action);
     case CHANGE_USER_PASSWORD_REQUEST:
       return changeUserPasswordRequestReducer(state, action);
     case CHANGE_USER_PASSWORD_SUCCESS:
@@ -662,35 +583,6 @@ export function postActivationCodeFailure(email: string, serverError: string): P
   return {
     type: POST_ACTIVATION_CODE_FAILURE,
     email,
-    serverError,
-  };
-}
-
-export function activationCodeEmailRequest(email: string, code: string): ActivationCodeEmailRequestAction {
-  return {
-    type: ACTIVATION_CODE_EMAIL_REQUEST,
-    email,
-    code,
-  };
-}
-
-export function activationCodeEmailSuccess(email: string, code: string): ActivationCodeEmailSuccessAction {
-  return {
-    type: ACTIVATION_CODE_EMAIL_SUCCESS,
-    email,
-    code,
-  };
-}
-
-export function activationCodeEmailFailure(
-  email: string,
-  code: string,
-  serverError: string,
-): ActivationCodeEmailFailureAction {
-  return {
-    type: ACTIVATION_CODE_EMAIL_FAILURE,
-    email,
-    code,
     serverError,
   };
 }
@@ -821,16 +713,23 @@ export function validateForgotPasswordCode(code: string): AppThunk<Promise<Valid
   };
 }
 
-export function createActivationCode(email: string, groupId: number): AppThunk<Promise<string>, AuthState> {
-  return async function (dispatch: Dispatch): Promise<string> {
+export type CreateActivationCodeResult = {
+  created: boolean;
+  emailed: boolean;
+};
+
+export function createActivationCode(
+  email: string,
+  groupId: number,
+): AppThunk<Promise<CreateActivationCodeResult>, AuthState> {
+  return async function (dispatch: Dispatch): Promise<CreateActivationCodeResult> {
     dispatch(postActivationCodeRequest(email));
 
     try {
       const response = await api.post('activation_code/', { email, group_id: groupId });
-      const { activation_code } = response.data.activation_code;
 
       dispatch(postActivationCodeSuccess(email));
-      return activation_code;
+      return { created: true, emailed: response.data.emailed };
     } catch (error) {
       const { response } = error as AxiosError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
@@ -839,29 +738,10 @@ export function createActivationCode(email: string, groupId: number): AppThunk<P
         dispatch(postActivationCodeFailure(email, serverError));
       }
 
-      return null;
+      return { created: false, emailed: false };
     }
   };
 }
-
-export const sendActivationCodeEmail = (email: string, code: string): AppThunk<Promise<boolean>, AuthState> => async (
-  dispatch: Dispatch,
-): Promise<boolean> => {
-  dispatch(activationCodeEmailRequest(email, code));
-
-  try {
-    const response = await fn.post('email/activation-code', { email, code });
-    const result: boolean = response.data.result;
-
-    dispatch(activationCodeEmailSuccess(email, code));
-    return result;
-  } catch (error) {
-    const serverError = 'An unexpected error occurred.';
-
-    dispatch(activationCodeEmailFailure(email, code, serverError));
-    return false;
-  }
-};
 
 export type ChangePasswordResult = {
   passwordUpdated?: boolean;

@@ -559,36 +559,8 @@ Cypress.Commands.add('mockAuthTokenAPI', () => {
  */
 Cypress.Commands.add('mockFnAPI', () => {
   cy.server();
-  cy.mockActivationCodeEmailFnAPI();
-  cy.mockWelcomeEmailFnAPI();
   cy.mockUassetUserFnAPI();
   cy.mockUassetGroupFnAPI();
-});
-
-Cypress.Commands.add('mockActivationCodeEmailFnAPI', () => {
-  cy.fixture('fn/email/activationCode/success.json').as('activationCodeEmailSuccessFn');
-
-  const activationCodeEmailSuccessFnRoute = cy.route({
-    method: 'POST',
-    url: '**/fn/email/activation-code',
-    response: '@activationCodeEmailSuccessFn',
-    status: 200
-  });
-
-  activationCodeEmailSuccessFnRoute.as('activationCodeEmailSuccessFnRoute');
-});
-
-Cypress.Commands.add('mockWelcomeEmailFnAPI', () => {
-  cy.fixture('fn/email/welcome/success.json').as('welcomeEmailSuccessFn');
-
-  const welcomeEmailSuccessFnRoute = cy.route({
-    method: 'POST',
-    url: '**/fn/email/welcome',
-    response: '@welcomeEmailSuccessFn',
-    status: 200
-  });
-
-  welcomeEmailSuccessFnRoute.as('welcomeEmailSuccessFnRoute');
 });
 
 Cypress.Commands.add('mockUassetUserFnAPI', () => {

@@ -618,7 +618,6 @@ describe('Group Admin Mock E2E Tests', () => {
 
     cy.get('.aj-contained-button').contains('Send Activation Code').click();
     cy.wait('@activationCodePostRoute');
-    cy.wait('@activationCodeEmailSuccessFnRoute');
 
     cy.getDataCy('alert').should('exist');
     cy.getDataCy('alert').should('contain.text', 'Activation code sent to andrew@jarombek.com!');
@@ -672,22 +671,20 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.tabs p').contains('Send Activation Code').click();
     cy.getImageInput('email').type('andrew@jarombek.com');
 
-    cy.fixture('fn/email/activationCode/failure.json').as('activationCodeEmailFailureFn');
+    cy.fixture('api/activationCode/post/newCodeNotEmailed.json').as('activationCodePostNotEmailed');
 
-    const activationCodeEmailFailureFnRoute = cy.route({
+    const activationCodePostNotEmailedRoute = cy.route({
       method: 'POST',
-      url: '**/fn/email/activation-code',
-      response: '@activationCodeEmailFailureFn',
-      status: 500
+      url: '**/api/v2/activation_code/',
+      response: '@activationCodePostNotEmailed'
     });
 
-    activationCodeEmailFailureFnRoute.as('activationCodeEmailFailureFnRoute');
+    activationCodePostNotEmailedRoute.as('activationCodePostNotEmailedRoute');
 
     cy.getDataCy('alert').should('not.exist');
     cy.get('#emailApproval').parent().click();
     cy.get('.aj-contained-button').contains('Send Activation Code').click();
-    cy.wait('@activationCodePostRoute');
-    cy.wait('@activationCodeEmailFailureFnRoute');
+    cy.wait('@activationCodePostNotEmailedRoute');
 
     cy.getDataCy('alert').should('exist');
     cy.getDataCy('alert').should(
@@ -707,34 +704,31 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.tabs p').contains('Send Activation Code').click();
     cy.getImageInput('email').type('andrew@jarombek.com');
 
-    cy.fixture('fn/email/activationCode/failure.json').as('activationCodeEmailFailureFn');
+    cy.fixture('api/activationCode/post/newCodeNotEmailed.json').as('activationCodePostNotEmailed');
 
-    const activationCodeEmailFailureFnRoute = cy.route({
+    const activationCodePostNotEmailedRoute = cy.route({
       method: 'POST',
-      url: '**/fn/email/activation-code',
-      response: '@activationCodeEmailFailureFn',
-      status: 500
+      url: '**/api/v2/activation_code/',
+      response: '@activationCodePostNotEmailed'
     });
 
-    activationCodeEmailFailureFnRoute.as('activationCodeEmailFailureFnRoute');
+    activationCodePostNotEmailedRoute.as('activationCodePostNotEmailedRoute');
 
     cy.get('#emailApproval').parent().click();
     cy.get('.aj-contained-button').contains('Send Activation Code').click();
-    cy.wait('@activationCodePostRoute');
-    cy.wait('@activationCodeEmailFailureFnRoute');
+    cy.wait('@activationCodePostNotEmailedRoute');
 
-    const activationCodeEmailSuccessFnRoute = cy.route({
+    const activationCodePostRetryRoute = cy.route({
       method: 'POST',
-      url: '**/fn/email/activation-code',
-      response: '@activationCodeEmailSuccessFn',
-      status: 200
+      url: '**/api/v2/activation_code/',
+      response: '@activationCodePost'
     });
 
-    activationCodeEmailSuccessFnRoute.as('activationCodeEmailSuccessFnRoute');
+    activationCodePostRetryRoute.as('activationCodePostRetryRoute');
 
     cy.getDataCy('alert').should('exist');
     cy.getDataCy('alert').contains('Retry').click();
-    cy.wait('@activationCodeEmailSuccessFnRoute');
+    cy.wait('@activationCodePostRetryRoute');
 
     cy.getDataCy('alert').should('exist');
     cy.getDataCy('alert').should('contain.text', 'Activation code sent to andrew@jarombek.com!');

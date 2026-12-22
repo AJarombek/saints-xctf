@@ -34,7 +34,6 @@ export type AuthState = {
   auth: Auth;
   user: Users;
   createActivationCode: CreateActivationCodes;
-  emailActivationCode: EmailActivationCodes;
   createForgotPasswordCode: CreateForgotPasswordCodes;
   validateForgotPasswordCode: ValidateForgotPasswordCodes;
   changePassword: ChangePassword;
@@ -72,7 +71,6 @@ export type RegistrationState = {
   username?: string;
   password?: string;
   activation_code?: string;
-  welcomeEmail?: WelcomeEmail;
 };
 
 export type RangeViewState = Record<RangeViewFilter, RangeViewBuckets>;
@@ -112,13 +110,6 @@ export interface CreateActivationCode extends Meta {
   created?: boolean;
 }
 
-export type EmailActivationCodes = Record<string, EmailActivationCode>;
-
-export interface EmailActivationCode extends Meta {
-  emailed?: boolean;
-  code: string;
-}
-
 export type CreateForgotPasswordCodes = Record<string, CreateForgotPasswordCode>;
 
 export interface CreateForgotPasswordCode extends Meta {
@@ -135,10 +126,6 @@ export interface ValidateForgotPasswordCode extends Meta {
 export interface ChangePassword extends Meta {
   username?: string;
   changed?: boolean;
-}
-
-export interface WelcomeEmail extends Meta {
-  emailed?: boolean;
 }
 
 export type Users = {

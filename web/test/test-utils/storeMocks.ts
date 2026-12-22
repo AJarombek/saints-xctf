@@ -9,7 +9,6 @@ export const emptyStore = {
     auth: {},
     user: {},
     createActivationCode: {},
-    emailActivationCode: {},
     createForgotPasswordCode: {},
     validateForgotPasswordCode: {},
     changePassword: {}

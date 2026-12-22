@@ -4,9 +4,14 @@
  * @since 12/22/2026
  */
 
-const { TestEnvironment } = require('jest-environment-jsdom');
+const { default: JSDOMEnvironment } = require('@jest/environment-jsdom-abstract');
+const jsdom = require('jsdom');
 
-module.exports = class extends TestEnvironment {
+module.exports = class extends JSDOMEnvironment {
+  constructor(config, context) {
+    super(config, context, jsdom);
+  }
+
   async setup() {
     await super.setup();
     Object.assign(this.global, { AbortController, AbortSignal, Headers, Request, Response, TextDecoder, TextEncoder, fetch });

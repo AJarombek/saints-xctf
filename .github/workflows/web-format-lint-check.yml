@@ -74,11 +74,17 @@ jobs:
 
   browser_tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The two largest suites run on their own.
+        suites: [GroupAdmin, Profile, "!(GroupAdmin|Profile)"]
     defaults:
       run:
         working-directory: web
     env:
       PUPPETEER_SKIP_DOWNLOAD: "1"
+      SUITES: ${{ matrix.suites }}
       # The API is mocked, so any password works.
       CYPRESS_SXCTF_PASSWORD: mocked-password
       # The calendar only shows logs on the right day in time zones west of GMT.
@@ -100,4 +106,4 @@ jobs:
         run: |
           yarn start > /tmp/server.log 2>&1 &
           timeout 90 sh -c 'until curl -sfo /dev/null http://localhost:8090; do sleep 1; done'
-          yarn cy:mock --browser chrome
+          yarn cypress run --browser chrome --config video=false --spec "cypress/integration/$SUITES.mock.e2e.test.ts"

@@ -32,10 +32,23 @@ data "aws_acm_certificate" "saints-xctf-wildcard-cert" {
 resource "aws_api_gateway_rest_api" "saints-xctf-com-auth" {
   name        = "saints-xctf-com-auth${local.env_suffix}"
   description = "A REST API for AWS Lambda Functions in the auth.saintsxctf.com domain"
+
+  disable_execute_api_endpoint = true
 }
 
 resource "aws_api_gateway_deployment" "saints-xctf-com-auth-deployment" {
   rest_api_id = aws_api_gateway_rest_api.saints-xctf-com-auth.id
+
+  # Changes to the API only go live with a new deployment.
+  triggers = {
+    redeployment = sha1(join("", [
+      for file in sort(fileset(path.module, "**/*.{tf,vm}")) : filesha1("${path.module}/${file}")
+    ]))
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 
   depends_on = [
     aws_api_gateway_integration.auth-authenticate-integration,
@@ -199,6 +212,10 @@ resource "aws_api_gateway_method_settings" "auth-token-method-settings" {
   settings {
     metrics_enabled = true
     logging_level   = "INFO"
+
+    # Limits for all users together.  The website has its own limit for each address.
+    throttling_rate_limit  = 5
+    throttling_burst_limit = 20
   }
 }
 

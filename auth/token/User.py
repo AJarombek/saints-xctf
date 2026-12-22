@@ -4,8 +4,8 @@ Author: Andrew Jarombek
 Date: 5/31/2020
 """
 
-from sqlalchemy import Column, VARCHAR
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import BOOLEAN, Column, VARCHAR
+from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 
@@ -18,3 +18,4 @@ class User(Base):
     last = Column(VARCHAR(30), nullable=False, index=True)
     password = Column(VARCHAR(255), nullable=False)
     email = Column(VARCHAR(50), index=True)
+    deleted = Column(BOOLEAN)

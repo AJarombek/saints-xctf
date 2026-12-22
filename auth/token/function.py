@@ -8,24 +8,37 @@ import os
 import boto3
 import json
 import re
-from datetime import datetime
-from typing import Any
+import time
+from typing import Any, Optional
 
 import jwt
 import bcrypt
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
 from boto3_type_annotations.secretsmanager import Client as SecretsManagerClient
 from boto3_type_annotations.rds import Client as RDSClient
 
 from User import User
 
 
+# Tokens are valid for seven days.  A key rotation can't end them sooner, because the previous key is still accepted.
+TOKEN_LIFETIME_SECONDS = 7 * 24 * 60 * 60
+
+EMAIL_PATTERN = re.compile('^(([a-zA-Z0-9_.-])+@([a-zA-Z0-9_.-])+\\.([a-zA-Z])+([a-zA-Z])+)?$')
+
+# Checked when there's no such user, so that the response takes as long as it does for a wrong password.
+UNKNOWN_USER_HASH = bcrypt.hashpw(b'unknown', bcrypt.gensalt(12)).decode('utf-8')
+
+
 def lambda_handler(event, context):
     client_id = event['clientId']
     client_secret = event['clientSecret']
     env = os.environ['ENV']
-    print(f"Client: {client_id}, Environment: {env}")
+
+    if not isinstance(client_id, str) or not isinstance(client_secret, str):
+        print("The credentials aren't text.")
+        return None
 
     secretsmanager: SecretsManagerClient = boto3.client('secretsmanager', region_name='us-east-1')
     rds: RDSClient = boto3.client('rds', region_name='us-east-1')
@@ -33,42 +46,55 @@ def lambda_handler(event, context):
     private_key = get_jwt_private_key(secretsmanager, env)
     db_secret = get_rds_credentials(secretsmanager, env)
     session = create_database_session(rds, db_secret, env)
-    print("Database Session Initialized and Secrets Retrieved")
 
-    email_pattern = re.compile('^(([a-zA-Z0-9_.-])+@([a-zA-Z0-9_.-])+\\.([a-zA-Z])+([a-zA-Z])+)?$')
+    try:
+        user = get_user(session, client_id)
+        password_hash = user.password if user else UNKNOWN_USER_HASH
+        # The API only hashes the first 72 bytes, which is the most that bcrypt supports.
+        password_valid = bcrypt.checkpw(client_secret.encode('utf-8')[:72], password_hash.encode('utf-8'))
 
-    if email_pattern.match(client_id):
-        print("Retrieving User by Email")
-        user = session.query(User).filter_by(email=client_id).first()
-    else:
-        print("Retrieving User by Username")
-        user = session.query(User).filter_by(username=client_id).first()
-
-    if user is None:
-        print(f"No user exists with username/email: {client_id}")
-        return None
-    else:
-        print("A user exists with given client ID.")
-        if bcrypt.checkpw(client_secret.encode('utf-8'), user.password.encode('utf-8')):
-            print("User credentials valid.")
-            iat = int(datetime.utcnow().timestamp())
-            exp = iat + 2419200
-
-            return jwt.encode(
-                payload={
-                    'iat': iat,
-                    'exp': exp,
-                    'iss': 'auth.saintsxctf.com',
-                    'sub': user.username,
-                    'email': user.email,
-                    'name': f'{user.first} {user.last}'
-                },
-                key=private_key,
-                algorithm='RS256'
-            )
-        else:
-            print(f"Invalid password for user with username/email: {client_id}")
+        if user is None or not password_valid:
+            print("Sign-in failed." if user else "Sign-in failed: there is no such user.")
             return None
+
+        print("Sign-in succeeded.")
+        return create_token(user, private_key)
+    finally:
+        session.close()
+
+
+def get_user(session: Any, client_id: str) -> Optional[User]:
+    """
+    Find the user who is signing in.  Deleted users can't sign in.
+    :param session: A session with the database.
+    :param client_id: Username or email address of the user.
+    :return: The user, or None if there isn't one.
+    """
+    column = User.email if EMAIL_PATTERN.match(client_id) else User.username
+    return session.query(User).filter(column == client_id, User.deleted.is_(False)).first()
+
+
+def create_token(user: User, private_key: str) -> str:
+    """
+    Create a JWT for a user who signed in.
+    :param user: The user who signed in.
+    :param private_key: Key to sign the token with.
+    :return: The token.
+    """
+    iat = int(time.time())
+
+    return jwt.encode(
+        payload={
+            'iat': iat,
+            'exp': iat + TOKEN_LIFETIME_SECONDS,
+            'iss': 'auth.saintsxctf.com',
+            'sub': user.username,
+            'email': user.email,
+            'name': f'{user.first} {user.last}'
+        },
+        key=private_key,
+        algorithm='RS256'
+    )
 
 
 def get_jwt_private_key(secretsmanager: SecretsManagerClient, env: str) -> str:
@@ -78,7 +104,6 @@ def get_jwt_private_key(secretsmanager: SecretsManagerClient, env: str) -> str:
     :param env: Environment of the SaintsXCTF authentication private key.
     :return: A string representing the RSA encrypted private key.
     """
-    print("Getting JWT Private Key")
     secret = secretsmanager.get_secret_value(SecretId=f"saints-xctf-auth-{env}")
 
     secret_string = secret.get('SecretString')
@@ -93,7 +118,6 @@ def get_rds_credentials(secretsmanager: SecretsManagerClient, env: str) -> dict:
     :param env: Environment of the SaintsXCTF database.
     :return: A dictionary containing username and password keys.
     """
-    print("Getting RDS Credentials")
     response = secretsmanager.get_secret_value(SecretId=f'saints-xctf-rds-{env}-secret')
     secret_string = response.get("SecretString")
     return json.loads(secret_string)
@@ -107,7 +131,6 @@ def create_database_session(rds: RDSClient, db_secret: dict, env: str) -> Any:
     :param env: Environment of the SaintsXCTF database.
     :return: A session with the database.
     """
-    print("Creating Database Session")
     rds_instances = rds.describe_db_instances(DBInstanceIdentifier=f'saints-xctf-mysql-database-{env}')
     instance = rds_instances.get('DBInstances')[0]
     hostname = instance.get('Endpoint').get('Address')
@@ -118,7 +141,8 @@ def create_database_session(rds: RDSClient, db_secret: dict, env: str) -> Any:
 
     db_url = f'mysql+pymysql://{username}:{password}@{hostname}/{database}'
 
-    engine = create_engine(db_url)
+    # Each request gets a new connection, which closes with the session.
+    engine = create_engine(db_url, poolclass=NullPool)
 
     Session = sessionmaker()
     Session.configure(bind=engine)

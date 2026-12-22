@@ -46,7 +46,7 @@ git diff --numstat --no-renames "$base...HEAD" | awk -F'\t' '
     return "Other"
   }
   function generated(path) {
-    return path ~ /(^|\/)(uv\.lock|Pipfile\.lock|Podfile\.lock|\.terraform\.lock\.hcl|yarn\.lock|package-lock\.json|go\.sum|Gemfile\.lock|Cargo\.lock)$/ \
+    return path ~ /(^|\/)(uv\.lock|Pipfile\.lock|Podfile\.lock|\.terraform\.lock\.hcl|yarn\.lock|package-lock\.json|go\.sum|Gemfile\.lock|Cargo\.lock|requirements\.txt)$/ \
       || path ~ /\.(pbxproj|xcuserstate)$/ \
       || path ~ /\/xcuserdata\//
   }

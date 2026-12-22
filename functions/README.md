@@ -8,12 +8,25 @@ Serverless functions hosted on AWS API Gateway / API Lambda.  These functions li
 
 ### Commands
 
-**Setup `upload-profile-picture` function locally.**
+**Test the functions**
 
 ```bash
-nvm use v12.18.4
-cd upload-profile-picture
-yarn
+nvm use v24
+npm ci
+npm test
+```
+
+**Build and deploy the functions**
+
+`build.sh` creates the deployment packages in the `infrastructure/saints-xctf-com-fn` modules, where Terraform picks 
+them up.
+
+```bash
+./build.sh
+cd ../infrastructure/saints-xctf-com-fn/env/prod
+terraform init
+terraform plan
+terraform apply
 ```
 
 ### Directories
@@ -21,17 +34,23 @@ yarn
 | Directory Name               | Description                                                                       |
 |------------------------------|-----------------------------------------------------------------------------------|
 | `aws-lambda-emails`          | Module the email functions use to send emails, formerly its own repository.       |
+| `aws-lambda-pictures`        | Module the picture functions use to sign S3 uploads.                              |
 | `forgot-password`            | AWS Lambda function for sending a forgot password email.                          |
 | `report`                     | AWS Lambda function for sending me an email with a user's report/feedback.        |
 | `send-authentication`        | AWS Lambda function for sending an authentication code email to a new user.       |
 | `signed-url-group-picture`   | AWS Lambda function for retrieving a signed URL for uploading group pictures.     |
 | `signed-url-profile-picture` | AWS Lambda function for retrieving a signed URL for uploading profile pictures.   |
-| `upload-group-picture`       | AWS Lambda function for an admin uploading a group picture.                       |
-| `upload-profile-picture`     | AWS Lambda function for a user uploading a profile picture.                       |
 | `welcome`                    | AWS Lambda function for sending a welcome email to a new user.                    |
 | `mock`                       | Mocked implementation of the Function API, used for tests and local environments. |
 
 ### Version History
+
+**v3.0.0 - Node.js 24**
+
+> Release Date: December 22nd, 2026
+
+* All functions run on Node.js 24 with version 3 of the AWS SDK.
+* Removed the base64 picture upload functions, which the signed URL functions replaced.
 
 **[v2.1.0](https://github.com/AJarombek/saints-xctf-functions/tree/v2.1.0) - New Picture Uploading Approach**
 

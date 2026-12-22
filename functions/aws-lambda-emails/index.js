@@ -4,102 +4,69 @@
  * @since 5/23/2020
  */
 
-const AWS = require('aws-sdk');
+const fs = require('node:fs');
+const { GetSecretValueCommand, SecretsManagerClient } = require('@aws-sdk/client-secrets-manager');
 const nodemailer = require('nodemailer');
-const fs = require('fs');
-const juice = require('juice');
+
+const secretsManager = new SecretsManagerClient({ region: 'us-east-1' });
+
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 /**
- * Main function to configure and send an email.
+ * Configure and send an email.
  * @param subject The subject line of the email.
  * @param to Who the email is sent to.
  * @param attachments Email attachment files.
- * @param htmlFilename Name of the html file to use for the email body.
- * @param cssFilename Name of the css file used to style the email body.
- * @param replacementValues Values in the HTML file to replace.  The name of the properties in the
- * object matches values in the html to replace.  These properties values are the
- * replacement values.
+ * @param replacementValues Values for the {{template}} items in email.html, keyed by item name.
+ * @return {Promise<void>} Resolves once Gmail accepts the email.
  */
-function send(subject, to="andrew@jarombek.com", attachments = [], htmlFilename="email",
-                   cssFilename="email", replacementValues = {}) {
+async function send(subject, to, attachments = [], replacementValues = {}) {
+    const html = fillTemplate(fs.readFileSync('./email.html', 'utf8'), replacementValues);
 
-    // Read the contents of the HTML and CSS files to send with the email
-    let html = fs.readFileSync(`./${htmlFilename}.html`, 'utf8');
-    const css = fs.readFileSync(`./${cssFilename}.css`, 'utf8');
+    const { SecretString } = await secretsManager.send(
+        new GetSecretValueCommand({ SecretId: 'google-account-secret' })
+    );
 
-    // Replace the templates in the HTML
-    for (const key in replacementValues) {
-        html = replace(html, key, replacementValues[key]);
-    }
-
-    // Inline the CSS styles in the HTML document
-    const styledHtml = juice.inlineContent(html, css);
-
-    console.info(styledHtml);
-
-    const secretsManager = new AWS.SecretsManager({ region: 'us-east-1' });
-    secretsManager.getSecretValue({ SecretId: 'google-account-secret' }, (err, data) => {
-        if (err) {
-            console.error(err);
-        } else {
-            const { SecretString } = data;
-            const secretObject = JSON.parse(SecretString);
-            const password = secretObject.password;
-
-            const transport = createTransport(password);
-            sendMail(transport, subject, to, attachments, styledHtml);
-        }
-    });
-}
-
-/**
- * Configure how the email is transported.
- * @param password Application specific Gmail password used to send emails in a secure manner.
- */
-function createTransport(password) {
-    return nodemailer.createTransport({
+    const transport = nodemailer.createTransport({
         host: 'smtp.gmail.com',
         port: 465,
         secure: true,
         auth: {
             user: 'andrew@jarombek.com',
-            pass: password
+            pass: JSON.parse(SecretString).password
         }
     });
-}
 
-/**
- * Helper method to send the email and check for errors.
- * @param transport Transport object used to send emails.
- * @param subject The subject line of the email.
- * @param to Who the email is sent to.
- * @param attachments Email attachment files.
- * @param html Styled HTML file used as the email body.
- */
-function sendMail(transport, subject, to, attachments, html) {
-    transport.sendMail({
+    await transport.sendMail({
         from: 'Andrew Jarombek<andrew@jarombek.com>',
         to,
         subject,
         html,
         attachments
-    }, (err) => {
-        if (err) {
-            console.error(`Something went wrong sending mail: ${err}`);
-        }
     });
+
+    console.info(`Sent email: ${subject}`);
 }
 
 /**
- * Replace a template item in a string.  Templates are denoted by the {{<template>}} pattern
- * @param string -The string with the template items
- * @param substring The <template> identifier
- * @param replacement String that will replace the template item
- * @return {Object|string|void|*} A new string - note strings are immutable so a new string
- * object will be made.
+ * Fill in the {{template}} items of an HTML document.  Values are escaped, so they always show up as text.
+ * @param html HTML document with {{template}} items.
+ * @param replacementValues Values for the template items, keyed by item name.
+ * @return {string} The HTML document to send.
  */
-function replace(string, substring, replacement) {
-    return string.replace(`{{${substring}}}`, replacement);
+function fillTemplate(html, replacementValues) {
+    return html.replace(/{{(\w+)}}/g, (item, name) =>
+        name in replacementValues ? escapeHtml(replacementValues[name]) : item
+    );
+}
+
+/**
+ * Escape a value so that it can be placed in the text or a quoted attribute of an HTML document.
+ * @param value The value to escape.
+ * @return {string} The escaped value.
+ */
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 }
 
 module.exports = send;

@@ -9,16 +9,12 @@ provider "aws" {
 }
 
 terraform {
-  required_version = ">= 0.15.0"
+  required_version = ">= 1.14.5"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 3.42.0"
-    }
-    template = {
-      source  = "hashicorp/template"
-      version = ">= 2.2.0"
+      version = "~> 6.0"
     }
   }
 
@@ -54,14 +50,8 @@ module "api-gateway" {
   email-report-lambda-invoke-arn            = module.email-lambda.report-invoke-arn
   email-welcome-lambda-name                 = module.email-lambda.welcome-function-name
   email-welcome-lambda-invoke-arn           = module.email-lambda.welcome-invoke-arn
-  uasset-user-lambda-name                   = module.uasset-lambda.uasset-user-function-name
-  uasset-user-lambda-invoke-arn             = module.uasset-lambda.uasset-user-function-invoke-arn
-  uasset-group-lambda-name                  = module.uasset-lambda.uasset-group-function-name
-  uasset-group-lambda-invoke-arn            = module.uasset-lambda.uasset-group-function-invoke-arn
   uasset-user-signed-url-lambda-name        = module.uasset-lambda.uasset-signed-url-user-function-name
   uasset-user-signed-url-lambda-invoke-arn  = module.uasset-lambda.uasset-signed-url-user-function-invoke-arn
   uasset-group-signed-url-lambda-name       = module.uasset-lambda.uasset-signed-url-group-function-name
   uasset-group-signed-url-lambda-invoke-arn = module.uasset-lambda.uasset-signed-url-group-function-invoke-arn
-
-  depends_on = [module.email-lambda, module.uasset-lambda]
 }

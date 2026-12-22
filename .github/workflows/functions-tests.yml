@@ -1,0 +1,54 @@
+# GitHub Action for testing and packaging the AWS Lambda functions.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+name: Functions Tests
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "functions/**"
+      - ".github/workflows/functions-tests.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "functions/**"
+      - ".github/workflows/functions-tests.yml"
+
+  schedule:
+    - cron: "0 5 * * 5"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: functions
+
+    steps:
+      - name: Check Out Repository Code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Audit Deployed Dependencies
+        run: npm audit --omit=dev
+
+      - name: Build Deployment Packages
+        run: ./build.sh

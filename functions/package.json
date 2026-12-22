@@ -1,0 +1,25 @@
+{
+  "name": "saints-xctf-functions",
+  "version": "3.0.0",
+  "private": true,
+  "description": "AWS Lambda functions for the fn.saintsxctf.com API",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "./build.sh",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "aws-lambda-emails": "file:aws-lambda-emails",
+    "aws-lambda-pictures": "file:aws-lambda-pictures",
+    "nodemailer": "^11.1.0"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/client-secrets-manager": "^3.1195.0",
+    "@aws-sdk/s3-request-presigner": "^3.1195.0",
+    "juice": "^12.2.9"
+  }
+}

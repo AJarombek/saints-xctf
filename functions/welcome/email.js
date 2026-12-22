@@ -23,9 +23,6 @@ function sendWelcomeEmail(to, firstName, lastName, username) {
         }
     ];
 
-    const htmlFilename="email";
-    const cssFilename="email";
-
     const replacementValues = {
         firstName,
         lastName,
@@ -33,7 +30,7 @@ function sendWelcomeEmail(to, firstName, lastName, username) {
         prefix: process.env.PREFIX || ''
     };
 
-    send(subject, to, attachments, htmlFilename, cssFilename, replacementValues);
+    return send(subject, to, attachments, replacementValues);
 }
 
 module.exports = sendWelcomeEmail;

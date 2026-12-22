@@ -1,4 +1,4 @@
-name: Build and Push Docker Image to DockerHub
+name: API Build and Push Docker Image to DockerHub
 
 on:
   workflow_dispatch:
@@ -43,7 +43,7 @@ jobs:
 
       - name: Build Docker Image
         id: build-docker-image
-        working-directory: api/src
+        working-directory: api/api/src
         run: |
           docker build -t ${{ github.event.inputs.image }}:${{ github.run_number }} -f ${{ env.dockerfile }} .
           docker tag ${{ github.event.inputs.image }}:${{ github.run_number }} ajarombek/${{ github.event.inputs.image }}:${{ github.event.inputs.version }}
@@ -51,7 +51,7 @@ jobs:
 
       - name: Push Docker Image
         id: push-docker-image
-        working-directory: api/src
+        working-directory: api/api/src
         run: |
           docker push ajarombek/${{ github.event.inputs.image }}:${{ github.event.inputs.version }}
           docker push ajarombek/${{ github.event.inputs.image }}:${{ github.run_number }}

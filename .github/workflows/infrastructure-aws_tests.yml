@@ -2,13 +2,19 @@
 # Author: Andrew Jarombek
 # Date: 2/22/2023
 
-name: AWS Tests
+name: Infrastructure AWS Tests
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/infrastructure-aws_tests.yml"
   pull_request:
     branches: ["main"]
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/infrastructure-aws_tests.yml"
 
   schedule:
     - cron: "0 5 * * 5"
@@ -36,11 +42,11 @@ jobs:
         run: |
           pip install pipenv
           pipenv install
-        working-directory: ./test
+        working-directory: ./infrastructure/test
 
       - name: Run AWS Infrastructure Tests
         run: pipenv run test
-        working-directory: ./test
+        working-directory: ./infrastructure/test
         env:
           TEST_ENV: prod
           AWS_DEFAULT_REGION: us-east-1

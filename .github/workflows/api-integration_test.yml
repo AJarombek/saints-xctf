@@ -2,13 +2,19 @@
 # Author: Andrew Jarombek
 # Date: 10/8/2022
 
-name: Integration Test
+name: API Integration Test
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-integration_test.yml"
   pull_request:
     branches: ["main"]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-integration_test.yml"
 
   schedule:
     - cron: "0 5 * * 5"
@@ -39,7 +45,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Setup Database
-        working-directory: ./api/src
+        working-directory: ./api/api/src
         run: |
           mysql --protocol=tcp -h db -u root --password=saintsxctf -e "DROP USER IF EXISTS 'saintsxctflocal'@'%'" -v
           mysql --protocol=tcp -h db -u root --password=saintsxctf -e "CREATE USER 'saintsxctflocal'@'%' IDENTIFIED BY 'saintsxctf'" -v
@@ -56,11 +62,11 @@ jobs:
           touch saints-xctf-api.log
 
       - name: Install libraries
-        working-directory: ./api/src
+        working-directory: ./api/api/src
         run: pipenv install --ignore-pipfile
 
       - name: Run tests
-        working-directory: ./api/src
+        working-directory: ./api/api/src
         run: pipenv run flask test
         env:
           FLASK_ENV: cicdtest

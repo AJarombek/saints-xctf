@@ -1,15 +1,21 @@
-name: Javascript Format Commit
+name: Web Javascript Format Commit
 
 on:
   push:
     branches:
       - feature/*
+    paths:
+      - "web/**"
+      - ".github/workflows/web-format-commit.yml"
 
   workflow_dispatch:
 
 jobs:
   format_commit:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     container: node:12.18.4
 
     steps:

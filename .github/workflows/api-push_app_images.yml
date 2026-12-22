@@ -1,4 +1,4 @@
-name: Build and Push Docker Images to AWS ECR
+name: API Build and Push Docker Images to AWS ECR
 
 on:
   workflow_dispatch:
@@ -49,7 +49,7 @@ jobs:
 
       - name: Create Credentials File
         id: create-credentials-file
-        working-directory: api/src
+        working-directory: api/api/src
         run: |
           touch credentials
           echo "[default]" >> credentials
@@ -68,7 +68,7 @@ jobs:
 
       - name: Build Docker Image
         id: build-docker-image
-        working-directory: api/src
+        working-directory: api/api/src
         run: |
           docker build -t ${{ github.event.inputs.image }}:${{ github.run_number }} -f ${{ env.dockerfile }} .
           

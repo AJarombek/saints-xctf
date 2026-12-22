@@ -2,13 +2,19 @@
 # Author: Andrew Jarombek
 # Date: 10/8/2022
 
-name: Black Formatting & Pylint Linting
+name: API Black Formatting & Pylint Linting
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-formatting_linting.yml"
   pull_request:
     branches: ["main"]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-formatting_linting.yml"
 
   schedule:
     - cron: "0 5 * * 5"
@@ -29,7 +35,7 @@ jobs:
         uses: psf/black@stable
         with:
           options: "--check"
-          src: "./api/src"
+          src: "./api/api/src"
 
       - name: Install Python 3.8
         uses: actions/setup-python@v4
@@ -43,7 +49,7 @@ jobs:
           pip install pipenv==2022.12.19
 
       - name: Analyzing the Code with Pylint
-        working-directory: ./api/src
+        working-directory: ./api/api/src
         run: |
           pipenv install --ignore-pipfile --system
           pylint $(git ls-files '*.py')

@@ -1,12 +1,18 @@
-name: Format and Lint
+name: Web Format and Lint
 
 on:
   push:
     branches:
       - main
+    paths:
+      - "web/**"
+      - ".github/workflows/web-format-lint-check.yml"
   pull_request:
     branches:
       - main
+    paths:
+      - "web/**"
+      - ".github/workflows/web-format-lint-check.yml"
   
   schedule:
     - cron: "0 5 * * 5"
@@ -16,6 +22,9 @@ on:
 jobs:
   format_lint:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     container: node:12.18.4
 
     steps:

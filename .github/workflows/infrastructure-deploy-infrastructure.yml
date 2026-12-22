@@ -1,4 +1,4 @@
-name: Deploy Infrastructure
+name: Infrastructure Deploy
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
       contents: read
 
     env:
-      TERRAFORM_DIR: ${{ github.event.inputs.directory }}
+      TERRAFORM_DIR: infrastructure/${{ github.event.inputs.directory }}
 
     steps:
       - name: Checkout

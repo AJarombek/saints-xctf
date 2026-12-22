@@ -2,13 +2,19 @@
 # Author: Andrew Jarombek
 # Date: 2/22/2023
 
-name: Terraform Formatting
+name: Infrastructure Terraform Formatting
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/infrastructure-terraform.yml"
   pull_request:
     branches: ["main"]
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/infrastructure-terraform.yml"
 
   schedule:
     - cron: "0 5 * * 5"
@@ -34,3 +40,4 @@ jobs:
 
       - name: Terraform Format
         run: terraform fmt -check -recursive
+        working-directory: ./infrastructure

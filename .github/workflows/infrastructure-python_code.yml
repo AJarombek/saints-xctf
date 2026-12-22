@@ -2,13 +2,19 @@
 # Author: Andrew Jarombek
 # Date: 10/11/2023
 
-name: Python Code Analysis
+name: Infrastructure Python Code Analysis
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/infrastructure-python_code.yml"
   pull_request:
     branches: ["main"]
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/infrastructure-python_code.yml"
 
   schedule:
     - cron: "0 5 * * 5"
@@ -34,4 +40,4 @@ jobs:
         uses: psf/black@23.9.1
         with:
           options: "--check"
-          src: "test"
+          src: "infrastructure/test"

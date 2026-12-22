@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 2/22/2023
 
-name: Kubernetes Tests
+name: Infrastructure Kubernetes Tests
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
         with:
           command: cp
           source: s3://andrew-jarombek-file-vault/kubeconfig_andrew-jarombek-eks-cluster
-          destination: ./test-k8s/kubeconfig
+          destination: ./infrastructure/test-k8s/kubeconfig
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_region: us-east-1
@@ -38,7 +38,7 @@ jobs:
 
       - name: Test
         run: go test --kubeconfig ./kubeconfig
-        working-directory: ./test-k8s
+        working-directory: ./infrastructure/test-k8s
         env:
           TEST_ENV: prod
           AWS_DEFAULT_REGION: us-east-1

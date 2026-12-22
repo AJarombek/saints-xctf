@@ -24,11 +24,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    container: ajarombek/saints-xctf-api-cicd:latest
+    container: python:3.8-bookworm
     timeout-minutes: 5
     services:
       db:
-        image: mysql:5.7.36
+        image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: saintsxctf
         ports:
@@ -44,11 +44,17 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v3
 
+      - name: Install MySQL Client & Pipenv
+        run: |
+          apt-get update
+          apt-get install -y default-mysql-client
+          pip install pipenv==2022.12.19
+
       - name: Setup Database
         working-directory: ./api/api/src
         run: |
           mysql --protocol=tcp -h db -u root --password=saintsxctf -e "DROP USER IF EXISTS 'saintsxctflocal'@'%'" -v
-          mysql --protocol=tcp -h db -u root --password=saintsxctf -e "CREATE USER 'saintsxctflocal'@'%' IDENTIFIED BY 'saintsxctf'" -v
+          mysql --protocol=tcp -h db -u root --password=saintsxctf -e "CREATE USER 'saintsxctflocal'@'%' IDENTIFIED WITH mysql_native_password BY 'saintsxctf'" -v
           mysql --protocol=tcp -h db -u root --password=saintsxctf -e "CREATE DATABASE IF NOT EXISTS saintsxctf" -v
           mysql --protocol=tcp -h db -u root --password=saintsxctf -e "GRANT ALL ON saintsxctf.* TO 'saintsxctflocal'@'%'" -v
           mysql --protocol=tcp -h db -u saintsxctflocal -D saintsxctf --password=saintsxctf -v < test-db-init.sql

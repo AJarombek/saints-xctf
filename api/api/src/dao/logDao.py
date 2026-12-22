@@ -452,11 +452,9 @@ class LogDao:
         :return: The number of logs in existence.
         """
         # pylint: disable=no-member
-        return db.session.execute(
-            """
+        return db.session.execute("""
             SELECT COUNT(*) AS count FROM logs WHERE deleted IS FALSE
-            """
-        )
+            """)
 
     @staticmethod
     def get_user_log_feed(username: str, limit: int, offset: int) -> ResultProxy:
@@ -562,6 +560,7 @@ class LogDao:
             AND deleted IS FALSE
             AND {type_query}
             GROUP BY date
+            ORDER BY date
             """,
             {"start": start, "end": end},
         )
@@ -590,6 +589,7 @@ class LogDao:
             AND date <= :end
             AND {type_query}
             GROUP BY date
+            ORDER BY date
             """,
             {"username": username, "start": start, "end": end},
         )
@@ -621,6 +621,7 @@ class LogDao:
             AND date <= :end
             AND {type_query}
             GROUP BY date
+            ORDER BY date
             """,
             {"group_id": group_id, "start": start, "end": end},
         )

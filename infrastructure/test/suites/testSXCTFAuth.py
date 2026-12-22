@@ -541,6 +541,20 @@ class TestSXCTFAuth(unittest.TestCase):
 
         self.assertTrue(vpc_id == lambda_function_vpc_id)
 
+    @unittest.skipIf(not prod_env, "Development token Lambda function not under test.")
+    def test_token_lambda_function_accepts_no_inbound_traffic(self) -> None:
+        """
+        Test that the security group of the token function has no inbound rules.
+        """
+        ec2 = boto3.client("ec2", region_name="us-east-1")
+        name = f"saints-xctf-auth-token-lambda-security-{self.env}"
+        groups = ec2.describe_security_groups(
+            Filters=[{"Name": "group-name", "Values": [name]}]
+        )["SecurityGroups"]
+
+        self.assertEqual(1, len(groups))
+        self.assertEqual([], groups[0]["IpPermissions"])
+
     @unittest.skipIf(
         not prod_env, "Development token AWS Lambda function not under test."
     )

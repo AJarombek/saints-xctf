@@ -4,6 +4,8 @@
  * Date: 5/24/2020
  */
 
+data "aws_caller_identity" "current" {}
+
 locals {
   env        = var.prod ? "prod" : "dev"
   url_prefix = var.prod ? "" : "dev."
@@ -96,9 +98,24 @@ resource "aws_iam_role" "lambda-role" {
 }
 
 resource "aws_iam_policy" "lambda-policy" {
-  name        = "email-lambda-policy-${local.env}"
-  path        = "/saints-xctf-com/"
-  policy      = file("${path.module}/lambda-policy.json")
+  name = "email-lambda-policy-${local.env}"
+  path = "/saints-xctf-com/"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        # The functions send emails with this Google account.  AWS adds a random suffix to the ARN of a secret.
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = "arn:aws:secretsmanager:us-east-1:${data.aws_caller_identity.current.account_id}:secret:google-account-secret-*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = [for log_group in aws_cloudwatch_log_group.welcome-email-log-group : "${log_group.arn}:*"]
+      }
+    ]
+  })
   description = "IAM policy for logging & secrets for an AWS Lambda function in the ${upper(local.env)} environment"
 }
 

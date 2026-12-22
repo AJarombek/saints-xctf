@@ -7,11 +7,19 @@
 locals {
   env         = var.prod ? "prod" : "dev"
   public_cidr = "0.0.0.0/0"
+
+  account = "us-east-1:${data.aws_caller_identity.current.account_id}"
+
+  # AWS adds a random suffix to the ARN of a secret.
+  auth_secret_arn     = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-auth-${local.env}-*"
+  database_secret_arn = "arn:aws:secretsmanager:${local.account}:secret:saints-xctf-rds-${local.env}-secret-*"
 }
 
 #-------------------
 # Existing Resources
 #-------------------
+
+data "aws_caller_identity" "current" {}
 
 data "aws_vpc" "application-vpc" {
   tags = {
@@ -110,9 +118,28 @@ resource "aws_iam_role" "rotate-lambda-role" {
 }
 
 resource "aws_iam_policy" "rotate-lambda-policy" {
-  name        = "rotate-secret-lambda-policy-${local.env}"
-  path        = "/saints-xctf-com/"
-  policy      = file("${path.module}/rotate-lambda-policy.json")
+  name = "rotate-secret-lambda-policy-${local.env}"
+  path = "/saints-xctf-com/"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "secretsmanager:DescribeSecret",
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:PutSecretValue",
+          "secretsmanager:UpdateSecretVersionStage"
+        ]
+        Resource = local.auth_secret_arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = ["${aws_cloudwatch_log_group.rotate-log-group.arn}:*"]
+      }
+    ]
+  })
   description = "IAM policy for a SecretsManager secret rotation AWS Lambda function in the ${upper(local.env)} environment"
 }
 
@@ -227,14 +254,6 @@ module "lambda-auth-token-security-group" {
   # Optional arguments
   sg_rules = [
     {
-      # All Inbound traffic
-      type        = "ingress"
-      from_port   = 0
-      to_port     = 0
-      protocol    = "-1"
-      cidr_blocks = local.public_cidr
-    },
-    {
       # All Outbound traffic
       type        = "egress"
       from_port   = 0
@@ -260,9 +279,39 @@ resource "aws_iam_role" "token-lambda-role" {
 }
 
 resource "aws_iam_policy" "token-lambda-policy" {
-  name        = "token-lambda-policy-${local.env}"
-  path        = "/saints-xctf-com/"
-  policy      = file("${path.module}/token-lambda-policy.json")
+  name = "token-lambda-policy-${local.env}"
+  path = "/saints-xctf-com/"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = [local.auth_secret_arn, local.database_secret_arn]
+      },
+      {
+        Effect   = "Allow"
+        Action   = "rds:DescribeDBInstances"
+        Resource = "arn:aws:rds:${local.account}:db:saints-xctf-mysql-database-${local.env}"
+      },
+      {
+        # The function runs in a VPC.  AWS only supports these actions for all resources.
+        Effect = "Allow"
+        Action = [
+          "ec2:CreateNetworkInterface",
+          "ec2:DescribeNetworkInterfaces",
+          "ec2:DescribeSubnets",
+          "ec2:DeleteNetworkInterface"
+        ]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = ["${aws_cloudwatch_log_group.token-log-group.arn}:*"]
+      }
+    ]
+  })
   description = "IAM policy for a JWT request AWS Lambda function in the ${upper(local.env)} environment"
 }
 
@@ -283,9 +332,23 @@ resource "aws_iam_role" "lambda-role" {
 }
 
 resource "aws_iam_policy" "lambda-policy" {
-  name        = "authorizer-lambda-policy-${local.env}"
-  path        = "/saints-xctf-com/"
-  policy      = file("${path.module}/lambda-policy.json")
+  name = "authorizer-lambda-policy-${local.env}"
+  path = "/saints-xctf-com/"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = local.auth_secret_arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = ["${aws_cloudwatch_log_group.authorizer-log-group.arn}:*", "${aws_cloudwatch_log_group.authenticate-log-group.arn}:*"]
+      }
+    ]
+  })
   description = "IAM policy for logging and accessing secrets from an AWS Lambda function in the ${upper(local.env)} environment"
 }
 

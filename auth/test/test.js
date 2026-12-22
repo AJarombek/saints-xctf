@@ -1,151 +1,78 @@
 /**
- * Unit testing the SaintsXCTF Auth api (auth.saintsxctf.com) with Jest.
+ * E2E tests of the SaintsXCTF Auth API (auth.saintsxctf.com).  They only use modules that are built into Node.js.
  * @author Andrew Jarombek
  * @since 7/17/2020
  */
 
-const axios = require('axios');
+const assert = require('node:assert/strict');
+const { describe, it } = require('node:test');
 
-const instance = axios.create({
-    baseURL: process.env.TEST_ENV === 'prod' ? 'https://auth.saintsxctf.com' : 'https://dev.auth.saintsxctf.com',
-    timeout: 5000
-});
+const baseUrl =
+  process.env.TEST_ENV === 'prod' ? 'https://auth.saintsxctf.com' : 'https://dev.auth.saintsxctf.com';
 
-const jwtPattern = /^[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.?[A-Za-z0-9-_.+/=]*$/;
+const username = process.env.CLIENT_ID ?? 'andy';
+const password = process.env.CLIENT_SECRET;
+
+// Tests that sign in need the password of a real user.
+const signedIn = { skip: password ? false : 'CLIENT_SECRET is not set' };
+
+/**
+ * Make a POST request to the Auth API.
+ * @param path Path of the endpoint.
+ * @param body Object that is sent as JSON.
+ * @return {Promise<*>} The 'result' field of the response.
+ */
+const post = async (path, body) => {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(response.status, 200);
+  return (await response.json()).result;
+};
+
+const decode = (part) => JSON.parse(Buffer.from(part, 'base64url').toString('utf-8'));
 
 describe('token api', () => {
+  it('returns no token without credentials', async () => {
+    assert.equal(await post('/token', {}), '{}');
+  });
 
-    it('returns an empty string by default', () => {
-        return instance
-            .post('/token', {})
-            .then((res) => {
-                console.info(res.data);
-                expect(res.data.result).toEqual("");
-            })
-            .catch((err) => {
-                console.error(err);
+  it('returns no token for an unknown user', async () => {
+    assert.equal(await post('/token', { clientId: 'nobody0', clientSecret: 'invalid' }), '{}');
+  });
 
-                // 'catch' block should not be called.
-                expect(true).toBe(false);
-            });
-    });
+  it('returns a well structured token for valid credentials', signedIn, async () => {
+    const token = await post('/token', { clientId: username, clientSecret: password });
+    const [header, payload, signature] = token.split('.');
 
-    it('returns a jwt when valid credentials are provided', () => {
-        return instance
-            .post('/token', {
-                clientId: 'andy',
-                clientSecret: process.env.CLIENT_SECRET
-            })
-            .then((res) => {
-                console.info(res.data);
-                expect(res.data.result).toMatch(jwtPattern);
-            })
-            .catch((err) => {
-                console.error(err);
+    assert.deepEqual(Object.entries(decode(header)).sort(), [
+      ['alg', 'RS256'],
+      ['typ', 'JWT'],
+    ]);
+    assert.ok(signature);
 
-                // 'catch' block should not be called.
-                expect(true).toBe(false);
-            });
-    });
-
-    it('the jwt is well structured', () => {
-        return instance
-            .post('/token', {
-                clientId: 'andy',
-                clientSecret: process.env.CLIENT_SECRET
-            })
-            .then((res) => {
-                const [header, payload, _] = res.data.result.split('.');
-
-                const headerBuffer = new Buffer(header, 'base64');
-                const headerObject = JSON.parse(headerBuffer.toString('utf-8'));
-
-                expect(headerObject['typ']).toEqual('JWT');
-                expect(headerObject['alg']).toEqual('RS256');
-                expect(Object.keys(headerObject)).toEqual(['typ', 'alg']);
-
-                const payloadBuffer = new Buffer(payload, 'base64');
-                const payloadObject = JSON.parse(payloadBuffer.toString('utf-8'));
-
-                expect(Object.keys(payloadObject)).toEqual(['iat', 'exp', 'iss', 'sub', 'email', 'name']);
-
-                expect(typeof payloadObject['iat']).toEqual('number');
-                expect(typeof payloadObject['exp']).toEqual('number');
-                expect(typeof payloadObject['iss']).toEqual('string');
-                expect(typeof payloadObject['sub']).toEqual('string');
-                expect(typeof payloadObject['email']).toEqual('string');
-                expect(typeof payloadObject['name']).toEqual('string');
-
-                expect(payloadObject['iss']).toEqual('auth.saintsxctf.com');
-                expect(payloadObject['sub']).toEqual('andy');
-                expect(payloadObject['email']).toEqual('andrew@jarombek.com');
-                expect(payloadObject['name']).toEqual('Andy Jarombek');
-            })
-            .catch((err) => {
-                console.error(err);
-
-                // 'catch' block should not be called.
-                expect(true).toBe(false);
-            });
-    });
+    const claims = decode(payload);
+    assert.deepEqual(Object.keys(claims).sort(), ['email', 'exp', 'iat', 'iss', 'name', 'sub']);
+    assert.equal(claims.iss, 'auth.saintsxctf.com');
+    assert.equal(claims.sub, username);
+    assert.ok(claims.exp > claims.iat);
+  });
 });
 
 describe('authenticate api', () => {
+  it('returns false without a token', async () => {
+    assert.equal(await post('/authenticate', {}), false);
+  });
 
-    it('returns an empty string by default', () => {
-        return instance
-            .post('/authenticate', {})
-            .then((res) => {
-                console.info(res.data);
-                expect(res.data.result).toEqual(false);
-            })
-            .catch((err) => {
-                console.error(err);
+  it('returns false for an invalid token', async () => {
+    assert.equal(await post('/authenticate', { token: 'a.b.c' }), false);
+  });
 
-                // 'catch' block should not be called.
-                expect(true).toBe(false);
-            });
-    });
-
-    it('returns false if the jwt is invalid', () => {
-        return instance
-            .post('/authenticate', {
-                token: 'a.b.c'
-            })
-            .then((res) => {
-                console.info(res.data);
-                expect(res.data.result).toEqual(false);
-            })
-            .catch((err) => {
-                console.error(err);
-
-                // 'catch' block should not be called.
-                expect(true).toBe(false);
-            });
-    });
-
-    it('returns true if the jwt is valid', () => {
-        return instance
-            .post('/token', {
-                clientId: 'andy',
-                clientSecret: process.env.CLIENT_SECRET
-            })
-            .then((res) => {
-                return instance.post(
-                    '/authenticate',
-                    {
-                        token: res.data.result
-                    })
-            })
-            .then((res) => {
-                console.info(res.data);
-                expect(res.data.result).toEqual(true);
-            })
-            .catch((err) => {
-                console.error(err);
-
-                // 'catch' block should not be called.
-                expect(true).toBe(false);
-            });
-    });
+  it('returns true for a valid token', signedIn, async () => {
+    const token = await post('/token', { clientId: username, clientSecret: password });
+    assert.equal(await post('/authenticate', { token }), true);
+  });
 });

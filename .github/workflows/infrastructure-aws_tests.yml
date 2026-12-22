@@ -39,7 +39,7 @@ jobs:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::739088120071:role/saints-xctf-github-terraform
+          role-to-assume: arn:aws:iam::739088120071:role/saints-xctf-github-tests
           aws-region: us-east-1
 
       - name: Install Python 3.14

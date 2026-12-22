@@ -11,3 +11,4 @@ the development web server `dev.saintsxctf.com` and a second for the production 
 |-------------------|-----------------------------------------------------------------------------|
 | `env`             | Code to build DNS records for *DEV*, *PROD*, and global environments.       |
 | `modules`         | Modules for building DNS records.                                           |
+| `records`         | Records for who can send email and create certificates for the domain.      |

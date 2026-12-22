@@ -41,6 +41,24 @@ class TestRoute53(unittest.TestCase):
         ).get("HostedZones")
         self.assertTrue(zones[0].get("Config").get("PrivateZone") is False)
 
+    def test_saintsxctf_sends_no_email(self) -> None:
+        """
+        Determine if the SPF and DMARC records reject all email from 'saintsxctf.com.'
+        """
+        spf = self.get_record("saintsxctf.com.", "saintsxctf.com.", "TXT")
+        self.assertEqual('"v=spf1 -all"', spf["ResourceRecords"][0]["Value"])
+
+        dmarc = self.get_record("saintsxctf.com.", "_dmarc.saintsxctf.com.", "TXT")
+        self.assertIn("p=reject", dmarc["ResourceRecords"][0]["Value"])
+
+    def test_saintsxctf_certificate_authorities(self) -> None:
+        """
+        Determine if Amazon is the only certificate authority for 'saintsxctf.com.'
+        """
+        caa = self.get_record("saintsxctf.com.", "saintsxctf.com.", "CAA")
+        values = [record["Value"] for record in caa["ResourceRecords"]]
+        self.assertEqual(['0 issue "amazon.com"'], values)
+
     def test_saintsxctf_ns_record_exists(self) -> None:
         """
         Determine if the 'NS' record exists for 'saintsxctf.com.' in Route53

@@ -7,7 +7,6 @@ Date: 5/31/2020
 import boto3
 import os
 import json
-import traceback
 
 import jwt
 from boto3_type_annotations.secretsmanager import Client
@@ -17,7 +16,6 @@ def lambda_handler(event, context):
     token = event['authorizationToken']
     method_arn = event['methodArn']
     env = os.environ['ENV']
-    print(f"Token: {token}, Environment: {env}")
 
     secretsmanager: Client = boto3.client('secretsmanager')
     secret = secretsmanager.get_secret_value(SecretId=f"saints-xctf-auth-{env}")
@@ -26,36 +24,47 @@ def lambda_handler(event, context):
     secret_dict: dict = json.loads(secret_string)
 
     try:
-        jwt.decode(
+        claims = jwt.decode(
             jwt=token,
             key=secret_dict["PublicKey"],
-            verify=True,
-            algorithms='RS256',
-            options={'require': ['exp', 'iat', 'iss']}
+            algorithms=['RS256'],
+            issuer='auth.saintsxctf.com',
+            options={'require': ['exp', 'iat', 'iss', 'sub']}
         )
-        return allow_policy(method_arn)
+        return allow_policy(method_arn, claims['sub'])
     except jwt.ExpiredSignatureError:
         # The date of the 'exp' claim is in the past, meaning the token is expired
         print("This token has expired.")
         return deny_policy()
-    except Exception as e:
-        print("Unknown error occurred.")
-        traceback.print_exception(type(e), e, e.__traceback__)
+    except jwt.InvalidTokenError as e:
+        print(f"The token is invalid: {type(e).__name__}")
         return deny_policy()
 
 
-def allow_policy(method_arn: str) -> dict:
+def allow_policy(method_arn: str, username: str) -> dict:
+    """
+    Create a policy that lets a user call the API.  API Gateway reuses the policy for the user's next requests, so it
+    covers every method in the API stage instead of only the current one.
+    :param method_arn: ARN of the API method in the current request.
+    :param username: Username from the verified token.  Functions get it from the request context.
+    :return: The policy and its context.
+    """
+    api_stage = '/'.join(method_arn.split('/')[:2])
+
     return {
-        "principalId": "apigateway.amazonaws.com",
+        "principalId": username,
         "policyDocument": {
             "Version": "2012-10-17",
             "Statement": [
                 {
                     "Action": "execute-api:Invoke",
                     "Effect": "Allow",
-                    "Resource": method_arn
+                    "Resource": f"{api_stage}/*"
                 }
             ]
+        },
+        "context": {
+            "username": username
         }
     }
 

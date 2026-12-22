@@ -5,7 +5,6 @@ Date: 5/31/2020
 """
 
 import os
-import traceback
 import boto3
 import json
 
@@ -16,7 +15,6 @@ from boto3_type_annotations.secretsmanager import Client
 def lambda_handler(event, context):
     token = event['token']
     env = os.environ['ENV']
-    print(f"Token: {token}, Environment: {env}")
 
     secretsmanager: Client = boto3.client('secretsmanager')
     secret = secretsmanager.get_secret_value(SecretId=f"saints-xctf-auth-{env}")
@@ -28,15 +26,14 @@ def lambda_handler(event, context):
         jwt.decode(
             jwt=token,
             key=secret_dict["PublicKey"],
-            verify=True,
-            algorithms='RS256',
-            options={'require': ['exp', 'iat', 'iss']}
+            algorithms=['RS256'],
+            issuer='auth.saintsxctf.com',
+            options={'require': ['exp', 'iat', 'iss', 'sub']}
         )
         return True
     except jwt.ExpiredSignatureError:
         print("This token has expired.")
         return False
-    except Exception as e:
-        print("The token is invalid.")
-        traceback.print_exception(type(e), e, e.__traceback__)
+    except jwt.InvalidTokenError as e:
+        print(f"The token is invalid: {type(e).__name__}")
         return False

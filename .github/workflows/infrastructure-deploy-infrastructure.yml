@@ -10,6 +10,7 @@ on:
         options:
           - ecs
           - database-client-ecs
+          - database-deployment
           - iam-github-terraform
       action:
         description: 'Terraform action to perform'

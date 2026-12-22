@@ -1,13 +1,11 @@
 ### Overview
 
-There are three modules.  The first is for creating a Lambda Function for database deployments.  The second creates 
-IAM roles and policies for the Lambda functions.  The third creates an S3 bucket which holds the deployed database 
-scripts.
+Modules for deploying SQL scripts to the SaintsXCTF production database from GitHub Actions.
 
 ### Directories
 
-| Directory Name    | Description                                                                   |
-|-------------------|-------------------------------------------------------------------------------|
-| `iam`             | Terraform module for IAM roles and policies used by the lambda function.      |
-| `lambda`          | Terraform module creating a Lambda Function for database deployments.         |
-| `s3`              | Terraform module for an S3 bucket that holds database deployments.            |
+| Directory Name | Description                                                                              |
+|----------------|------------------------------------------------------------------------------------------|
+| `ecs`          | ECS cluster, task definition and IAM role for the task that runs a SQL script.          |
+| `iam`          | IAM role the `saints-xctf-database` GitHub Actions workflow assumes with OIDC.           |
+| `s3`           | S3 bucket that holds deployed SQL scripts.                                               |

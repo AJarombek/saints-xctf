@@ -39,7 +39,7 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `database`               | Infrastructure for the SaintsXCTF MySQL database.                             |
 | `database-backup`        | S3 buckets for storing RDS database backups.                                  |
 | `database-client`        | MySQL database client for access to the RDS database from a web GUI.          |
-| `database-deployment`    | Lambda function for deploying scripts to RDS databases.                       |
+| `database-deployment`    | ECS task and GitHub Actions role for deploying SQL scripts to RDS.            |
 | `database-snapshot`      | Lambda functions for creating backups and restoring RDS databases.            |
 | `ecs`                    | ECS clusters and services and their corresponding load balancers.             |
 | `iam`                    | IAM policies used in the SaintsXCTF VPC.                                      |

@@ -2,7 +2,7 @@
 # Author: Andrew Jarombek
 # Date: 6/22/2019
 
-FROM python:3.8-alpine
+FROM python:3.14-alpine
 
 LABEL maintainer="andrew@jarombek.com" \
       version="1.0.0" \
@@ -11,9 +11,9 @@ LABEL maintainer="andrew@jarombek.com" \
 # Install Python dependencies along with MySQL.  On my local environment, MySQL is run in a Docker container.
 # Before I start the API, I wan't to populate MySQL with data from a production backup.
 RUN apk update \
-    && apk add --virtual .build-deps gcc python3-dev libc-dev libffi-dev g++ \
+    && apk add --virtual .build-deps gcc python3-dev libc-dev libffi-dev linux-headers g++ \
     && pip install --upgrade pip \
-    && pip install pipenv \
+    && pip install pipenv==2026.14.4 \
     && apk add --update mysql mysql-client
 
 RUN mysql --protocol=tcp -u root --password=saintsxctf -e "DROP USER IF EXISTS 'saintsxctflocal'@'%'" \

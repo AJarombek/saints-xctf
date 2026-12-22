@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 10/26/2019
 """
 
-from .Flair import Flair
+from model.Flair import Flair
 
 
 class FlairData:

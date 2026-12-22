@@ -7,6 +7,7 @@ Date: 7/3/2019
 
 from datetime import datetime
 
+from sqlalchemy import text
 from database import db
 from dao.basicDao import BasicDao
 from model.ForgotPassword import ForgotPassword
@@ -62,16 +63,16 @@ class ForgotPasswordDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE users
             SET password=:password
             WHERE username=:username
             AND deleted IS FALSE
-            """,
+            """),
             {"username": username, "password": password},
         )
         db.session.execute(
-            "DELETE FROM forgotpassword WHERE username=:username",
+            text("DELETE FROM forgotpassword WHERE username=:username"),
             {"username": username},
         )
         return BasicDao.safe_commit()

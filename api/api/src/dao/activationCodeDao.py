@@ -4,8 +4,11 @@ Author: Andrew Jarombek
 Date: 8/6/2019
 """
 
-from sqlalchemy.engine.cursor import ResultProxy
-from sqlalchemy.schema import Column
+from typing import Optional
+
+from sqlalchemy import text
+from sqlalchemy.engine.cursor import CursorResult
+from sqlalchemy.engine import RowMapping
 from database import db
 from dao.basicDao import BasicDao
 from model.Code import Code
@@ -26,23 +29,23 @@ class ActivationCodeDao:
         )
 
     @staticmethod
-    def activation_code_exists(activation_code: str) -> Column:
+    def activation_code_exists(activation_code: str) -> Optional[RowMapping]:
         """
         Retrieve the count of activation codes that match an identifier.
         :param activation_code: Random characters that make up an activation code.
         :return: The result of the query.
         """
         # pylint: disable=no-member
-        result: ResultProxy = db.session.execute(
-            """
+        result: CursorResult = db.session.execute(
+            text("""
             SELECT COUNT(*) AS 'exists' 
             FROM codes 
             WHERE activation_code=:activation_code 
             AND deleted IS FALSE 
-            """,
+            """),
             {"activation_code": activation_code},
         )
-        return result.first()
+        return result.mappings().first()
 
     @staticmethod
     def add_activation_code(new_code: Code) -> bool:
@@ -64,7 +67,9 @@ class ActivationCodeDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            "DELETE FROM codes WHERE activation_code=:activation_code AND deleted IS FALSE",
+            text(
+                "DELETE FROM codes WHERE activation_code=:activation_code AND deleted IS FALSE"
+            ),
             {"activation_code": activation_code},
         )
         return BasicDao.safe_commit()
@@ -78,7 +83,7 @@ class ActivationCodeDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE codes SET 
                 deleted=:deleted,
                 modified_date=:modified_date,
@@ -87,7 +92,7 @@ class ActivationCodeDao:
                 deleted_app=:deleted_app
             WHERE activation_code=:activation_code
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "activation_code": code.activation_code,
                 "deleted": code.deleted,

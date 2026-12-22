@@ -8,7 +8,8 @@ Date: 11/29/2020
 from typing import List, Dict
 from datetime import datetime
 
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy import text
+from sqlalchemy.engine.cursor import CursorResult
 from flask import current_app
 
 from database import db
@@ -19,7 +20,7 @@ from model.GroupMember import GroupMember
 
 class TeamMemberDao:
     @staticmethod
-    def get_user_teams(username: str) -> ResultProxy:
+    def get_user_teams(username: str) -> CursorResult:
         """
         Get information about all the teams a user is a member of
         :param username: Unique identifier for the user
@@ -27,19 +28,19 @@ class TeamMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT team_name,title,status,user 
             FROM teammembers 
             INNER JOIN teams ON teams.name=teammembers.team_name 
             WHERE username=:username
             AND teammembers.deleted IS FALSE
             AND teams.deleted IS FALSE
-            """,
+            """),
             {"username": username},
         )
 
     @staticmethod
-    def get_user_team_membership(username: str, team_name: str) -> ResultProxy:
+    def get_user_team_membership(username: str, team_name: str) -> CursorResult:
         """
         Get information about a specific team that a user is a member of.
         :param username: Unique identifier for the user.
@@ -48,7 +49,7 @@ class TeamMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT team_name,title,status,user 
             FROM teammembers 
             INNER JOIN teams ON teams.name=teammembers.team_name 
@@ -56,12 +57,12 @@ class TeamMemberDao:
             AND teams.name=:team_name
             AND teammembers.deleted IS FALSE
             AND teams.deleted IS FALSE
-            """,
+            """),
             {"username": username, "team_name": team_name},
         )
 
     @staticmethod
-    def get_team_members(team_name: str) -> ResultProxy:
+    def get_team_members(team_name: str) -> CursorResult:
         """
         Get the users who are members of a team.
         :param team_name: Unique name of a team.
@@ -69,7 +70,7 @@ class TeamMemberDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT users.username,first,last,member_since,user,status,teammembers.deleted 
             FROM teammembers 
             INNER JOIN teams ON teams.name=teammembers.team_name 
@@ -78,7 +79,7 @@ class TeamMemberDao:
             AND teammembers.deleted IS FALSE 
             AND teams.deleted IS FALSE 
             AND users.deleted IS FALSE 
-            """,
+            """),
             {"team_name": team_name},
         )
 
@@ -139,7 +140,7 @@ class TeamMemberDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE teammembers SET 
                 status = 'accepted',
                 modified_date=CURRENT_TIMESTAMP(),
@@ -148,7 +149,7 @@ class TeamMemberDao:
             WHERE username=:username
             AND team_name=:team_name
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "username": username,
                 "team_name": team_name,
@@ -208,7 +209,7 @@ class TeamMemberDao:
             for team_membership in teams_joined_dict:
                 # pylint: disable=no-member
                 existing_team_memberships = db.session.execute(
-                    """
+                    text("""
                     SELECT team_name
                     FROM teammembers 
                     INNER JOIN teams ON teams.name=teammembers.team_name 
@@ -216,7 +217,7 @@ class TeamMemberDao:
                     AND teams.name=:team_name
                     AND teammembers.deleted IS FALSE
                     AND teams.deleted IS FALSE
-                    """,
+                    """),
                     {"username": username, "team_name": team_membership.team_name},
                 )
 
@@ -231,7 +232,7 @@ class TeamMemberDao:
         if len(teams_left_dict) > 0:
             # pylint: disable=no-member
             db.session.execute(
-                """
+                text("""
                 UPDATE teammembers SET 
                     deleted = True,
                     deleted_date=CURRENT_TIMESTAMP(),
@@ -240,13 +241,13 @@ class TeamMemberDao:
                 WHERE username=:username
                 AND team_name=:team_name
                 AND deleted IS FALSE
-                """,
+                """),
                 teams_left_dict,
             )
 
             # pylint: disable=no-member
             db.session.execute(
-                """
+                text("""
                 UPDATE groupmembers SET
                     deleted = TRUE,
                     deleted_date=CURRENT_TIMESTAMP(),
@@ -261,15 +262,15 @@ class TeamMemberDao:
                     AND g.deleted IS FALSE
                     AND tg.deleted IS FALSE 
                 );
-                """,
+                """),
                 teams_left_dict,
             )
 
         if len(groups_joined_dict) > 0:
             for group_joined_dict in groups_joined_dict:
                 # pylint: disable=no-member
-                existing_memberships: ResultProxy = db.session.execute(
-                    """
+                existing_memberships: CursorResult = db.session.execute(
+                    text("""
                     SELECT gm.* FROM groupmembers gm
                     INNER JOIN teamgroups tg on gm.group_id = tg.group_id
                     WHERE username = :username
@@ -277,18 +278,18 @@ class TeamMemberDao:
                     AND tg.team_name = :team_name
                     AND gm.deleted IS FALSE
                     AND tg.deleted IS FALSE
-                    """,
+                    """),
                     group_joined_dict,
                 )
 
                 # pylint: disable=no-member
-                already_team_member: ResultProxy = db.session.execute(
-                    """
+                already_team_member: CursorResult = db.session.execute(
+                    text("""
                     SELECT * FROM teammembers
                     WHERE username = :username
                     AND team_name = :team_name
                     AND deleted IS FALSE
-                    """,
+                    """),
                     group_joined_dict,
                 )
 
@@ -311,7 +312,7 @@ class TeamMemberDao:
 
                 # pylint: disable=no-member
                 db.session.execute(
-                    """
+                    text("""
                     INSERT INTO groupmembers (
                         group_id, 
                         group_name, 
@@ -341,14 +342,14 @@ class TeamMemberDao:
                         :username, 
                         'saints-xctf-api'
                     )
-                    """,
+                    """),
                     group_joined_dict,
                 )
 
         if len(groups_left_dict) > 0:
             # pylint: disable=no-member
             db.session.execute(
-                """
+                text("""
                 UPDATE groupmembers SET
                     deleted = TRUE,
                     deleted_date=CURRENT_TIMESTAMP(),
@@ -364,7 +365,7 @@ class TeamMemberDao:
                     AND g.deleted IS FALSE
                     AND tg.deleted IS FALSE
                 );
-                """,
+                """),
                 groups_left_dict,
             )
 

@@ -5,7 +5,8 @@ Author: Andrew Jarombek
 Date: 7/3/2019
 """
 
-from sqlalchemy.engine.cursor import ResultProxy
+from sqlalchemy import text
+from sqlalchemy.engine.cursor import CursorResult
 
 from database import db
 from dao.basicDao import BasicDao
@@ -41,7 +42,7 @@ class NotificationDao:
         )
 
     @staticmethod
-    def get_notification_by_username(username: str) -> ResultProxy:
+    def get_notification_by_username(username: str) -> CursorResult:
         """
         Retrieve all the notifications for a user from the past two weeks
         :param username: Unique identifier for a user
@@ -49,13 +50,13 @@ class NotificationDao:
         """
         # pylint: disable=no-member
         return db.session.execute(
-            """
+            text("""
             SELECT * FROM notifications 
             WHERE username=:username 
             AND time >= CURDATE() - INTERVAL DAYOFWEEK(CURDATE()) + 13 DAY 
             AND deleted IS FALSE
             ORDER BY time DESC
-            """,
+            """),
             {"username": username},
         )
 
@@ -80,12 +81,12 @@ class NotificationDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE notifications 
             SET viewed=:viewed
             WHERE notification_id=:notification_id
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "notification_id": notification.notification_id,
                 "viewed": notification.viewed,
@@ -102,7 +103,9 @@ class NotificationDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            "DELETE FROM notifications WHERE notification_id=:notification_id AND deleted IS FALSE",
+            text(
+                "DELETE FROM notifications WHERE notification_id=:notification_id AND deleted IS FALSE"
+            ),
             {"notification_id": notification_id},
         )
         return BasicDao.safe_commit()
@@ -116,7 +119,7 @@ class NotificationDao:
         """
         # pylint: disable=no-member
         db.session.execute(
-            """
+            text("""
             UPDATE notifications SET 
                 deleted=:deleted,
                 modified_date=:modified_date,
@@ -125,7 +128,7 @@ class NotificationDao:
                 deleted_app=:deleted_app
             WHERE notification_id=:notification_id
             AND deleted IS FALSE
-            """,
+            """),
             {
                 "notification_id": notification.notification_id,
                 "deleted": notification.deleted,

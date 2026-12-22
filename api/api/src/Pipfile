@@ -9,19 +9,21 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [dev-packages]
-black = ">=22.10.0"
-pylint = ">=2.15.9"
+black = "==26.12.0"
+pylint = "~=4.2"
 
 [packages]
-flask = ">=2.2.2"
-boto3 = ">=1.26.3"
-flasgger = ">=0.9.5"
-flask-sqlalchemy = ">=3.0.2"
-flask-bcrypt = ">=1.0.1"
-pymysql = ">=1.0.2"
-coverage = ">=6.5.0"
-uwsgi = ">=2.0.19.1"
-aiohttp = ">=3.8.3"
+flask = "~=3.1"
+boto3 = "~=1.45"
+flasgger = "~=0.9.7"
+flask-sqlalchemy = "~=3.1"
+sqlalchemy = "~=2.1"
+flask-bcrypt = "~=1.0"
+bcrypt = "~=5.1"
+pymysql = {extras = ["rsa"], version = "~=1.2"}
+coverage = "~=7.18"
+uwsgi = "~=2.0.31"
+aiohttp = "~=3.14"
 
 [requires]
-python_version = "3.8"
+python_version = "3.14"

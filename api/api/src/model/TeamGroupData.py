@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 11/29/2020
 """
 
-from .TeamGroup import TeamGroup
+from model.TeamGroup import TeamGroup
 
 
 class TeamGroupData:

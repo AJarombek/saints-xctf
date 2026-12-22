@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 10/8/2019
 """
 
-from .Code import Code
+from model.Code import Code
 
 
 class CodeData:

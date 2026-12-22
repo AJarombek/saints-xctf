@@ -27,11 +27,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    container: python:3.8-bookworm
+    container: python:3.14
     timeout-minutes: 5
     services:
       db:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: saintsxctf
         ports:
@@ -51,17 +51,19 @@ jobs:
         run: |
           apt-get update
           apt-get install -y default-mysql-client
-          pip install pipenv==2022.12.19
+          pip install pipenv==2026.14.4
 
       - name: Setup Database
         working-directory: ./api/api/src
         run: |
-          mysql --protocol=tcp -h db -u root --password=saintsxctf -e "DROP USER IF EXISTS 'saintsxctflocal'@'%'" -v
-          mysql --protocol=tcp -h db -u root --password=saintsxctf -e "CREATE USER 'saintsxctflocal'@'%' IDENTIFIED WITH mysql_native_password BY 'saintsxctf'" -v
-          mysql --protocol=tcp -h db -u root --password=saintsxctf -e "CREATE DATABASE IF NOT EXISTS saintsxctf" -v
-          mysql --protocol=tcp -h db -u root --password=saintsxctf -e "GRANT ALL ON saintsxctf.* TO 'saintsxctflocal'@'%'" -v
-          mysql --protocol=tcp -h db -u saintsxctflocal -D saintsxctf --password=saintsxctf -v < test-db-init.sql
-          mysql --protocol=tcp -h db -u saintsxctflocal -D saintsxctf --password=saintsxctf -v < test-db-update.sql
+          # Two foreign keys refer to a column that isn't unique, which MySQL 8.4 doesn't allow by default.
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u root --password=saintsxctf -e "SET GLOBAL restrict_fk_on_non_standard_key = OFF" -v
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u root --password=saintsxctf -e "DROP USER IF EXISTS 'saintsxctflocal'@'%'" -v
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u root --password=saintsxctf -e "CREATE USER 'saintsxctflocal'@'%' IDENTIFIED BY 'saintsxctf'" -v
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u root --password=saintsxctf -e "CREATE DATABASE IF NOT EXISTS saintsxctf" -v
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u root --password=saintsxctf -e "GRANT ALL ON saintsxctf.* TO 'saintsxctflocal'@'%'" -v
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u saintsxctflocal -D saintsxctf --password=saintsxctf -v < test-db-init.sql
+          mysql --protocol=tcp --skip-ssl-verify-server-cert -h db -u saintsxctflocal -D saintsxctf --password=saintsxctf -v < test-db-update.sql
 
       - name: Create Log File
         working-directory: /
@@ -72,7 +74,7 @@ jobs:
 
       - name: Install libraries
         working-directory: ./api/api/src
-        run: pipenv install --ignore-pipfile
+        run: pipenv sync
 
       - name: Run tests
         working-directory: ./api/api/src

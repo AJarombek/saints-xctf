@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 11/30/2019
 """
 
-from .Notification import Notification
+from model.Notification import Notification
 
 
 class NotificationData:

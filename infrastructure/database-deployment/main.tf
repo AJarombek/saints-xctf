@@ -28,20 +28,28 @@ terraform {
   }
 }
 
+# The most that the roles in this stack can do.  Created by hand in iam-github-terraform.
+data "aws_iam_policy" "application_boundary" {
+  name = "saints-xctf-github-application-boundary"
+}
+
 module "s3" {
   source = "./modules/s3"
 }
 
 module "ecs" {
   source = "./modules/ecs"
+
+  permissions_boundary_arn = data.aws_iam_policy.application_boundary.arn
 }
 
 module "iam" {
   source = "./modules/iam"
 
-  bucket_arn              = module.s3.bucket_arn
-  cluster_arn             = module.ecs.cluster_arn
-  task_definition_family  = module.ecs.task_definition_family
-  task_execution_role_arn = module.ecs.task_execution_role_arn
-  log_group_name          = module.ecs.log_group_name
+  bucket_arn               = module.s3.bucket_arn
+  cluster_arn              = module.ecs.cluster_arn
+  task_definition_family   = module.ecs.task_definition_family
+  task_execution_role_arn  = module.ecs.task_execution_role_arn
+  log_group_name           = module.ecs.log_group_name
+  permissions_boundary_arn = data.aws_iam_policy.application_boundary.arn
 }

@@ -128,7 +128,8 @@ resource "aws_security_group" "database-deployment" {
 #---------------------------
 
 resource "aws_iam_role" "task-execution" {
-  name = "${local.name}-task-execution-role"
+  name                 = "${local.name}-task-execution-role"
+  permissions_boundary = var.permissions_boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

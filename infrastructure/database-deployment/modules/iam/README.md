@@ -8,4 +8,4 @@ on the `main` branch can assume it.
 | Filename  | Description                                                                         |
 |-----------|-------------------------------------------------------------------------------------|
 | `main.tf` | IAM role and policy for uploading a SQL script and running the ECS task.            |
-| `var.tf`  | ARNs and names of the S3 bucket and ECS resources the policy grants access to.     |
+| `var.tf`  | ARNs and names of the S3 bucket, ECS resources and permissions boundary.            |

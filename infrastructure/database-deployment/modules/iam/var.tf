@@ -1,3 +1,9 @@
+/**
+ * Input variables for the IAM role that deploys SQL scripts.
+ * Author: Andrew Jarombek
+ * Date: 12/22/2026
+ */
+
 variable "bucket_arn" {
   description = "ARN of the S3 bucket that holds deployed SQL scripts"
   type        = string
@@ -20,5 +26,10 @@ variable "task_execution_role_arn" {
 
 variable "log_group_name" {
   description = "Name of the CloudWatch log group the ECS task writes to"
+  type        = string
+}
+
+variable "permissions_boundary_arn" {
+  description = "ARN of the policy that limits what the role can do"
   type        = string
 }

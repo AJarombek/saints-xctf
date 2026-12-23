@@ -861,9 +861,7 @@ export function getLog(id: number): AppThunk<Promise<void>, LogsState> {
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getLogFailure(id, serverError));
-      }
+      dispatch(getLogFailure(id, serverError));
     }
   };
 }
@@ -887,9 +885,7 @@ export function logFeed(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(logFeedFailure(page, filterBy, bucket, serverError));
-      }
+      dispatch(logFeedFailure(page, filterBy, bucket, serverError));
     }
   };
 }
@@ -935,9 +931,7 @@ export function postLog(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(postLogFailure(serverError));
-      }
+      dispatch(postLogFailure(serverError));
 
       return null;
     }
@@ -980,9 +974,7 @@ export function putLog(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(putLogFailure(id, serverError));
-      }
+      dispatch(putLogFailure(id, serverError));
 
       return false;
     }
@@ -1001,9 +993,7 @@ export function deleteLog(id: number): AppThunk<Promise<void>, LogsState> {
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(deleteLogFailure(id, serverError));
-      }
+      dispatch(deleteLogFailure(id, serverError));
     }
   };
 }
@@ -1035,9 +1025,7 @@ export function postComment(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(postCommentFailure(logId, serverError));
-      }
+      dispatch(postCommentFailure(logId, serverError));
 
       return false;
     }

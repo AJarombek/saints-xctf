@@ -115,11 +115,12 @@ export const testRequests = (cases: RequestCase[]): void => {
       expect(select(getState(), 1)).toMatchObject({ isFetching: false, serverError: defaultError });
     });
 
-    it.each([401, 403])('signs out and stops loading for the status %d', async (status) => {
+    it.each([401, 403])('signs out and fails for the status %d', async (status) => {
       answerWith({ status, data: { error: 'Forbidden' } });
       await dispatch(start(1));
 
-      expect(select(getState(), 1).isFetching).toBe(false);
+      // A request that recorded a success first would have another message
+      expect(select(getState(), 1)).toMatchObject({ isFetching: false, serverError: 'Forbidden' });
       expect(getState().auth.auth).toMatchObject({ signedInUser: null, status: 'SIGNED OUT' });
     });
 

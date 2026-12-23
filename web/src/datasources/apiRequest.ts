@@ -43,9 +43,9 @@ export const interceptor = (store: Store): void => {
         store.dispatch({
           type: SIGNOUT,
         });
-      } else {
-        return Promise.reject(error);
       }
+
+      return Promise.reject(error);
     },
   );
 };

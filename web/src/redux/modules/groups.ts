@@ -844,9 +844,7 @@ export function getGroup(groupId: number): AppThunk<Promise<void>, GroupState> {
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getGroupFailure(serverError, groupId));
-      }
+      dispatch(getGroupFailure(serverError, groupId));
     }
   };
 }
@@ -864,9 +862,7 @@ export function getGroupMembers(groupId: number): AppThunk<Promise<void>, GroupS
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getGroupMembersFailure(serverError, groupId));
-      }
+      dispatch(getGroupMembersFailure(serverError, groupId));
     }
   };
 }
@@ -884,9 +880,7 @@ export function getGroupStats(groupId: number): AppThunk<Promise<void>, GroupSta
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getGroupStatsFailure(serverError, groupId));
-      }
+      dispatch(getGroupStatsFailure(serverError, groupId));
     }
   };
 }
@@ -907,9 +901,7 @@ export function getGroupLeaderboard(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred while retrieving the leaderboard.';
 
-      if (response?.status !== 403) {
-        dispatch(getGroupLeaderboardFailure(serverError, groupId, interval));
-      }
+      dispatch(getGroupLeaderboardFailure(serverError, groupId, interval));
     }
   };
 }
@@ -927,9 +919,7 @@ export function getGroupTeam(groupId: number): AppThunk<Promise<void>, GroupStat
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getGroupTeamFailure(serverError, groupId));
-      }
+      dispatch(getGroupTeamFailure(serverError, groupId));
     }
   };
 }
@@ -1000,9 +990,7 @@ export function putGroup(group: GroupMeta): AppThunk<Promise<Group>, GroupState>
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(putGroupFailure(group.id, serverError));
-      }
+      dispatch(putGroupFailure(group.id, serverError));
 
       return null;
     }

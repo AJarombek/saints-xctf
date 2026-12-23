@@ -30,11 +30,9 @@ export async function renewSession(): Promise<void> {
   }
 
   try {
-    // There's no response if the session has ended.
-    if (await api.post('session')) {
-      setSessionRenewed();
-    }
+    await api.post('session');
+    setSessionRenewed();
   } catch {
-    // The current session still works, so try again on the next page.
+    // The user is signed out if the session has ended.  Otherwise it still works, so try again on the next page.
   }
 }

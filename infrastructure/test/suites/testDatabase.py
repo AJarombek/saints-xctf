@@ -60,6 +60,17 @@ class TestDatabase(unittest.TestCase):
         self.assertTrue(rds_version.startswith("8.4."), rds_version)
 
     @unittest.skipIf(not prod_env, "Development RDS instance not running.")
+    def test_rds_parameter_group(self) -> None:
+        """
+        The database uses the parameter group that makes it refuse connections without TLS
+        """
+        groups = self.rds_instance.get("DBParameterGroups")
+        self.assertEqual(
+            ["saints-xctf-mysql-prod"],
+            [group.get("DBParameterGroupName") for group in groups],
+        )
+
+    @unittest.skipIf(not prod_env, "Development RDS instance not running.")
     def test_rds_in_proper_subnets(self) -> None:
         """
         Confirm that RDS is highly available across multiple subnets

@@ -56,13 +56,13 @@ class NewCommentTableViewCell: UITableViewCell {
                 overlay = LoadingView(frame: CGRect(
                     x: 0,
                     y: 0,
-                    width: self.parentContainerViewController()?.view.frame.width ?? 0,
-                    height: self.parentContainerViewController()?.view.frame.height ?? 0
+                    width: self.iq.parentContainerViewController()?.view.frame.width ?? 0,
+                    height: self.iq.parentContainerViewController()?.view.frame.height ?? 0
                 ))
-                self.parentContainerViewController()?.view.addSubview(overlay!)
+                self.iq.parentContainerViewController()?.view.addSubview(overlay!)
                 
                 // Send a request to the API to create a new comment on this log
-                APIClient.commentPostRequest(withComment: comment, fromController: self.parentContainerViewController()) {
+                APIClient.commentPostRequest(withComment: comment, fromController: self.iq.parentContainerViewController()) {
                     (addedcomment) -> Void in
                     
                     if let newcomment: Comment = addedcomment {
@@ -88,7 +88,7 @@ class NewCommentTableViewCell: UITableViewCell {
                         let popup = PopupDialog(title: title, message: nil)
                         popup.addButton(button)
                         
-                        self.parentContainerViewController()?.present(popup, animated: true, completion: nil)
+                        self.iq.parentContainerViewController()?.present(popup, animated: true, completion: nil)
                     }
                 }
                 

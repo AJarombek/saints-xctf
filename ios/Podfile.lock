@@ -1,0 +1,66 @@
+PODS:
+  - DGCharts (5.1.0):
+    - DGCharts/Core (= 5.1.0)
+  - DGCharts/Core (5.1.0)
+  - DynamicBlurView (4.1.0)
+  - IQKeyboardCore (1.0.9)
+  - IQKeyboardManagerSwift/Core (8.0.3):
+    - IQKeyboardNotification
+    - IQTextInputViewNotification
+  - IQKeyboardManagerSwift/IQKeyboardToolbarManager (8.0.3):
+    - IQKeyboardManagerSwift/Core
+    - IQKeyboardToolbarManager
+  - IQKeyboardNotification (1.0.7)
+  - IQKeyboardToolbar (1.1.5):
+    - IQKeyboardToolbar/Core (= 1.1.5)
+  - IQKeyboardToolbar/Core (1.1.5):
+    - IQKeyboardCore
+    - IQKeyboardToolbar/Placeholderable
+  - IQKeyboardToolbar/Placeholderable (1.1.5)
+  - IQKeyboardToolbarManager (1.1.6):
+    - IQKeyboardToolbar
+    - IQTextInputViewNotification
+  - IQTextInputViewNotification (1.0.9):
+    - IQKeyboardCore
+  - ObjectMapper (4.4.2)
+  - PopupDialog (1.1.1):
+    - DynamicBlurView (~> 4.0)
+  - Swifter (1.5.0)
+
+DEPENDENCIES:
+  - DGCharts (~> 5.1.0)
+  - IQKeyboardManagerSwift/IQKeyboardToolbarManager (~> 8.0.3)
+  - ObjectMapper (~> 4.4.2)
+  - PopupDialog (~> 1.1.1)
+  - Swifter (~> 1.5.0)
+
+SPEC REPOS:
+  trunk:
+    - DGCharts
+    - DynamicBlurView
+    - IQKeyboardCore
+    - IQKeyboardManagerSwift
+    - IQKeyboardNotification
+    - IQKeyboardToolbar
+    - IQKeyboardToolbarManager
+    - IQTextInputViewNotification
+    - ObjectMapper
+    - PopupDialog
+    - Swifter
+
+SPEC CHECKSUMS:
+  DGCharts: 1c6daf585b6cfc78807af44ea690d357c410627f
+  DynamicBlurView: 58e18fae80bb614e34681a4486870e7d257b62e8
+  IQKeyboardCore: 250a88dfc713b2ecbe1dce250811d054fc016959
+  IQKeyboardManagerSwift: 7f6a9a1e2285732d3ff5f485ff921215253ea77e
+  IQKeyboardNotification: 3b9bc812a5af2cf97df08a363d9daa9fc0dc1848
+  IQKeyboardToolbar: b0f26e43b9e806e961fde2344fe379ae193236b9
+  IQKeyboardToolbarManager: 242e858cc74e06e00aa989bea1355b24d4397854
+  IQTextInputViewNotification: 3b9fb27a16e7ee8958cc9092cfb07a1a9e1fd559
+  ObjectMapper: e6e4d91ff7f2861df7aecc536c92d8363f4c9677
+  PopupDialog: 720c92befd8bc23c13442254945213db5612f149
+  Swifter: e71dd674404923d7f03ebb03f3f222d1c570bc8e
+
+PODFILE CHECKSUM: c0a6a15b204aba44ef862f0dece0f45778ac2b7a
+
+COCOAPODS: 1.17.0

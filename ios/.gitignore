@@ -4,7 +4,6 @@
 /Packages
 /*.xcodeproj
 /Pods
-Podfile.lock
 SaintsXCTF.xcworkspace/xcshareddata/
 SaintsXCTF.xcodeproj/project.pbxproj
 

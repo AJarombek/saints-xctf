@@ -10,6 +10,34 @@ import Foundation
 import XCTest
 
 /**
+ Wait for the page after the start screen, which is the sign in page or the home page.
+ - parameters:
+ - app: the running app
+ */
+func waitForFirstPage(app: XCUIApplication) {
+    let deadline = Date().addingTimeInterval(15)
+    while !app.textFields["Username"].exists && !app.tabBars["Tab Bar"].exists && Date() < deadline {
+        usleep(200_000)
+    }
+}
+
+/**
+ Sign out, unless no user is signed in.
+ - parameters:
+ - app: the running app
+ */
+func signOut(app: XCUIApplication) {
+    waitForFirstPage(app: app)
+    
+    if app.tabBars["Tab Bar"].exists {
+        app.tabBars["Tab Bar"].buttons["Sign Out"].tap()
+        app.switches.firstMatch.tap()
+    }
+    
+    XCTAssert(app.textFields["Username"].waitForExistence(timeout: 10))
+}
+
+/**
  Sign in, unless a user is already signed in.
  - parameters:
  - app: the running app
@@ -25,11 +53,7 @@ func signIn(
     let passwordSecureTextField = app.secureTextFields["Password"]
     let homeTab = app.tabBars["Tab Bar"].buttons["Home"]
     
-    // The app shows its start screen for two seconds, and then the sign in page or the home page
-    let deadline = Date().addingTimeInterval(15)
-    while !usernameTextField.exists && !homeTab.exists && Date() < deadline {
-        usleep(200_000)
-    }
+    waitForFirstPage(app: app)
     
     if usernameTextField.exists {
         usernameTextField.tap()

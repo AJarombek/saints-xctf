@@ -4,7 +4,8 @@
  * @since 8/29/2020
  */
 
-import React, { useEffect, MouseEvent as ReactMouseEvent, useRef } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import classNames from 'classnames';

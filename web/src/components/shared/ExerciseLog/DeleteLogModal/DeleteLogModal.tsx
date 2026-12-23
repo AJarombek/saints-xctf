@@ -10,7 +10,7 @@ import styles from './styles';
 import { AJButton, AJModal } from 'jarombek-react-components';
 import moment from 'moment';
 import LoadingSpinner from '../../LoadingSpinner';
-import { Log } from '../../../../redux/types';
+import type { Log } from '../../../../redux/types';
 
 interface Props {
   onClose: () => void;

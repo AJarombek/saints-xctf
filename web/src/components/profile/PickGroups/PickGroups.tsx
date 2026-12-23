@@ -4,10 +4,11 @@
  * @since 12/4/2020
  */
 
-import React, { Dispatch, SetStateAction, useMemo, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { GroupMember, RootState } from '../../../redux/types';
+import type { GroupMember, RootState } from '../../../redux/types';
 import PickGroup from '../PickGroup';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTeamGroups } from '../../../redux/modules/teams';

@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RootState } from '../../redux/types';
+import type { RootState } from '../../redux/types';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { userAuthenticated } from '../../utils/auth';

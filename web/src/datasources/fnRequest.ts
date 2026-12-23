@@ -4,7 +4,8 @@
  * @since 12/22/2020
  */
 
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios from 'axios';
 
 export const fn = axios.create({
   baseURL: '/fn/',

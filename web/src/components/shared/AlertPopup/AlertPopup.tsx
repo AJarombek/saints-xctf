@@ -4,10 +4,12 @@
  * @since 8/8/2020
  */
 
-import React, { ReactNode, useCallback, useEffect } from 'react';
+import type { ReactNode } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import Alert, { AlertType } from '../Alert';
+import type { AlertType } from '../Alert';
+import Alert from '../Alert';
 import { timeout } from '../../../utils/timeout';
 
 interface Props {

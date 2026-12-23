@@ -10,8 +10,9 @@ import styles from './styles';
 import PictureTitle from '../../shared/PictureTitle/PictureTitle';
 import Flair from '../Flair/Flair';
 import Memberships from '../Memberships/Memberships';
-import PageTabs, { Tab } from '../../shared/PageTabs/PageTabs';
-import {
+import type { Tab } from '../../shared/PageTabs/PageTabs';
+import PageTabs from '../../shared/PageTabs/PageTabs';
+import type {
   FlairMeta,
   LogFeeds,
   RangeViewExerciseTypeFilters,

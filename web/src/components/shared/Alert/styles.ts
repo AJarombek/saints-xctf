@@ -4,7 +4,7 @@
  * @since 1/14/2021
  */
 
-import { AlertType } from './Alert';
+import type { AlertType } from './Alert';
 import color from 'color';
 import Colors from '../../../styles/colors';
 import { FontMixins } from '../../../styles/mixins';

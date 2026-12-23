@@ -7,7 +7,8 @@
 import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames, { Argument } from 'classnames';
+import type { Argument } from 'classnames';
+import classNames from 'classnames';
 
 interface Props {
   progress: number;

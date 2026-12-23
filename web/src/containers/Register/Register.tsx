@@ -11,7 +11,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
 import RegisterBody from '../../components/register/RegisterBody/RegisterBody';
-import { RootState } from '../../redux/types';
+import type { RootState } from '../../redux/types';
 import { useSetTitle } from '../../hooks/shared';
 
 type Props = {};

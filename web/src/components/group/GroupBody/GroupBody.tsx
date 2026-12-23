@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import {
+import type {
   GroupMeta,
   LogFeeds,
   MemberDetails,
@@ -28,7 +28,7 @@ import GroupDetails from '../GroupDetails/GroupDetails';
 import GroupMembers from '../GroupMembers';
 import Leaderboard from '../Leaderboard';
 import { AJSelect, AJTag } from 'jarombek-react-components';
-import { Tab } from '../../shared/PageTabs/PageTabs';
+import type { Tab } from '../../shared/PageTabs/PageTabs';
 
 interface Props {
   user: User;

@@ -7,7 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { Comment, NewComments, RootState, User } from '../../../redux/types';
+import type { Comment, NewComments, RootState, User } from '../../../redux/types';
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 import moment from 'moment';

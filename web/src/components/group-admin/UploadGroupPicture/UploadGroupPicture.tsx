@@ -4,10 +4,11 @@
  * @since 1/28/2021
  */
 
-import React, { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import UploadPicture from '../../shared/UploadPicture';
 import { useDispatch, useSelector } from 'react-redux';
-import { GroupMeta, RootState, UploadingGroupPicture } from '../../../redux/types';
+import type { GroupMeta, RootState, UploadingGroupPicture } from '../../../redux/types';
 import { putGroup, uploadGroupPicture } from '../../../redux/modules/groups';
 import { timeout } from '../../../utils/timeout';
 

@@ -1,15 +1,12 @@
-import React, { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState, ValidateForgotPasswordCode } from '../../../redux/types';
-import {
-  ChangePasswordResult,
-  changeUserPassword,
-  validateForgotPasswordCode,
-  ValidateForgotPasswordResult,
-} from '../../../redux/modules/auth';
+import type { RootState, ValidateForgotPasswordCode } from '../../../redux/types';
+import type { ChangePasswordResult, ValidateForgotPasswordResult } from '../../../redux/modules/auth';
+import { changeUserPassword, validateForgotPasswordCode } from '../../../redux/modules/auth';
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import { AJButton } from 'jarombek-react-components';
 import NotFound from '../../shared/NotFound';

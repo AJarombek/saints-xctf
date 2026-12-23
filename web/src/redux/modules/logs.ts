@@ -5,7 +5,7 @@
  */
 
 import { api } from '../../datasources/apiRequest';
-import {
+import type {
   Comment,
   DeletedLogs,
   Log,
@@ -17,10 +17,10 @@ import {
   NewLog,
   UpdateLogs,
 } from '../types';
-import { Dispatch } from 'redux';
+import type { Dispatch } from 'redux';
 import moment from 'moment';
-import { AppThunk } from '../store';
-import { ApiError } from '../../datasources/apiRequest';
+import type { AppThunk } from '../store';
+import type { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const GET_LOG_REQUEST = 'saints-xctf-web/logs/GET_LOG_REQUEST';

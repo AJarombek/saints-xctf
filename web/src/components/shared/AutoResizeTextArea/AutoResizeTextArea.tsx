@@ -4,10 +4,12 @@
  * @since 8/30/2020
  */
 
-import React, { forwardRef, RefObject, useCallback, useEffect } from 'react';
+import type { RefObject } from 'react';
+import React, { forwardRef, useCallback, useEffect } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames, { Argument } from 'classnames';
+import type { Argument } from 'classnames';
+import classNames from 'classnames';
 
 interface Props {
   maxLength: number;

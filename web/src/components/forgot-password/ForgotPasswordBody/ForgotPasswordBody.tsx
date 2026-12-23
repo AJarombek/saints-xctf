@@ -5,12 +5,14 @@
  * @since 5/21/2020
  */
 
-import React, { ChangeEvent, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import React, { useState } from 'react';
 
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import { AJButton } from 'jarombek-react-components';
 import emailLogo from '../../../../assets/email.png';
-import { createForgotPasswordCode, ForgotPasswordCreationResult } from '../../../redux/modules/auth';
+import type { ForgotPasswordCreationResult } from '../../../redux/modules/auth';
+import { createForgotPasswordCode } from '../../../redux/modules/auth';
 import { useDispatch } from 'react-redux';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';

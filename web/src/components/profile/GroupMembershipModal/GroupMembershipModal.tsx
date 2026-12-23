@@ -4,7 +4,7 @@
  * @since 12/16/2020
  */
 
-import { GroupMember } from '../../../redux/types';
+import type { GroupMember } from '../../../redux/types';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import React, { useMemo, memo } from 'react';

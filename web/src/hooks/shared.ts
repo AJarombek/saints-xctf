@@ -4,7 +4,7 @@
  * @since 11/12/2020
  */
 
-import {
+import type {
   ExerciseFilters,
   GroupMember,
   RangeViewExerciseType,

@@ -11,7 +11,7 @@ import ImageInputSet, { ImageInputDirection } from '../../shared/ImageInputSet';
 import { AJButton } from 'jarombek-react-components';
 import { useDispatch } from 'react-redux';
 import { registerBack, registerCredentials } from '../../../redux/modules/registration';
-import { RegistrationState } from '../../../redux/types';
+import type { RegistrationState } from '../../../redux/types';
 import usernameLogo from '../../../../assets/username.png';
 import passwordLogo from '../../../../assets/password.png';
 import keyLogo from '../../../../assets/key.png';

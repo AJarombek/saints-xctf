@@ -39,6 +39,12 @@ data "aws_subnet" "application-vpc-private-subnet-1" {
   }
 }
 
+data "aws_subnet" "application-vpc-private-subnet-2" {
+  tags = {
+    Name = "application-teddy-private-subnet"
+  }
+}
+
 #------------------------------------
 # SaintsXCTF MySQL Database Resources
 #------------------------------------
@@ -146,11 +152,15 @@ resource "aws_db_instance" "saints-xctf-mysql-database" {
   }
 }
 
-/* The subnets to use for a highly available database */
+/*
+ * The subnets to use for a highly available database.  The zone of the first one, us-east-1e, can't run new databases of
+ * this size, so the database and its standby are in the zones of the other two.
+ */
 resource "aws_db_subnet_group" "saints-xctf-mysql-database-subnet" {
   subnet_ids = [
     data.aws_subnet.application-vpc-private-subnet-0.id,
-    data.aws_subnet.application-vpc-private-subnet-1.id
+    data.aws_subnet.application-vpc-private-subnet-1.id,
+    data.aws_subnet.application-vpc-private-subnet-2.id
   ]
 
   tags = {

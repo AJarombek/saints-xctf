@@ -81,12 +81,13 @@ class TestDatabase(unittest.TestCase):
                 "Values": [
                     "saints-xctf-com-cassiah-private-subnet",
                     "saints-xctf-com-carolined-private-subnet",
+                    "application-teddy-private-subnet",
                 ],
             }
         ]
 
         subnets = list(self.ec2.subnets.filter(Filters=filters))
-        subnets = [subnets[0].id, subnets[1].id]
+        subnets = [subnet.id for subnet in subnets]
 
         rds_subnets_data = self.rds_instance.get("DBSubnetGroup").get("Subnets")
 
@@ -96,6 +97,13 @@ class TestDatabase(unittest.TestCase):
 
         self.assertTrue(len(subnets) == len(rds_subnets))
         self.assertTrue(all((rds_subnet in subnets) for rds_subnet in rds_subnets))
+
+    @unittest.skipIf(not prod_env, "Development RDS instance not running.")
+    def test_rds_has_standby(self) -> None:
+        """
+        Confirm that the database has a standby in another availability zone
+        """
+        self.assertTrue(self.rds_instance.get("MultiAZ"))
 
     @unittest.skipIf(not prod_env, "Development RDS instance not running.")
     def test_rds_encrypted(self) -> None:

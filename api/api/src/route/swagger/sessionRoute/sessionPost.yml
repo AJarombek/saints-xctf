@@ -1,0 +1,27 @@
+Route to sign in, or to renew the session of the user who is signed in.
+---
+consumes:
+  - application/json
+produces:
+  - application/json
+tags:
+  - Session
+parameters:
+  - name: credentials
+    in: body
+    required: false
+    description: Username (or email) and password.  Without them, the current session is renewed.
+    schema:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+responses:
+  201:
+    description: The user is signed in.  The session is in a cookie that scripts can't read.
+  400:
+    description: The username and password combination is invalid.
+  401:
+    description: There is no session to renew.

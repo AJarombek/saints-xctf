@@ -68,6 +68,7 @@ def links() -> Response:
             "log": "/v2/logs/links",
             "notification": "/v2/notifications/links",
             "range_view": "/v2/range_view/links",
+            "session": "/v2/session/links",
             "team": "/v2/teams/links",
             "user": "/v2/users/links",
         }

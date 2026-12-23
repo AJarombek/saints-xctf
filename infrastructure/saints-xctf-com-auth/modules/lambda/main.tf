@@ -195,12 +195,6 @@ resource "aws_lambda_alias" "authenticate-alias" {
   name             = "SaintsXCTFAuthenticate${upper(local.env)}Current"
 }
 
-resource "aws_lambda_provisioned_concurrency_config" "authenticate" {
-  function_name                     = aws_lambda_function.authenticate.function_name
-  provisioned_concurrent_executions = 1
-  qualifier                         = aws_lambda_alias.authenticate-alias.name
-}
-
 resource "aws_cloudwatch_log_group" "authenticate-log-group" {
   name              = "/aws/lambda/SaintsXCTFAuthenticate${upper(local.env)}"
   retention_in_days = 7
@@ -247,12 +241,6 @@ resource "aws_lambda_alias" "token-alias" {
   function_name    = aws_lambda_function.token.function_name
   function_version = aws_lambda_function.token.version
   name             = "SaintsXCTFToken${upper(local.env)}Current"
-}
-
-resource "aws_lambda_provisioned_concurrency_config" "token" {
-  function_name                     = aws_lambda_function.token.function_name
-  provisioned_concurrent_executions = 1
-  qualifier                         = aws_lambda_alias.token-alias.name
 }
 
 module "lambda-auth-token-security-group" {

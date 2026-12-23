@@ -21,6 +21,16 @@ You can follow development of the API here: [SaintsXCTF API GitHub](../api).
 | `Podfile`                | Cocoapods dependencies for the application.  Written in Ruby. |
 | `pod.sh`                 | Important shell commands for working with Cocoapods.          |
 
+### Tests
+
+All pages are written with SwiftUI.  UI tests whose names end with `StubTests` don't need a network, because they start
+servers that stand in for the API.  Tests of several simulators can run at the same time if every simulator gets its own
+ports:
+
+```bash
+TEST_RUNNER_STUB_PORT=9090 xcodebuild test-without-building ...
+```
+
 ### Releases
 
 **v2.2.0 - Dark Mode**

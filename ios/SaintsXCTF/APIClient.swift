@@ -42,6 +42,7 @@ class APIClient {
     public static func userGetRequest(
         withUsername username: String,
         fromController controller: UIViewController?,
+        onError: (() -> Void)? = nil,
         completion: @escaping (User) -> Void
     ) {
 
@@ -56,7 +57,7 @@ class APIClient {
         }
 
         // Generate the request with a completion function to parse JSON
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
             (json) -> Void in
 
             do {

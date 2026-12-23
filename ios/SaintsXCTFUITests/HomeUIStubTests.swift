@@ -24,6 +24,23 @@ class HomeUIStubTests: XCTestCase {
         apiStubs.stop()
     }
 
+    func testSignInShowsThatTheServiceIsUnreachable() throws {
+        apiStubs.authServer.stop()
+        app.launch()
+        signOut(app: app)
+        submitCredentials(app: app, username: "andy", password: "password")
+
+        let error = NSPredicate(format: "value BEGINSWITH %@", "Can't reach SaintsXCTF")
+        XCTAssert(app.textViews.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
+        XCTAssert(app.buttons["Log In"].isEnabled)
+
+        // The credentials are right, but the API doesn't answer
+        try apiStubs.authServer.start(9081, priority: .userInitiated)
+        apiStubs.server.stop()
+        app.staticTexts["Log In"].tap()
+        XCTAssert(app.textViews.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
+    }
+
     func testDisplaysLogs() throws {
         apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
         app.launch()

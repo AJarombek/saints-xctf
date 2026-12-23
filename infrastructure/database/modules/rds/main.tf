@@ -103,7 +103,7 @@ resource "aws_db_instance" "saints-xctf-mysql-database" {
   allocated_storage       = 5
   backup_retention_period = local.backups_retained_days
   storage_type            = "gp2"
-  storage_encrypted       = false
+  storage_encrypted       = true
   backup_window           = "07:00-08:00"
 
   # When updating, wait for the maintenance window

@@ -10,10 +10,13 @@ provider "aws" {
 }
 
 terraform {
-  required_version = ">= 1.12"
+  required_version = "~> 1.14.5"
 
   required_providers {
-    aws = "~> 6.2.0"
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
   }
 
   backend "s3" {

@@ -63,10 +63,11 @@ jobs:
           CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
 
       # The first start of a simulator takes minutes.  Building at the same time is too much for the runner.
+      # The tests look for the tab bar at the bottom.  Other iPhones, like the iPhone Duo, have it on the side.
       - name: Start a Simulator
         timeout-minutes: 10
         run: |
-          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | . == "iPhone 17")][-1].udid')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id"

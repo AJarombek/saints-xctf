@@ -40,6 +40,10 @@ data "aws_subnet" "application-vpc-public-subnet-1" {
   }
 }
 
+data "aws_db_instance" "database" {
+  db_instance_identifier = "saints-xctf-mysql-database-${local.env}"
+}
+
 #------------------------------------------
 # SaintsXCTF Auth Lambda Function Resources
 #------------------------------------------
@@ -218,7 +222,8 @@ resource "aws_lambda_function" "token" {
 
   environment {
     variables = {
-      ENV = local.env
+      ENV           = local.env
+      DATABASE_HOST = data.aws_db_instance.database.address
     }
   }
 
@@ -288,11 +293,6 @@ resource "aws_iam_policy" "token-lambda-policy" {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
         Resource = [local.auth_secret_arn, local.auth_public_secret_arn, local.database_secret_arn]
-      },
-      {
-        Effect   = "Allow"
-        Action   = "rds:DescribeDBInstances"
-        Resource = "arn:aws:rds:${local.account}:db:saints-xctf-mysql-database-${local.env}"
       },
       {
         # The function runs in a VPC.  AWS only supports these actions for all resources.

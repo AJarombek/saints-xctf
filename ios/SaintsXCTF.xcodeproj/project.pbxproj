@@ -13,6 +13,7 @@
 		3F28BC11265DD187008C7833 /* LogFeedStubs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F28BC10265DD187008C7833 /* LogFeedStubs.swift */; };
 		3F28BC24265EC69B008C7833 /* HomeUIStubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F28BC23265EC69B008C7833 /* HomeUIStubTests.swift */; };
 		2EA922DC3C898D31E68F251A /* SignUpUIStubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD313BD8AD1EED887769FCF /* SignUpUIStubTests.swift */; };
+		A1F0C0042EFA000100000001 /* PickGroupUIStubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0032EFA000100000001 /* PickGroupUIStubTests.swift */; };
 		3F28BC2E2661D00B008C7833 /* SignedUpViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F28BC2D2661D00A008C7833 /* SignedUpViewController.swift */; };
 		3F28BC3E266A5C6D008C7833 /* ProfileUIStubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F28BC3D266A5C6D008C7833 /* ProfileUIStubTests.swift */; };
 		3F49821226EAF263006312EF /* ExerciseLogActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F49821126EAF263006312EF /* ExerciseLogActionsView.swift */; };
@@ -69,6 +70,7 @@
 		A11E049A2336C3C3003E3A92 /* LeaderboardViewControllerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E04992336C3C3003E3A92 /* LeaderboardViewControllerTest.swift */; };
 		A1505B901E8F105A00F111DB /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B8F1E8F105A00F111DB /* Comment.swift */; };
 		A1505B921E8F10A900F111DB /* Group.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B911E8F10A900F111DB /* Group.swift */; };
+		A1F0C0022EFA000100000001 /* Membership.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0012EFA000100000001 /* Membership.swift */; };
 		A1505B941E8F10E400F111DB /* GroupInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B931E8F10E400F111DB /* GroupInfo.swift */; };
 		A1505B961E8F112500F111DB /* GroupMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B951E8F112500F111DB /* GroupMember.swift */; };
 		A1505B981E8F117700F111DB /* LeaderboardItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B971E8F117700F111DB /* LeaderboardItem.swift */; };
@@ -228,6 +230,7 @@
 		3F28BC10265DD187008C7833 /* LogFeedStubs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFeedStubs.swift; sourceTree = "<group>"; };
 		3F28BC23265EC69B008C7833 /* HomeUIStubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeUIStubTests.swift; sourceTree = "<group>"; };
 		BBD313BD8AD1EED887769FCF /* SignUpUIStubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpUIStubTests.swift; sourceTree = "<group>"; };
+		A1F0C0032EFA000100000001 /* PickGroupUIStubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickGroupUIStubTests.swift; sourceTree = "<group>"; };
 		3F28BC2D2661D00A008C7833 /* SignedUpViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignedUpViewController.swift; sourceTree = "<group>"; };
 		3F28BC3D266A5C6D008C7833 /* ProfileUIStubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileUIStubTests.swift; sourceTree = "<group>"; };
 		3F49821126EAF263006312EF /* ExerciseLogActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseLogActionsView.swift; sourceTree = "<group>"; };
@@ -289,6 +292,7 @@
 		A11E04992336C3C3003E3A92 /* LeaderboardViewControllerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardViewControllerTest.swift; sourceTree = "<group>"; };
 		A1505B8F1E8F105A00F111DB /* Comment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
 		A1505B911E8F10A900F111DB /* Group.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Group.swift; sourceTree = "<group>"; };
+		A1F0C0012EFA000100000001 /* Membership.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Membership.swift; sourceTree = "<group>"; };
 		A1505B931E8F10E400F111DB /* GroupInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GroupInfo.swift; sourceTree = "<group>"; };
 		A1505B951E8F112500F111DB /* GroupMember.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GroupMember.swift; sourceTree = "<group>"; };
 		A1505B971E8F117700F111DB /* LeaderboardItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LeaderboardItem.swift; sourceTree = "<group>"; };
@@ -433,6 +437,7 @@
 				3F28BB8F265B250C008C7833 /* HomeUITests.swift */,
 				3F28BC23265EC69B008C7833 /* HomeUIStubTests.swift */,
 				BBD313BD8AD1EED887769FCF /* SignUpUIStubTests.swift */,
+				A1F0C0032EFA000100000001 /* PickGroupUIStubTests.swift */,
 				3F28BC3D266A5C6D008C7833 /* ProfileUIStubTests.swift */,
 				3F597AAC26E979CC00B35715 /* ExerciseLogUITests.swift */,
 				3F49822B26F11756006312EF /* ExerciseLogUIStubTests.swift */,
@@ -612,6 +617,7 @@
 				A1015A361EEDC0EA00A2358E /* ActivationCode.swift */,
 				A1505B951E8F112500F111DB /* GroupMember.swift */,
 				A1505B931E8F10E400F111DB /* GroupInfo.swift */,
+				A1F0C0012EFA000100000001 /* Membership.swift */,
 				A11AB8BD1F92ACE60098AE8E /* Mail.swift */,
 				3FC8B716262FA91100FFAB08 /* AuthResult.swift */,
 				3FC8B724263611B300FFAB08 /* FnResult.swift */,
@@ -1057,6 +1063,7 @@
 				3F53B18F266C2CAC003D8F12 /* UserStubs.swift in Sources */,
 				3F28BC24265EC69B008C7833 /* HomeUIStubTests.swift in Sources */,
 				2EA922DC3C898D31E68F251A /* SignUpUIStubTests.swift in Sources */,
+				A1F0C0042EFA000100000001 /* PickGroupUIStubTests.swift in Sources */,
 				3F28BB98265B3956008C7833 /* Utils.swift in Sources */,
 				3F28BC11265DD187008C7833 /* LogFeedStubs.swift in Sources */,
 				3F28BBFC265DCC5D008C7833 /* Stubs.swift in Sources */,
@@ -1145,6 +1152,7 @@
 				A1D53DEE1E8B647100842177 /* APIClient.swift in Sources */,
 				3FC8B717262FA91100FFAB08 /* AuthResult.swift in Sources */,
 				A1505B941E8F10E400F111DB /* GroupInfo.swift in Sources */,
+				A1F0C0022EFA000100000001 /* Membership.swift in Sources */,
 				A19DED531F59088D00E6C9DA /* CommentViewController.swift in Sources */,
 				3F49821E26ED5B70006312EF /* EditExerciseLogViewController.swift in Sources */,
 			);

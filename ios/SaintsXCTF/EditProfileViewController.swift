@@ -171,14 +171,7 @@ class EditProfileViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc func editProfileGroups(_ sender: UIView) {
         os_log("Editing Profile Groups", log: logTag, type: .debug)
 
-        let pickViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "pickGroupViewController") as! PickGroupController
-
-        // Pass the user to the pick groups view
-        pickViewController.user = user
-
+        let pickViewController = PickGroupController(user: user)
         navigationController?.pushViewController(pickViewController, animated: true)
     }
 }

@@ -181,6 +181,82 @@ class APIClient {
     }
 
     /**
+     Handle a GET request for all the teams
+     - parameters:
+        - controller: UI Controller that the API request originates from
+        - completion:  Callback function which is invoked once the GET request is fulfilled
+     */
+    public static func teamsGetRequest(
+        fromController controller: UIViewController?,
+        completion: @escaping ([Team]) -> Void
+    ) {
+        getRequest(path: "/v2/teams", fromController: controller) { (response: TeamsResponse) in
+            completion(response.teams)
+        }
+    }
+
+    /**
+     Handle a GET request for the groups in a team.  There's no callback for a team without groups.
+     - parameters:
+        - teamName: Unique identifier for a team
+        - controller: UI Controller that the API request originates from
+        - completion:  Callback function which is invoked once the GET request is fulfilled
+     */
+    public static func teamGroupsGetRequest(
+        withTeamName teamName: String,
+        fromController controller: UIViewController?,
+        completion: @escaping ([TeamGroup]) -> Void
+    ) {
+        getRequest(path: "/v2/teams/groups/\(teamName)", fromController: controller) { (response: TeamGroupsResponse) in
+            completion(response.team_groups)
+        }
+    }
+
+    /**
+     Handle a GET request for the teams and groups that a user is a member of
+     - parameters:
+        - username: Unique identifier for a user of the application
+        - controller: UI Controller that the API request originates from
+        - completion:  Callback function which is invoked once the GET request is fulfilled
+     */
+    public static func userMembershipsGetRequest(
+        withUsername username: String,
+        fromController controller: UIViewController?,
+        completion: @escaping ([TeamMembership]) -> Void
+    ) {
+        getRequest(path: "/v2/users/memberships/\(username)", fromController: controller) {
+            (response: MembershipsResponse) in
+            completion(response.memberships)
+        }
+    }
+
+    /**
+     Handle a GET request, and decode the response
+     - parameters:
+        - path: Path of the API endpoint
+        - controller: UI Controller that the API request originates from
+        - completion:  Callback function which is invoked once the GET request is fulfilled
+     */
+    private static func getRequest<Response: Decodable>(
+        path: String,
+        fromController controller: UIViewController?,
+        completion: @escaping (Response) -> Void
+    ) {
+        guard let url = URL(string: apiBaseUrl + path) else {
+            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
+            return
+        }
+
+        APIRequest.get(withURL: url, fromController: controller) { json in
+            if let response = try? JSONDecoder().decode(Response.self, from: Data(json.utf8)) {
+                completion(response)
+            } else {
+                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
+            }
+        }
+    }
+
+    /**
      Handle GET Requests for an exercise Log
      - parameters:
         - logID: a unique identifier for an exercise log
@@ -925,6 +1001,34 @@ class APIClient {
                     completion(nil)
                 }
             }
+        }
+    }
+
+    /**
+     Handle PUT Requests for the teams and groups that a user is a member of
+     - parameters:
+         - username: the username of an existing user on the server
+         - changes: the teams and groups that the user joins and leaves
+         - controller: UI Controller that the API request originates from
+         - completion:  Callback function which is invoked with whether the changes are saved
+     */
+    public static func userMembershipsPutRequest(
+        withUsername username: String,
+        andChanges changes: MembershipChanges,
+        fromController controller: UIViewController?,
+        completion: @escaping (Bool) -> Void
+    ) {
+        guard let url = URL(string: "\(apiBaseUrl)/v2/users/memberships/\(username)"),
+            let body = try? JSONEncoder().encode(changes)
+        else {
+            os_log("Error, Cannot create the request.", log: APIClient.logTag, type: .error)
+            completion(false)
+            return
+        }
+
+        APIRequest.put(withURL: url, andJson: String(decoding: body, as: UTF8.self), fromController: controller) {
+            json in
+            completion(json != nil)
         }
     }
 

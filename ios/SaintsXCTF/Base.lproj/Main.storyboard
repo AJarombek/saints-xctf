@@ -184,128 +184,6 @@
             </objects>
             <point key="canvasLocation" x="136.80000000000001" y="138.98050974512745"/>
         </scene>
-        <!--Pick Group Controller-->
-        <scene sceneID="NdL-kw-bFb">
-            <objects>
-                <viewController storyboardIdentifier="pickGroupViewController" id="qhu-81-tAR" customClass="PickGroupController" customModule="SaintsXCTF" customModuleProvider="target" sceneMemberID="viewController">
-                    <layoutGuides>
-                        <viewControllerLayoutGuide type="top" id="5Vd-5c-Hmd"/>
-                        <viewControllerLayoutGuide type="bottom" id="JAw-s3-ZWe"/>
-                    </layoutGuides>
-                    <view key="view" contentMode="scaleToFill" id="7hh-Ji-M7D">
-                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TLx-Pl-STL">
-                                <rect key="frame" x="87.5" y="60" width="200" height="30"/>
-                                <color key="backgroundColor" white="0.95999999999999996" alpha="1" colorSpace="calibratedWhite"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="JDV-uT-TwL"/>
-                                </constraints>
-                                <state key="normal" title="Women's Cross Country">
-                                    <color key="titleColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
-                                    <color key="titleShadowColor" white="0.66666666666666663" alpha="1" colorSpace="calibratedWhite"/>
-                                </state>
-                                <connections>
-                                    <action selector="womensxcSelected:" destination="qhu-81-tAR" eventType="touchUpInside" id="hpO-if-6u4"/>
-                                </connections>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="m2t-ip-lNS">
-                                <rect key="frame" x="87.5" y="98" width="200" height="30"/>
-                                <color key="backgroundColor" white="0.95999999999999996" alpha="1" colorSpace="calibratedWhite"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="nhM-47-lWg"/>
-                                </constraints>
-                                <state key="normal" title="Men's Cross Country">
-                                    <color key="titleColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
-                                    <color key="titleShadowColor" white="0.66666666666666663" alpha="1" colorSpace="calibratedWhite"/>
-                                </state>
-                                <connections>
-                                    <action selector="mensxcSelected:" destination="qhu-81-tAR" eventType="touchUpInside" id="g4T-SC-XYF"/>
-                                </connections>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Ig3-hh-azd">
-                                <rect key="frame" x="87.5" y="136" width="200" height="30"/>
-                                <color key="backgroundColor" white="0.95999999999999996" alpha="1" colorSpace="calibratedWhite"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="dYn-lc-DPl"/>
-                                </constraints>
-                                <state key="normal" title="Women's Track &amp; Field">
-                                    <color key="titleColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
-                                    <color key="titleShadowColor" white="0.66666666666666663" alpha="1" colorSpace="calibratedWhite"/>
-                                </state>
-                                <connections>
-                                    <action selector="womenstfSelected:" destination="qhu-81-tAR" eventType="touchUpInside" id="x2f-3Y-Oui"/>
-                                </connections>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="5bH-iV-JgC">
-                                <rect key="frame" x="87.5" y="212" width="200" height="30"/>
-                                <color key="backgroundColor" white="0.95999999999999996" alpha="1" colorSpace="calibratedWhite"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="ktL-bY-Mjx"/>
-                                </constraints>
-                                <state key="normal" title="Alumni">
-                                    <color key="titleColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
-                                    <color key="titleShadowColor" white="0.66666666666666663" alpha="1" colorSpace="calibratedWhite"/>
-                                </state>
-                                <connections>
-                                    <action selector="alumniSelected:" destination="qhu-81-tAR" eventType="touchUpInside" id="z7D-EN-eRX"/>
-                                </connections>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="9r4-zl-F1S">
-                                <rect key="frame" x="87.5" y="174" width="200" height="30"/>
-                                <color key="backgroundColor" white="0.95999999999999996" alpha="1" colorSpace="calibratedWhite"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="p3B-NQ-dWC"/>
-                                </constraints>
-                                <state key="normal" title="Men's Track &amp; Field">
-                                    <color key="titleColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
-                                    <color key="titleShadowColor" white="0.66666666666666663" alpha="1" colorSpace="calibratedWhite"/>
-                                </state>
-                                <connections>
-                                    <action selector="menstfSelected:" destination="qhu-81-tAR" eventType="touchUpInside" id="Kpx-jr-6i1"/>
-                                </connections>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="gDa-DK-8GR">
-                                <rect key="frame" x="163" y="278" width="49" height="30"/>
-                                <state key="normal" title="Submit"/>
-                                <connections>
-                                    <action selector="pickGroups:" destination="qhu-81-tAR" eventType="touchUpInside" id="hMB-EO-yXt"/>
-                                </connections>
-                            </button>
-                        </subviews>
-                        <color key="backgroundColor" name="BackgroundColor"/>
-                        <constraints>
-                            <constraint firstItem="TLx-Pl-STL" firstAttribute="top" secondItem="5Vd-5c-Hmd" secondAttribute="bottom" constant="40" id="1A6-dY-1I4"/>
-                            <constraint firstItem="Ig3-hh-azd" firstAttribute="top" secondItem="m2t-ip-lNS" secondAttribute="bottom" constant="8" id="8OG-Ya-NDW"/>
-                            <constraint firstItem="m2t-ip-lNS" firstAttribute="top" secondItem="TLx-Pl-STL" secondAttribute="bottom" constant="8" id="Bps-ax-gpv"/>
-                            <constraint firstItem="m2t-ip-lNS" firstAttribute="centerX" secondItem="7hh-Ji-M7D" secondAttribute="centerX" id="BxB-pW-2xw"/>
-                            <constraint firstItem="Ig3-hh-azd" firstAttribute="centerX" secondItem="7hh-Ji-M7D" secondAttribute="centerX" id="EFH-kx-fNS"/>
-                            <constraint firstItem="gDa-DK-8GR" firstAttribute="top" secondItem="5bH-iV-JgC" secondAttribute="bottom" constant="36" id="FIh-XX-IeF"/>
-                            <constraint firstItem="Ig3-hh-azd" firstAttribute="centerX" secondItem="m2t-ip-lNS" secondAttribute="centerX" id="FL1-aD-M6V"/>
-                            <constraint firstItem="gDa-DK-8GR" firstAttribute="centerX" secondItem="7hh-Ji-M7D" secondAttribute="centerX" id="FXI-jK-MdQ"/>
-                            <constraint firstItem="9r4-zl-F1S" firstAttribute="centerX" secondItem="m2t-ip-lNS" secondAttribute="centerX" id="NcC-Jj-a3v"/>
-                            <constraint firstItem="9r4-zl-F1S" firstAttribute="centerX" secondItem="7hh-Ji-M7D" secondAttribute="centerX" id="Num-KP-aM6"/>
-                            <constraint firstItem="5bH-iV-JgC" firstAttribute="centerX" secondItem="7hh-Ji-M7D" secondAttribute="centerX" id="hv3-KI-MWH"/>
-                            <constraint firstItem="5bH-iV-JgC" firstAttribute="centerX" secondItem="m2t-ip-lNS" secondAttribute="centerX" id="j4n-s0-s8o"/>
-                            <constraint firstItem="TLx-Pl-STL" firstAttribute="centerX" secondItem="7hh-Ji-M7D" secondAttribute="centerX" id="qTr-mU-lxa"/>
-                            <constraint firstItem="9r4-zl-F1S" firstAttribute="top" secondItem="Ig3-hh-azd" secondAttribute="bottom" constant="8" id="u6y-MG-uTU"/>
-                            <constraint firstItem="5bH-iV-JgC" firstAttribute="top" secondItem="9r4-zl-F1S" secondAttribute="bottom" constant="8" id="wjt-JS-gff"/>
-                        </constraints>
-                    </view>
-                    <connections>
-                        <outlet property="alumniButton" destination="5bH-iV-JgC" id="ByY-wY-MCA"/>
-                        <outlet property="menstfButton" destination="9r4-zl-F1S" id="MQW-Iu-vkq"/>
-                        <outlet property="mensxcButton" destination="m2t-ip-lNS" id="rRz-yY-arP"/>
-                        <outlet property="submitButton" destination="gDa-DK-8GR" id="uWy-rV-jwE"/>
-                        <outlet property="womenstfButton" destination="Ig3-hh-azd" id="z9v-vB-hlx"/>
-                        <outlet property="womensxcButton" destination="TLx-Pl-STL" id="tea-gk-hdi"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="HVc-gg-I1E" userLabel="First Responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="1000.8" y="-1224.737631184408"/>
-        </scene>
         <!--MainViewController-->
         <scene sceneID="948-tj-hXj">
             <objects>
@@ -1780,7 +1658,7 @@
                                     <constraint firstAttribute="bottom" secondItem="3Y7-dU-VMJ" secondAttribute="bottom" constant="5" id="rLn-dm-KGl"/>
                                 </constraints>
                             </view>
-                            <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ShU-XC-hel">
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ShU-XC-hel">
                                 <rect key="frame" x="16" y="120" width="343" height="45"/>
                                 <subviews>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Groups" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="5So-iW-Z84">

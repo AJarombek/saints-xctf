@@ -10,398 +10,229 @@ import UIKit
 import os.log
 
 /**
- Class controlling logic for users picking a group to join.
+ Class controlling logic for users picking teams and groups to join.  Each team has a section, with the team in the first
+ row and its groups below it.
  - Important:
  ## Extends the following class:
- - UIViewController: provides behavior shared between all classes that manage a view
+ - UITableViewController: provides behavior for a view that is a table
  */
-class PickGroupController: UIViewController {
+class PickGroupController: UITableViewController {
 
     let logTag = OSLog(
         subsystem: "SaintsXCTF.App.PickGroupViewController",
         category: "PickGroupViewController")
 
-    var user: User? = nil
+    let user: User
 
-    @IBOutlet weak var alumniButton: UIButton!
-    @IBOutlet weak var womenstfButton: UIButton!
-    @IBOutlet weak var menstfButton: UIButton!
-    @IBOutlet weak var womensxcButton: UIButton!
-    @IBOutlet weak var mensxcButton: UIButton!
+    private var teams: [Team] = []
+    private var teamGroups: [String: [TeamGroup]] = [:]
 
-    @IBOutlet weak var submitButton: UIButton!
+    // The current memberships with their status, which is nil until they're loaded
+    private var teamStatuses: [String: String]?
+    private var groupStatuses: [GroupKey: String] = [:]
 
-    var mensxc = false, wmensxc = false, menstf = false,
-        wmenstf = false, alumni = false
-    var mensxcAccepted = false, wmensxcAccepted = false,
-        menstfAccepted = false, wmenstfAccepted = false,
-        alumniAccepted = false
+    private var selectedTeams: Set<String> = []
+    private var selectedGroups: Set<GroupKey> = []
+
+    private var changes: MembershipChanges {
+        let currentTeams = Set((teamStatuses ?? [:]).keys)
+        let currentGroups = Set(groupStatuses.keys)
+
+        return MembershipChanges(
+            teams_joined: selectedTeams.subtracting(currentTeams),
+            teams_left: currentTeams.subtracting(selectedTeams),
+            groups_joined: selectedGroups.subtracting(currentGroups),
+            groups_left: currentGroups.subtracting(selectedGroups)
+        )
+    }
+
+    init(user: User) {
+        self.user = user
+        super.init(style: .insetGrouped)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("This controller isn't in a storyboard.")
+    }
 
     /**
      Invoked when the PickGroupViewController loads
      */
     override func viewDidLoad() {
         super.viewDidLoad()
-        os_log("PickGroupViewController Loaded.", log: OSLog.default, type: .debug)
-
-        // Programatically set the radiuses of all the buttons
-        mensxcButton.layer.cornerRadius = 4
-        womensxcButton.layer.cornerRadius = 4
-        menstfButton.layer.cornerRadius = 4
-        womenstfButton.layer.cornerRadius = 4
-        alumniButton.layer.cornerRadius = 4
-
-        mensxcButton.backgroundColor = UIColor(0xEEEEEE)
-        womensxcButton.backgroundColor = UIColor(0xEEEEEE)
-        menstfButton.backgroundColor = UIColor(0xEEEEEE)
-        womenstfButton.backgroundColor = UIColor(0xEEEEEE)
-        alumniButton.backgroundColor = UIColor(0xEEEEEE)
-
-        // See if there is a user entered.  If so, check to see if the user is a member of any groups
-        if let _: User = user {
-
-            if user?.groups == nil {
-                APIClient.userGroupsGetRequest(withUsername: user!.username, fromController: self) {
-                    (groupInfo) -> Void in
-
-                    self.user?.groups = groupInfo
-                    self.setCurrentGroupMemberships()
-                }
-            } else {
-                setCurrentGroupMemberships()
-            }
-        }
-    }
-
-    /**
-     Set the current group memberships of a user before they are edited.
-     */
-    func setCurrentGroupMemberships() {
-        let groups: [GroupInfo] = user?.groups ?? []
+        os_log("PickGroupViewController Loaded.", log: logTag, type: .debug)
 
         navigationItem.title = "Edit Groups"
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .save, target: self, action: #selector(save))
+        updateSaveButton()
 
-        groups.forEach {
-            (group) -> Void in
-
-            // Get whether the user is accepted into the group
-            let accepted: Bool = group.status == "accepted"
-
-            let groupName: String = group.group_name
-
-            // Select the group that the user is a member of
-            switch groupName {
-            case "mensxc":
-                mensxcAccepted = accepted
-                mensxcSelected()
-            case "wmensxc":
-                wmensxcAccepted = accepted
-                womensxcSelected()
-            case "menstf":
-                menstfAccepted = accepted
-                menstfSelected()
-            case "wmenstf":
-                wmenstfAccepted = accepted
-                womenstfSelected()
-            case "alumni":
-                alumniAccepted = accepted
-                alumniSelected()
-            default:
-                os_log("Invalid Group Name.", log: OSLog.default, type: .error)
-            }
+        APIClient.userMembershipsGetRequest(withUsername: user.username, fromController: self) { memberships in
+            self.show(memberships: memberships)
         }
-    }
 
-    // Functions for clicking group buttons.
-    // Joined -> Change to Grey Background, Disable Conflicting Groups
-    // Unjoined -> Change to White Background, Check for Resolved Conflicts
+        APIClient.teamsGetRequest(fromController: self) { teams in
+            self.teams = teams
+            self.tableView.reloadData()
 
-    /**
-     Invoked when the mensxcButton is clicked, meaning the Men's Cross Country group should be joined if
-     the user isn't a member.  If the user is already a member, the user should be removed from the group.
-     - parameters:
-     - sender: the mensxcButton
-     */
-    @IBAction func mensxcSelected(_ sender: UIButton) {
-        mensxcSelected()
-    }
-
-    /**
-     Add or remove the user from the Men's Cross Country group
-     */
-    func mensxcSelected() {
-        mensxc = !mensxc
-
-        if (mensxc) {
-            if mensxcAccepted {
-                mensxcButton.backgroundColor = UIColor(0x990000)
-            } else {
-                mensxcButton.backgroundColor = UIColor(0xCCCCCC)
-            }
-            womensxcButton.isEnabled = false
-            womenstfButton.isEnabled = false
-        } else {
-            mensxcButton.backgroundColor = UIColor(0xEEEEEE)
-            if (!menstf) {
-                womensxcButton.isEnabled = true
-                womenstfButton.isEnabled = true
-            }
-        }
-    }
-
-    /**
-     Invoked when the womensxcButton is clicked, meaning the Womens Cross Country group should be joined if
-     the user isn't a member.  If the user is already a member, the user should be removed from the group.
-     - parameters:
-     - sender: the womensxcButton
-     */
-    @IBAction func womensxcSelected(_ sender: UIButton) {
-        womensxcSelected()
-    }
-
-    /**
-     Add or remove the user from the Women's Cross Country group
-     */
-    func womensxcSelected() {
-        wmensxc = !wmensxc
-
-        if (wmensxc) {
-            if wmensxcAccepted {
-                womensxcButton.backgroundColor = UIColor(0x990000)
-            } else {
-                womensxcButton.backgroundColor = UIColor(0xCCCCCC)
-            }
-            mensxcButton.isEnabled = false
-            menstfButton.isEnabled = false
-        } else {
-            womensxcButton.backgroundColor = UIColor(0xEEEEEE)
-            if (!wmenstf) {
-                mensxcButton.isEnabled = true
-                menstfButton.isEnabled = true
-            }
-        }
-    }
-
-    /**
-     Invoked when the womenstfButton is clicked, meaning the Women's Track & Field group should be joined
-     if the user isn't a member.  If the user is already a member, the user should be removed from the
-     group.
-     - parameters:
-     - sender: the womenstfButton
-     */
-    @IBAction func womenstfSelected(_ sender: UIButton) {
-        womenstfSelected()
-    }
-
-    /**
-     Add or remove the user from the Women's Track & Field group
-     */
-    func womenstfSelected() {
-        wmenstf = !wmenstf
-
-        if (wmenstf) {
-            if wmenstfAccepted {
-                womenstfButton.backgroundColor = UIColor(0x990000)
-            } else {
-                womenstfButton.backgroundColor = UIColor(0xCCCCCC)
-            }
-            mensxcButton.isEnabled = false
-            menstfButton.isEnabled = false
-        } else {
-            womenstfButton.backgroundColor = UIColor(0xEEEEEE)
-            if (!wmensxc) {
-                mensxcButton.isEnabled = true
-                menstfButton.isEnabled = true
-            }
-        }
-    }
-
-    /**
-     Invoked when the menstfButton is clicked, meaning the Men's Track & Field group should be joined
-     if the user isn't a member.  If the user is already a member, the user should be removed from the
-     group.
-     - parameters:
-     - sender: the menstfButton
-     */
-    @IBAction func menstfSelected(_ sender: UIButton) {
-        menstfSelected()
-    }
-
-    /**
-     Add or remove the user from the Men's Track & Field group
-     */
-    func menstfSelected() {
-        menstf = !menstf
-
-        if (menstf) {
-            if menstfAccepted {
-                menstfButton.backgroundColor = UIColor(0x990000)
-            } else {
-                menstfButton.backgroundColor = UIColor(0xCCCCCC)
-            }
-            womensxcButton.isEnabled = false
-            womenstfButton.isEnabled = false
-        } else {
-            menstfButton.backgroundColor = UIColor(0xEEEEEE)
-            if (!mensxc) {
-                womenstfButton.isEnabled = true
-                womensxcButton.isEnabled = true
-            }
-        }
-    }
-
-    /**
-     Invoked when the alumniButton is clicked, meaning the Alumni group should be joined if
-     the user isn't a member.  If the user is already a member, the user should be removed from the group.
-     - parameters:
-     - sender: the alumniButton
-     */
-    @IBAction func alumniSelected(_ sender: UIButton) {
-        alumniSelected()
-    }
-
-    /**
-     Add or remove the user from the Alumni group
-     */
-    func alumniSelected() {
-        alumni = !alumni
-
-        if (alumni) {
-            if alumniAccepted {
-                alumniButton.backgroundColor = UIColor(0x990000)
-            } else {
-                alumniButton.backgroundColor = UIColor(0xCCCCCC)
-            }
-        } else {
-            alumniButton.backgroundColor = UIColor(0xEEEEEE)
-        }
-    }
-
-    /**
-     Invoked when the submitButton is clicked, meaning the groups for this user should be finalized.
-     - parameters:
-     - sender: the submitButton
-     */
-    @IBAction func pickGroups(_ sender: UIButton) {
-        _ = SignedInUser()
-        let user = SignedInUser.user
-        let username = user.username!
-
-        // Add a loading overlay to the pick groups on save
-        var overlay: UIView?
-        overlay = LoadingView(frame: CGRect(x: 0, y: 0, width: view.frame.width, height: view.frame.height))
-        view.addSubview(overlay!)
-
-        // Temporarily disable the submit button
-        submitButton.isEnabled = false
-
-        // In swift classes are pass by reference, so changing the altered user in addGroups
-        // points back to this user object
-        addGroups(user)
-
-        APIClient.userPutRequest(withUsername: username, andUser: user, fromController: self) {
-            (newuser) -> Void in
-
-            if let user: User = newuser {
-
-                os_log("Users picked groups: %@", log: self.logTag, type: .debug, user.groups!)
-
-                // Save the user picked groups data
-                SignedInUser.user = user
-                let savedUser = SignedInUser.saveUser()
-
-                if (savedUser) {
-                    os_log("Saved Updated User to Persistant Storage.", log: self.logTag, type: .debug)
-                } else {
-                    os_log(
-                        "Failed to Save Updated User to Persistant Storage",
-                        log: self.logTag, type: .error)
+            for team in teams {
+                APIClient.teamGroupsGetRequest(withTeamName: team.name, fromController: self) { groups in
+                    self.teamGroups[team.name] = groups
+                    self.tableView.reloadData()
                 }
-
-                // Re-enable button and remove loading overlay
-                overlay?.removeFromSuperview()
-                self.submitButton.isEnabled = true
-
-                // Redirect to the main page
-                let storyBoard: UIStoryboard = UIStoryboard(name: "Main", bundle: nil)
-                let mainViewController =
-                    storyBoard.instantiateViewController(
-                        withIdentifier:
-                            "mainViewController") as! UITabBarController
-                self.present(mainViewController, animated: true, completion: nil)
             }
         }
     }
 
     /**
-     Add groups to a user object
+     Select the teams and groups that the user is a member of.
      - parameters:
-     - user: the exiting information about a user
+     - memberships: the current memberships
      */
-    func addGroups(_ user: User) {
-        if (mensxc) {
-            let mensxcInfo = GroupInfo()
-            mensxcInfo.group_name = "mensxc"
-            mensxcInfo.group_title = "Men's Cross Country"
+    private func show(memberships: [TeamMembership]) {
+        teamStatuses = [:]
 
-            let mensxcStatus = mensxcAccepted ? "accepted" : "pending"
-            mensxcInfo.status = mensxcStatus
+        for team in memberships {
+            teamStatuses?[team.team_name] = team.status
+            selectedTeams.insert(team.team_name)
 
-            mensxcInfo.user = "user"
-
-            user.groups?.append(mensxcInfo)
+            for group in team.groups {
+                let key = GroupKey(team_name: team.team_name, group_name: group.group_name)
+                groupStatuses[key] = group.status
+                selectedGroups.insert(key)
+            }
         }
 
-        if (wmensxc) {
-            let wmensxcInfo = GroupInfo()
-            wmensxcInfo.group_name = "wmensxc"
-            wmensxcInfo.group_title = "Women's Cross Country"
+        tableView.reloadData()
+    }
 
-            let wmensxcStatus = wmensxcAccepted ? "accepted" : "pending"
-            wmensxcInfo.status = wmensxcStatus
+    private func updateSaveButton() {
+        let changes = self.changes
+        navigationItem.rightBarButtonItem?.isEnabled =
+            !changes.teams_joined.isEmpty || !changes.teams_left.isEmpty
+            || !changes.groups_joined.isEmpty || !changes.groups_left.isEmpty
+    }
 
-            wmensxcInfo.user = "user"
+    /**
+     Get the group in a row.  The first row of each section is the team itself.
+     */
+    private func group(at indexPath: IndexPath) -> TeamGroup? {
+        return indexPath.row == 0 ? nil : teamGroups[teams[indexPath.section].name]?[indexPath.row - 1]
+    }
 
-            user.groups?.append(wmensxcInfo)
+    // MARK: - Table
+
+    override func numberOfSections(in tableView: UITableView) -> Int {
+        return teams.count
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 1 + (teamGroups[teams[section].name]?.count ?? 0)
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell =
+            tableView.dequeueReusableCell(withIdentifier: "membership")
+            ?? UITableViewCell(style: .subtitle, reuseIdentifier: "membership")
+        let team = teams[indexPath.section]
+        let selected: Bool
+        let status: String?
+
+        if let group = group(at: indexPath) {
+            let key = GroupKey(team_name: team.name, group_name: group.group_name)
+            selected = selectedGroups.contains(key)
+            status = groupStatuses[key]
+            cell.textLabel?.text = group.group_title
+            cell.textLabel?.font = .preferredFont(forTextStyle: .body)
+            cell.indentationLevel = 1
+        } else {
+            selected = selectedTeams.contains(team.name)
+            status = teamStatuses?[team.name]
+            cell.textLabel?.text = team.title
+            cell.textLabel?.font = .preferredFont(forTextStyle: .headline)
+            cell.indentationLevel = 0
         }
 
-        if (menstf) {
-            let menstfInfo = GroupInfo()
-            menstfInfo.group_name = "mensxf"
-            menstfInfo.group_title = "Men's Track & Field"
+        cell.textLabel?.numberOfLines = 0
+        cell.detailTextLabel?.textColor = .secondaryLabel
+        cell.detailTextLabel?.text = describe(status: status, selected: selected)
+        cell.accessoryType = selected ? .checkmark : .none
+        cell.tintColor = UIColor(Constants.saintsXctfRed)
+        cell.accessibilityTraits = selected ? [.button, .selected] : .button
+        return cell
+    }
 
-            let menstfStatus = menstfAccepted ? "accepted" : "pending"
-            menstfInfo.status = menstfStatus
+    /**
+     Describe a membership.
+     - parameters:
+     - status: the current status, which is nil if the user isn't a member
+     - selected: whether the user wants to be a member
+     */
+    private func describe(status: String?, selected: Bool) -> String? {
+        switch (status, selected) {
+        case ("accepted", true): return "Member"
+        case (.some, true): return "Waiting for approval"
+        case (.some, false): return "Leaving"
+        case (nil, true): return "Joining"
+        case (nil, false): return nil
+        }
+    }
 
-            menstfInfo.user = "user"
+    /**
+     Join or leave a team or a group.  Only members of a team can be in its groups.
+     */
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
 
-            user.groups?.append(menstfInfo)
+        // Without the current memberships, it isn't clear what changes
+        guard teamStatuses != nil else {
+            return
         }
 
-        if (wmenstf) {
-            let wmenstfInfo = GroupInfo()
-            wmenstfInfo.group_name = "wmenstf"
-            wmenstfInfo.group_title = "Women's Track & Field"
+        let team = teams[indexPath.section].name
 
-            let wmenstfStatus = wmenstfAccepted ? "accepted" : "pending"
-            wmenstfInfo.status = wmenstfStatus
+        if let group = group(at: indexPath) {
+            let key = GroupKey(team_name: team, group_name: group.group_name)
 
-            wmenstfInfo.user = "user"
-
-            user.groups?.append(wmenstfInfo)
+            if selectedGroups.remove(key) == nil {
+                selectedGroups.insert(key)
+                selectedTeams.insert(team)
+            }
+        } else if selectedTeams.remove(team) != nil {
+            selectedGroups = selectedGroups.filter { $0.team_name != team }
+        } else {
+            selectedTeams.insert(team)
         }
 
-        if (alumni) {
-            let alumniInfo = GroupInfo()
-            alumniInfo.group_name = "alumni"
-            alumniInfo.group_title = "Alumni"
+        tableView.reloadSections([indexPath.section], with: .none)
+        updateSaveButton()
+    }
 
-            let alumniStatus = alumniAccepted ? "accepted" : "pending"
-            alumniInfo.status = alumniStatus
+    /**
+     Save the changes, and go back to the previous page.
+     */
+    @objc private func save() {
+        navigationItem.rightBarButtonItem?.isEnabled = false
+        tableView.isUserInteractionEnabled = false
 
-            alumniInfo.user = "user"
+        APIClient.userMembershipsPutRequest(withUsername: user.username, andChanges: changes, fromController: self) {
+            saved in
 
-            user.groups?.append(alumniInfo)
+            self.tableView.isUserInteractionEnabled = true
+
+            if saved {
+                // The profile page loads the groups again
+                self.user.groups = nil
+                _ = SignedInUser.saveUser()
+                self.navigationController?.popViewController(animated: true)
+            } else {
+                self.updateSaveButton()
+
+                let alert = UIAlertController(
+                    title: "Your groups aren't saved", message: "Please try again.", preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                self.present(alert, animated: true)
+            }
         }
     }
 }

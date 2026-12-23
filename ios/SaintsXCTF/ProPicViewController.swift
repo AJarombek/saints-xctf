@@ -69,11 +69,13 @@ class ProPicViewController: UIViewController, UIGestureRecognizerDelegate,
             let url = URL(string: "\(UassetClient.baseUrl)/profile/\(user.username!)/\(profilePictureName)")
 
             DispatchQueue.global().async {
-                let data = try? Data(contentsOf: url!)
+                // Without a connection, the default picture stays
+                guard let url = url, let data = try? Data(contentsOf: url), let picture = UIImage(data: data) else {
+                    return
+                }
 
                 DispatchQueue.main.async {
-                    // Display the profile picture image
-                    self.proPicView.image = UIImage(data: data!)
+                    self.proPicView.image = picture
                 }
             }
         }

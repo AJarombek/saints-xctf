@@ -73,12 +73,14 @@ jobs:
           xcrun simctl bootstatus "$id"
 
       # The other UI tests need a running API
+      # Collecting diagnostics takes minutes after the last test, and the test report has what we need
       - name: Unit Tests and UI Tests with a Stubbed API
         timeout-minutes: 25
         run: >
           xcodebuild test-without-building -workspace SaintsXCTF.xcworkspace -scheme SaintsXCTF
           -destination "id=$SIMULATOR" -derivedDataPath build -resultBundlePath build/tests.xcresult
           -retry-tests-on-failure -test-iterations 2
+          -collect-test-diagnostics never
           -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300
           -only-testing:SaintsXCTFTests
           -only-testing:SaintsXCTFUITests/HomeUIStubTests

@@ -11,7 +11,7 @@ import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import bcrypt
 import jwt
@@ -72,14 +72,14 @@ class TestTokenFunction(unittest.TestCase):
         return token
 
     def test_database_certificate_is_checked(self) -> None:
-        rds = MagicMock()
-        rds.describe_db_instances.return_value = {'DBInstances': [{'Endpoint': {'Address': 'db.example.com'}}]}
         secret = {'username': 'user', 'password': 'password'}
 
-        with self.function.create_database_session(rds, secret, 'test') as session:
+        with patch.dict(os.environ, {'DATABASE_HOST': 'db.example.com'}), \
+                self.function.create_database_session(secret) as session:
             engine = session.get_bind()
             _, options = engine.dialect.create_connect_args(engine.url)
 
+        self.assertEqual('db.example.com', options['host'])
         self.assertEqual(options['ssl'], {'ca': self.function.RDS_CA_PATH})
         self.assertTrue(Path(self.function.RDS_CA_PATH).is_file())
 

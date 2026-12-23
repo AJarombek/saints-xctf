@@ -21,7 +21,6 @@ from sqlalchemy.pool import NullPool
 from User import User
 
 if TYPE_CHECKING:
-    from mypy_boto3_rds import RDSClient
     from mypy_boto3_secretsmanager import SecretsManagerClient
 
 # The certificate authorities of RDS in us-east-1, from https://truststore.pki.rds.amazonaws.com
@@ -52,11 +51,10 @@ def lambda_handler(event, context):
         return None
 
     secretsmanager: SecretsManagerClient = boto3.client('secretsmanager', region_name='us-east-1')
-    rds: RDSClient = boto3.client('rds', region_name='us-east-1')
 
     private_key = get_jwt_private_key(secretsmanager, env)
     db_secret = get_rds_credentials(secretsmanager, env)
-    session = create_database_session(rds, db_secret, env)
+    session = create_database_session(db_secret)
 
     try:
         user = get_user(session, client_id)
@@ -96,8 +94,7 @@ def renew_token(token: Any) -> Optional[str]:
         print("The token can't be renewed: the user signed in too long ago.")
         return None
 
-    rds: RDSClient = boto3.client('rds', region_name='us-east-1')
-    session = create_database_session(rds, get_rds_credentials(secretsmanager, env), env)
+    session = create_database_session(get_rds_credentials(secretsmanager, env))
 
     try:
         user = get_user(session, claims['sub'])
@@ -225,18 +222,13 @@ def get_rds_credentials(secretsmanager: SecretsManagerClient, env: str) -> dict:
     return json.loads(secret_string)
 
 
-def create_database_session(rds: RDSClient, db_secret: dict, env: str) -> Any:
+def create_database_session(db_secret: dict) -> Any:
     """
-    Create a database session with RDS in a given environment.
-    :param rds: boto3 client for working with RDS.
+    Create a session with the database whose address is in the DATABASE_HOST environment variable.
     :param db_secret: Dictionary containing the username and password for the SaintsXCTF RDS/MySQL database.
-    :param env: Environment of the SaintsXCTF database.
     :return: A session with the database.
     """
-    rds_instances = rds.describe_db_instances(DBInstanceIdentifier=f'saints-xctf-mysql-database-{env}')
-    instance = rds_instances.get('DBInstances')[0]
-    hostname = instance.get('Endpoint').get('Address')
-
+    hostname = os.environ['DATABASE_HOST']
     username = db_secret.get("username")
     password = db_secret.get("password")
     database = 'saintsxctf'

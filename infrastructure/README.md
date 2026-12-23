@@ -45,8 +45,8 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `iam`                    | IAM policies used in the SaintsXCTF VPC.                                      |
 | `modules`                | Reusable Terraform modules, formerly in the `cloud-modules` repository.       |
 | `route53`                | Configures the DNS records for the application.                               |
-| `saints-xctf-com`        | Kubernetes configuration for the application front-end.                       |
-| `saints-xctf-com-api`    | Kubernetes configuration for the application API.                             |
+| `saints-xctf-com`        | ECR repositories for the images of the application front-end.                 |
+| `saints-xctf-com-api`    | ECR repositories for the images of the application API.                       |
 | `saints-xctf-com-asset`  | S3 bucket containing assets used for the SaintsXCTF application .             |
 | `saints-xctf-com-auth`   | Authentication API and Lambda functions.                                      |
 | `saints-xctf-com-fn`     | API of Lambda functions used for different purposes including sending emails. |

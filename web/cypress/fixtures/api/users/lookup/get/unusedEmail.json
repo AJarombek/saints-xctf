@@ -1,5 +1,5 @@
 {
   "exists": false,
-  "self": "/v2/users/lookup/saintsxctf@jarombek.com",
+  "self": "/v2/users/lookup/new.user@example.com",
   "error": "There is no user with this username or email."
 }

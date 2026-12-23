@@ -119,7 +119,7 @@ def create_test_user(case: TestCase) -> str:
             "username": random_username,
             "email": email,
             "first": "Andrew",
-            "last": "Jarombek",
+            "last": "Rivers",
             "password": "password",
             "activation_code": activation_code,
         }
@@ -187,7 +187,7 @@ def create_andy2_test_user(case: TestCase) -> None:
                 "username": "andy2",
                 "email": "andy2@example.com",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "password": "B0unDTw0",
                 "description": "",
                 "member_since": str(datetime.fromisoformat("2019-12-13")),

@@ -15,7 +15,7 @@ class TestComment(TestSuite):
             "comment_id": 1,
             "username": "andy",
             "first": "Andy",
-            "last": "Jarombek",
+            "last": "Rivers",
             "log_id": 1,
             "time": datetime.fromisoformat("2019-11-09"),
             "content": "Test Comment",
@@ -28,7 +28,7 @@ class TestComment(TestSuite):
             "comment_id": 2,
             "username": "andy",
             "first": "Andy",
-            "last": "Jarombek",
+            "last": "Rivers",
             "log_id": 1,
             "time": datetime.now(),
             "content": "Another Test Comment",
@@ -42,14 +42,14 @@ class TestComment(TestSuite):
         """
         self.assertEqual(
             str(self.comment1),
-            "Comment: [comment_id: 1, username: andy, first: Andy, last: Jarombek, log_id: 1, "
+            "Comment: [comment_id: 1, username: andy, first: Andy, last: Rivers, log_id: 1, "
             "time: 2019-11-09 00:00:00, content: Test Comment, deleted: False]",
         )
 
         # pylint: disable=unnecessary-dunder-call
         self.assertEqual(
             self.comment1.__str__(),
-            "Comment: [comment_id: 1, username: andy, first: Andy, last: Jarombek, log_id: 1, "
+            "Comment: [comment_id: 1, username: andy, first: Andy, last: Rivers, log_id: 1, "
             "time: 2019-11-09 00:00:00, content: Test Comment, deleted: False]",
         )
 

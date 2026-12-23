@@ -39,7 +39,7 @@ declare namespace Cypress {
          * Chainable function for getting elements with a data-cypress attribute and containing a text value.
          * @param value The value of the data attribute on an HTML element.
          * @param contains The text that the HTML element contains.
-         * @example getDataCyContains('element', 'Andy Jarombek')
+         * @example getDataCyContains('element', 'Andy Rivers')
          */
         getDataCyContains(value: string, contains: string): Chainable<Element>;
 

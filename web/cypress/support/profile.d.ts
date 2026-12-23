@@ -37,7 +37,7 @@ declare namespace Cypress {
          * @param favoriteEvent Users favorite event to race.
          * @param description Description about the user.
          * @param weekStart Whether the user wants the weeks in their exercise logs to start on Sunday or Monday.
-         * @example profileDetailsFormValues('Andy', 'Jarombek', 'a@j.com', '2017', 'NY', '5K', 'Description', 'sunday')
+         * @example profileDetailsFormValues('Andy', 'Rivers', 'a@j.com', '2017', 'NY', '5K', 'Description', 'sunday')
          */
         profileDetailsFormValues(
             first: string,

@@ -3,19 +3,19 @@
   "group_members": [
     {
       "first": "Andy",
-      "last": "Jarombek",
+      "last": "Rivers",
       "member_since": "Fri, 23 Dec 2016 00:00:00 GMT",
       "status": "accepted",
       "user": "admin",
       "username": "andy"
     },
     {
-      "first": "Benjamin",
-      "last": "Fishbein",
+      "first": "Samuel",
+      "last": "Carter",
       "member_since": "Mon, 26 Dec 2016 00:00:00 GMT",
       "status": "accepted",
       "user": "user",
-      "username": "Fish"
+      "username": "Sam"
     },
     {
       "first": "Joseph",
@@ -26,28 +26,28 @@
       "username": "Joe"
     },
     {
-      "first": "Lisa",
-      "last": "Grohn",
+      "first": "Nina",
+      "last": "Parks",
       "member_since": "Sat, 24 Dec 2016 00:00:00 GMT",
       "status": "accepted",
       "user": "admin",
-      "username": "lisagee"
+      "username": "nina"
     },
     {
       "first": "Thomas",
-      "last": "Caulfield",
+      "last": "Miller",
       "member_since": "Fri, 28 Dec 2016 00:00:00 GMT",
       "status": "pending",
       "user": "user",
       "username": "Tom"
     },
     {
-      "first": "Blaine",
-      "last": "Ayotte",
+      "first": "Owen",
+      "last": "Blake",
       "member_since": "Fri, 28 Dec 2016 00:00:00 GMT",
       "status": "pending",
       "user": "user",
-      "username": "Blayn"
+      "username": "Owen"
     }
   ],
   "self": "/v2/groups/members/1"

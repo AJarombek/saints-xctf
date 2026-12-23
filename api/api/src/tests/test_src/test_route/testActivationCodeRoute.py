@@ -113,7 +113,7 @@ class TestActivationCodeRoute(TestSuite):
         Test performing an HTTP POST request on the '/v2/activation_code' route. This test proves that a request body
         with a proper activation code should succeed if the activation code does not already exist.
         """
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+        request_body = json.dumps({"email": "andy@example.com", "group_id": 1})
 
         # Create a new code (this should succeed)
         response: Response = self.client.post(
@@ -132,7 +132,7 @@ class TestActivationCodeRoute(TestSuite):
         activation_code_json = response_json.get("activation_code")
         self.assertEqual(6, len(activation_code_json.get("activation_code")))
         self.assertEqual(1, activation_code_json.get("group_id"))
-        self.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
+        self.assertEqual("andy@example.com", activation_code_json.get("email"))
         self.assertIn("expiration_date", activation_code_json)
 
     def test_activation_code_only_for_admins(self) -> None:
@@ -221,7 +221,7 @@ class TestActivationCodeRoute(TestSuite):
         if the code exists in the database a 200 success response will be returned.
         """
         # Ensure that the activation code exists prior to testing for existence.
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+        request_body = json.dumps({"email": "andy@example.com", "group_id": 1})
         post_response = self.client.post(
             "/v2/activation_code/",
             data=request_body,
@@ -298,7 +298,7 @@ class TestActivationCodeRoute(TestSuite):
         """
 
         # Ensure that the activation code exists prior to retrieval.
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+        request_body = json.dumps({"email": "andy@example.com", "group_id": 1})
         post_response = self.client.post(
             "/v2/activation_code/",
             data=request_body,
@@ -325,7 +325,7 @@ class TestActivationCodeRoute(TestSuite):
         activation_code_json = response_json.get("activation_code")
         self.assertEqual(6, len(activation_code_json.get("activation_code")))
         self.assertEqual(1, activation_code_json.get("group_id"))
-        self.assertEqual("andrew@jarombek.com", activation_code_json.get("email"))
+        self.assertEqual("andy@example.com", activation_code_json.get("email"))
         self.assertIn("expiration_date", activation_code_json)
 
     def test_activation_code_get_route_400(self) -> None:
@@ -398,7 +398,7 @@ class TestActivationCodeRoute(TestSuite):
         Test performing an HTTP DELETE request on the '/v2/activation_code/<code>' route.  This test proves that the
         endpoint should return a 204 success status if the activation code exists.
         """
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+        request_body = json.dumps({"email": "andy@example.com", "group_id": 1})
         post_response = self.client.post(
             "/v2/activation_code/",
             data=request_body,
@@ -448,7 +448,7 @@ class TestActivationCodeRoute(TestSuite):
         """
 
         # Ensure that the activation code exists before testing the DELETE endpoint
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+        request_body = json.dumps({"email": "andy@example.com", "group_id": 1})
         post_response = self.client.post(
             "/v2/activation_code/",
             data=request_body,
@@ -498,7 +498,7 @@ class TestActivationCodeRoute(TestSuite):
         if the activation code was already soft deleted, the endpoint returns a 400 error code.
         """
         # Ensure that the activation code exists before testing the DELETE endpoint
-        request_body = json.dumps({"email": "andrew@jarombek.com", "group_id": 1})
+        request_body = json.dumps({"email": "andy@example.com", "group_id": 1})
         post_response = self.client.post(
             "/v2/activation_code/",
             data=request_body,

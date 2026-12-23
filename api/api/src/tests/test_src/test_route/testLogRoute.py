@@ -115,7 +115,7 @@ class TestLogRoute(TestSuite):
                 "log_id": 2,
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "type": "run",
                 "feel": 6,
                 "miles": 4.75,
@@ -149,7 +149,7 @@ class TestLogRoute(TestSuite):
             {
                 "username": "andy2",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "date": "2021-03-27",
                 "type": "run",
                 "feel": 6,
@@ -185,7 +185,7 @@ class TestLogRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "date": "2019-11-21",
                 "type": "run",
                 "feel": 6,
@@ -353,7 +353,7 @@ class TestLogRoute(TestSuite):
                 "log_id": 1,
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "name": "Rockies",
                 "location": "Sleepy Hollow, NY",
                 "date": "2016-12-23",
@@ -437,7 +437,7 @@ class TestLogRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "name": "Central Park Trails + Strides",
                 "location": "New York, NY",
                 "date": "2021-03-26",
@@ -507,7 +507,7 @@ class TestLogRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "name": "Bike Warmup",
                 "location": "Riverside, CT",
                 "date": "2019-11-23",
@@ -565,7 +565,7 @@ class TestLogRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "name": "Short Morning Run",
                 "location": "Riverside, CT",
                 "date": "2019-11-23",

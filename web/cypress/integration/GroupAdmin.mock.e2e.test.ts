@@ -105,11 +105,11 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.alumniGroupAdminMockAPICalls();
 
     cy.getDataCy('currentMember').should('have.length', 4);
-    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Rivers');
     cy.getDataCy('currentMember').eq(0).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Remove');
 
-    cy.getDataCy('currentMember').eq(1).find('> p').should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('currentMember').eq(1).find('> p').should('contain.text', 'Samuel Carter');
     cy.getDataCy('currentMember').eq(1).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(1).find('.actionButton').should('contain.text', 'Remove');
 
@@ -117,7 +117,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('currentMember').eq(2).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(2).find('.actionButton').should('contain.text', 'Remove');
 
-    cy.getDataCy('currentMember').eq(3).find('> p').should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('currentMember').eq(3).find('> p').should('contain.text', 'Nina Parks');
     cy.getDataCy('currentMember').eq(3).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(3).find('.actionButton').should('contain.text', 'Remove');
   });
@@ -134,20 +134,20 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.alumniGroupAdminMockAPICalls();
 
     cy.getDataCy('pendingMember').should('have.length', 2);
-    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Thomas Caulfield');
+    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Thomas Miller');
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny');
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept');
 
-    cy.getDataCy('pendingMember').eq(1).find('> p').should('contain.text', 'Blaine Ayotte');
+    cy.getDataCy('pendingMember').eq(1).find('> p').should('contain.text', 'Owen Blake');
     cy.getDataCy('pendingMember').eq(1).find('.aj-text-button').should('contain.text', 'Deny');
     cy.getDataCy('pendingMember').eq(1).find('.aj-contained-button').should('contain.text', 'Accept');
 
     cy.getDataCy('currentMember').should('have.length', 4);
-    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Rivers');
     cy.getDataCy('currentMember').eq(0).find('.memberTypeTag').should('contain.text', 'Admin');
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Demote');
 
-    cy.getDataCy('currentMember').eq(1).find('> p').should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('currentMember').eq(1).find('> p').should('contain.text', 'Samuel Carter');
     cy.getDataCy('currentMember').eq(1).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(1).find('.actionButton').should('contain.text', 'Remove');
 
@@ -155,7 +155,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('currentMember').eq(2).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(2).find('.actionButton').should('contain.text', 'Remove');
 
-    cy.getDataCy('currentMember').eq(3).find('> p').should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('currentMember').eq(3).find('> p').should('contain.text', 'Nina Parks');
     cy.getDataCy('currentMember').eq(3).find('.memberTypeTag').should('contain.text', 'Admin');
     cy.getDataCy('currentMember').eq(3).find('.actionButton').should('contain.text', 'Demote');
   });
@@ -171,7 +171,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Remove').click();
     cy.getDataCy('confirmationModal')
       .should('exist')
-      .should('contain.text', 'Are you sure you want to remove Andy Jarombek from Alumni?');
+      .should('contain.text', 'Are you sure you want to remove Andy Rivers from Alumni?');
 
     cy.getDataCy('confirmationModal').find('.aj-outlined-button').contains('CANCEL').click();
     cy.getDataCy('confirmationModal').should('not.exist');
@@ -203,7 +203,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').should('have.length', 2);
     cy.getDataCy('currentMember').should('have.length', 4);
 
-    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Rivers');
     cy.getDataCy('currentMember').eq(0).find('.memberTypeTag').should('contain.text', 'Admin');
 
     cy.getDataCy('confirmationModal').should('not.exist');
@@ -212,7 +212,7 @@ describe('Group Admin Mock E2E Tests', () => {
       .should('exist')
       .should(
         'contain.text',
-        'Are you sure you want to demote Andy Jarombek from their administrator position in Alumni?'
+        'Are you sure you want to demote Andy Rivers from their administrator position in Alumni?'
       );
 
     cy.getDataCy('confirmationModal').find('.aj-outlined-button').contains('CANCEL').click();
@@ -229,7 +229,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.wait('@groupAlumniUpdateAndyRoute');
     cy.wait('@alumniAdminPendingMembersUpdatedRoute');
 
-    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('currentMember').eq(0).find('> p').should('contain.text', 'Andy Rivers');
     cy.getDataCy('currentMember').eq(0).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(0).find('.actionButton').should('contain.text', 'Remove');
   });
@@ -248,7 +248,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').should('have.length', 2);
     cy.getDataCy('currentMember').should('have.length', 4);
 
-    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Thomas Caulfield');
+    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Thomas Miller');
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny');
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept');
 
@@ -256,7 +256,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept').click();
     cy.getDataCy('acceptDenyModal')
       .should('exist')
-      .should('contain.text', 'Are you sure you want to accept Thomas Caulfield as a member in Alumni?');
+      .should('contain.text', 'Are you sure you want to accept Thomas Miller as a member in Alumni?');
 
     cy.getDataCy('acceptDenyModal').find('.aj-outlined-button').contains('CANCEL').click();
     cy.getDataCy('acceptDenyModal').should('not.exist');
@@ -275,11 +275,11 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').should('have.length', 1);
     cy.getDataCy('currentMember').should('have.length', 5);
 
-    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Blaine Ayotte');
+    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Owen Blake');
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny');
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept');
 
-    cy.getDataCy('currentMember').eq(4).find('> p').should('contain.text', 'Thomas Caulfield');
+    cy.getDataCy('currentMember').eq(4).find('> p').should('contain.text', 'Thomas Miller');
     cy.getDataCy('currentMember').eq(4).find('.memberTypeTag').should('contain.text', 'User');
     cy.getDataCy('currentMember').eq(4).find('.actionButton').should('contain.text', 'Remove');
   });
@@ -298,7 +298,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').should('have.length', 2);
     cy.getDataCy('currentMember').should('have.length', 4);
 
-    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Thomas Caulfield');
+    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Thomas Miller');
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny');
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept');
 
@@ -308,7 +308,7 @@ describe('Group Admin Mock E2E Tests', () => {
       .should('exist')
       .should(
         'contain.text',
-        'Are you sure you want to deny the membership request made by Thomas Caulfield for the group Alumni?'
+        'Are you sure you want to deny the membership request made by Thomas Miller for the group Alumni?'
       );
 
     cy.getDataCy('acceptDenyModal').find('.aj-outlined-button').contains('CANCEL').click();
@@ -328,7 +328,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.getDataCy('pendingMember').should('have.length', 1);
     cy.getDataCy('currentMember').should('have.length', 4);
 
-    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Blaine Ayotte');
+    cy.getDataCy('pendingMember').eq(0).find('> p').should('contain.text', 'Owen Blake');
     cy.getDataCy('pendingMember').eq(0).find('.aj-text-button').should('contain.text', 'Deny');
     cy.getDataCy('pendingMember').eq(0).find('.aj-contained-button').should('contain.text', 'Accept');
   });
@@ -523,7 +523,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.tabs p').contains('Send Activation Code').click();
     cy.getDataCy('approvalMessage').should('not.exist');
 
-    cy.getImageInput('email').type('andrew@jarombek.com');
+    cy.getImageInput('email').type('andy@example.com');
 
     cy.getDataCy('approvalMessage').should(
       'contain.text',
@@ -539,7 +539,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.get('.aj-text-button').contains('Reset').click();
     cy.getDataCy('approvalMessage').should('not.exist');
 
-    cy.getImageInput('email').type('andrew@jarombek.com');
+    cy.getImageInput('email').type('andy@example.com');
     cy.getDataCy('approvalMessage').should('exist');
     cy.get('.aj-contained-button').contains('Send Activation Code').should('have.attr', 'disabled');
 
@@ -551,7 +551,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.wait('@activationCodePostRoute');
 
     cy.getDataCy('alert').should('exist');
-    cy.getDataCy('alert').should('contain.text', 'Activation code sent to andrew@jarombek.com!');
+    cy.getDataCy('alert').should('contain.text', 'Activation code sent to andy@example.com!');
 
     // The success message should disappear after 4 seconds.
     cy.wait(4000);
@@ -563,7 +563,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.andyAdminMemberships();
     cy.visit('/admin/group/1');
     cy.get('.tabs p').contains('Send Activation Code').click();
-    cy.getImageInput('email').type('andrew@jarombek.com');
+    cy.getImageInput('email').type('andy@example.com');
 
     cy.intercept('POST', '**/api/v2/activation_code/', {
       statusCode: 500,
@@ -596,7 +596,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.andyAdminMemberships();
     cy.visit('/admin/group/1');
     cy.get('.tabs p').contains('Send Activation Code').click();
-    cy.getImageInput('email').type('andrew@jarombek.com');
+    cy.getImageInput('email').type('andy@example.com');
 
     cy.intercept('POST', '**/api/v2/activation_code/', {
       fixture: 'api/activationCode/post/newCodeNotEmailed.json'
@@ -623,7 +623,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.andyAdminMemberships();
     cy.visit('/admin/group/1');
     cy.get('.tabs p').contains('Send Activation Code').click();
-    cy.getImageInput('email').type('andrew@jarombek.com');
+    cy.getImageInput('email').type('andy@example.com');
 
     cy.intercept('POST', '**/api/v2/activation_code/', {
       fixture: 'api/activationCode/post/newCodeNotEmailed.json'
@@ -642,7 +642,7 @@ describe('Group Admin Mock E2E Tests', () => {
     cy.wait('@activationCodePostRetryRoute');
 
     cy.getDataCy('alert').should('exist');
-    cy.getDataCy('alert').should('contain.text', 'Activation code sent to andrew@jarombek.com!');
+    cy.getDataCy('alert').should('contain.text', 'Activation code sent to andy@example.com!');
 
     // The success message should disappear after 4 seconds.
     cy.wait(4000);

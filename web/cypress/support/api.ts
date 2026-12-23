@@ -43,7 +43,7 @@ Cypress.Commands.add('mockActivationCodeAPI', () => {
 });
 
 Cypress.Commands.add('mockForgotPasswordAPI', () => {
-  cy.intercept('POST', '**/api/v2/forgot_password/andrew@jarombek.com', {
+  cy.intercept('POST', '**/api/v2/forgot_password/andy@example.com', {
     fixture: 'api/forgotPassword/post/andy.json'
   }).as('forgotPasswordPostAndyRoute');
 });
@@ -205,7 +205,7 @@ Cypress.Commands.add('mockUserGroupsAPI', () => {
 });
 
 Cypress.Commands.add('mockUserLookupAPI', () => {
-  cy.intercept('GET', '**/api/v2/users/lookup/andrew@jarombek.com', {
+  cy.intercept('GET', '**/api/v2/users/lookup/andy@example.com', {
     fixture: 'api/users/lookup/get/andyEmail.json'
   }).as('userLookupAndyEmailRoute');
 
@@ -213,7 +213,7 @@ Cypress.Commands.add('mockUserLookupAPI', () => {
     'userLookupAndyUserRoute'
   );
 
-  cy.intercept('GET', '**/api/v2/users/lookup/saintsxctf@jarombek.com', {
+  cy.intercept('GET', '**/api/v2/users/lookup/new.user@example.com', {
     statusCode: 400,
     fixture: 'api/users/lookup/get/unusedEmail.json'
   }).as('userLookupUnusedEmailRoute');

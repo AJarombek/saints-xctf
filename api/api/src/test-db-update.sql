@@ -31,7 +31,7 @@ INSERT INTO users (
 ) VALUES (
     'andy',
     'Andy',
-    'Jarombek',
+    'Rivers',
     'aaa',
     '$2a$10$5N1gLnRVmm1hZBRTfGx4wO5lnYEMgca6G1GhpOJ9qg1uuNM1ysGUC', -- apitest
     NULL,
@@ -42,7 +42,7 @@ INSERT INTO users (
     'New York, NY',
     'Shakeout',
     'aaaaaa',
-    'andrew@jarombek.com',
+    'andy@example.com',
     NOW(),
     'monday',
     'Y',
@@ -82,7 +82,7 @@ INSERT INTO users (
     'New York, NY',
     'Nap',
     'aaaaaa',
-    'dotty@horses.com',
+    'dotty@example.com',
     NOW(),
     'monday',
     'Y',
@@ -111,7 +111,7 @@ INSERT INTO users (
 ) VALUES (
     'grandma',
     'Mary',
-    'Jarombek',
+    'Rivers',
     'aaa',
     '$2a$10$5N1gLnRVmm1hZBRTfGx4wO5lnYEMgca6G1GhpOJ9qg1uuNM1ysGUC',
     NULL,
@@ -122,7 +122,7 @@ INSERT INTO users (
     'Cos Cob, CT',
     'Knitting',
     'aaaaaa',
-    'mary@jarombek.com',
+    'mary@example.com',
     NOW(),
     'monday',
     'Y',
@@ -139,7 +139,7 @@ DELETE FROM codes;
 INSERT INTO codes(
     activation_code, email, group_id, expiration_date, deleted
 ) VALUES (
-    'aaa111', 'andrew@jarombek.com', 1, NOW() + INTERVAL 1 DAY, 0
+    'aaa111', 'andy@example.com', 1, NOW() + INTERVAL 1 DAY, 0
 );
 
 DELETE FROM flair;
@@ -175,7 +175,7 @@ INSERT INTO `groups`(
 INSERT INTO `groups`(
     id, group_name, group_title, description, week_start, deleted
 ) VALUES (
-    3, 'jarombek', 'Jarombek Family', NULL, 'sunday', 0
+    3, 'rivers', 'Rivers Family', NULL, 'sunday', 0
 );
 
 INSERT INTO `groups`(
@@ -248,7 +248,7 @@ INSERT INTO groupmembers(
 INSERT INTO groupmembers(
     group_id, group_name, username, status, user, deleted
 ) VALUES (
-    3, 'jarombek', 'andy', 'accepted', 'admin', 0
+    3, 'rivers', 'andy', 'accepted', 'admin', 0
 );
 
 INSERT INTO groupmembers(
@@ -266,7 +266,7 @@ INSERT INTO groupmembers(
 INSERT INTO groupmembers(
     group_id, group_name, username, status, user, deleted
 ) VALUES (
-    3, 'jarombek', 'dotty', 'accepted', 'user', 0
+    3, 'rivers', 'dotty', 'accepted', 'user', 0
 );
 
 INSERT INTO groupmembers(
@@ -329,7 +329,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Citi Bike', 'New York, NY', CURRENT_DATE(),
     'bike', 7.5, 'miles', 7.5,
     '00:00:00', '00:00:00', 6,
@@ -343,7 +343,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Track Workout', 'New York, NY', CURRENT_DATE(),
     'run', 6.15, 'miles', 6.15,
     '00:00:00', '00:00:00', 6,
@@ -357,7 +357,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Central Park', 'New York, NY', CURRENT_DATE() - INTERVAL 1 DAY,
     'run', 5.14, 'miles', 5.14,
     '00:38:52', '00:07:33', 6,
@@ -371,7 +371,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CP Long', 'New York, NY', CURRENT_DATE() - INTERVAL 2 DAY,
     'run', 12.79, 'miles', 12.79,
     '01:36:06', '00:07:30', 6,
@@ -385,7 +385,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Cooldown', 'New York, NY', CURRENT_DATE() - INTERVAL 3 DAY,
     'bike', 5.35, 'miles', 5.35,
     '00:00:00', '00:00:00', 7,
@@ -399,7 +399,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Queens 10K', 'Queens, NY', CURRENT_DATE() - INTERVAL 3 DAY,
     'run', 10.4, 'miles', 10.4,
     '00:00:00', '00:00:00', 3,
@@ -413,7 +413,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Pre Race', 'New York, NY', CURRENT_DATE() - INTERVAL 4 DAY,
     'run', 5.66, 'miles', 5.66,
     '00:41:39', '00:07:21', 7,
@@ -427,7 +427,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Citi Bike', 'New York, NY', CURRENT_DATE() - INTERVAL 5 DAY,
     'bike', 8.19, 'miles', 8.19,
     '00:00:00', '00:00:00', 6,
@@ -441,7 +441,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CP', 'New York, NY', CURRENT_DATE() - INTERVAL 6 DAY,
     'run', 5.03, 'miles', 5.03,
     '00:38:21', '00:07:37', 7,
@@ -455,7 +455,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'To Practice', 'New York, NY', CURRENT_DATE() - INTERVAL 7 DAY,
     'bike', 1.54, 'miles', 1.54,
     '00:00:00', '00:00:00', 6,
@@ -469,7 +469,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Workout', 'New York, NY', CURRENT_DATE() - INTERVAL 7 DAY,
     'run', 11.52, 'miles', 11.52,
     '00:00:00', '00:00:00', 7,
@@ -483,7 +483,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CP', 'New York, NY', CURRENT_DATE() - INTERVAL 8 DAY,
     'run', 5.12, 'miles', 5.12,
     '00:39:03', '00:07:37', 6,
@@ -497,7 +497,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Longish', 'New York, NY', CURRENT_DATE() - INTERVAL 9 DAY,
     'run', 8.97, 'miles', 8.97,
     '00:00:00', '00:00:00', 6,
@@ -511,7 +511,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Easy', 'New York, NY', CURRENT_DATE() - INTERVAL 10 DAY,
     'run', 6.55, 'miles', 6.55,
     '00:49:03', '00:07:29', 6,
@@ -525,7 +525,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Recovery', 'New York, NY', CURRENT_DATE() - INTERVAL 11 DAY,
     'run', 5.3, 'miles', 5.3,
     '00:39:56', '00:07:32', 7,
@@ -539,7 +539,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Tempo Workout', 'New York, NY', CURRENT_DATE() - INTERVAL 12 DAY,
     'run', 11.38, 'miles', 11.38,
     '01:17:54', '00:06:50', 7,
@@ -553,7 +553,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Recovery', 'New York, NY', CURRENT_DATE() - INTERVAL 13 DAY,
     'run', 4.31, 'miles', 4.31,
     '00:32:05', '00:07:26', 6,
@@ -567,7 +567,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Workout', 'New York, NY', CURRENT_DATE() - INTERVAL 14 DAY,
     'run', 11.15, 'miles', 11.15,
     '00:00:00', '00:00:00', 6,
@@ -581,7 +581,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Dingletown', 'Greenwich, CT', CURRENT_DATE() - INTERVAL 15 DAY,
     'run', 15.25, 'miles', 15.25,
     '01:51:23', '00:07:18', 7,
@@ -595,7 +595,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Battle Road Twilight 1500m', 'Waltham, MA', CURRENT_DATE() - INTERVAL 16 DAY,
     'run', 7.45, 'miles', 7.45,
     '00:00:00', '00:00:00', 5,
@@ -609,7 +609,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Easy + Strides', 'New York, NY', CURRENT_DATE() - INTERVAL 17 DAY,
     'run', 5.34, 'miles', 5.34,
     '00:38:06', '00:07:08', 7,
@@ -623,7 +623,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Recovery', 'New York, NY', CURRENT_DATE() - INTERVAL 19 DAY,
     'run', 5.18, 'miles', 5.18,
     '00:38:42', '00:07:28', 5,
@@ -637,7 +637,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Track Workout', 'New York, NY', CURRENT_DATE() - INTERVAL 20 DAY,
     'run', 10.07, 'miles', 10.07,
     '00:00:00', '00:00:00', 6,
@@ -651,7 +651,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Neighborhood', 'Riverside, CT', CURRENT_DATE() - INTERVAL 21 DAY,
     'run', 5.02, 'miles', 5.02,
     '00:37:53', '00:07:32', 6,
@@ -665,7 +665,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Tod''s Point', 'Old Greenwich, CT', CURRENT_DATE() - INTERVAL 22 DAY,
     'run', 5.76, 'miles', 5.76,
     '00:41:06', '00:07:08', 8,
@@ -679,7 +679,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Rockies', 'Sleepy Hollow, NY', CURRENT_DATE() - INTERVAL 23 DAY,
     'run', 15.25, 'miles', 15.25,
     '01:49:36', '00:07:11', 8,
@@ -693,7 +693,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Bridle Path', 'New York, NY', CURRENT_DATE() - INTERVAL 24 DAY,
     'run', 5.17, 'miles', 5.17,
     '00:38:38', '00:07:28', 6,
@@ -707,7 +707,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Workout', 'New York, NY', CURRENT_DATE() - INTERVAL 25 DAY,
     'run', 7.2, 'miles', 7.2,
     '00:00:00', '00:00:00', 9,
@@ -721,7 +721,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Bike', 'New York, NY', CURRENT_DATE() - INTERVAL 26 DAY,
     'bike', 1.75, 'miles', 1.75,
     '00:00:00', '00:00:00', 6,
@@ -735,7 +735,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CPTC Workout', 'New York, NY', CURRENT_DATE() - INTERVAL 26 DAY,
     'run', 12.27, 'miles', 12.27,
     '00:00:00', '00:00:00', 9,
@@ -749,7 +749,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'CP', 'New York, NY', CURRENT_DATE() - INTERVAL 27 DAY,
     'run', 4.32, 'miles', 4.32,
     '00:31:42', '00:07:20', 7,
@@ -763,7 +763,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Hot Long Run', 'New York, NY', CURRENT_DATE() - INTERVAL 28 DAY,
     'run', 14.02, 'miles', 14.02,
     '01:43:10', '00:07:21', 6,
@@ -777,7 +777,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Hot', 'New York, NY', CURRENT_DATE() - INTERVAL 29 DAY,
     'run', 5.61, 'miles', 5.61,
     '00:41:48', '00:07:27', 4,
@@ -791,7 +791,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Tracksmith Community Mile', 'New York, NY', CURRENT_DATE() - INTERVAL 30 DAY,
     'run', 14.65, 'miles', 14.65,
     '00:00:00', '00:00:00', 7,
@@ -805,7 +805,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'andy', 'Andy', 'Jarombek',
+    'andy', 'Andy', 'Rivers',
     'Pre Race Day', 'New York, NY', CURRENT_DATE() - INTERVAL 31 DAY,
     'run', 5.26, 'miles', 5.26,
     '00:37:56', '00:07:12', 7,
@@ -1197,7 +1197,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'grandma', 'Mary', 'Jarombek',
+    'grandma', 'Mary', 'Rivers',
     'Walk', 'Cos Cob, CT', CURRENT_DATE() - INTERVAL 1 DAY,
     'other', 1, 'miles', 1,
     '00:00:00', '00:00:00', 6,
@@ -1211,7 +1211,7 @@ INSERT INTO logs(
     time, pace, feel,
     description, time_created, deleted
 ) VALUES (
-    'grandma', 'Mary', 'Jarombek',
+    'grandma', 'Mary', 'Rivers',
     'Walk', 'Cos Cob, CT', CURRENT_DATE() - INTERVAL 1 DAY,
     'run', 1, 'miles', 1,
     '00:00:00', '00:00:00', 6,
@@ -1223,7 +1223,7 @@ DELETE FROM comments;
 INSERT INTO comments(
     comment_id, username, first, last, log_id, time, content, deleted
 ) VALUES (
-    1, 'andy', 'Andy', 'Jarombek', 1, NOW() - INTERVAL 12 HOUR, 'First Comment', 0
+    1, 'andy', 'Andy', 'Rivers', 1, NOW() - INTERVAL 12 HOUR, 'First Comment', 0
 );
 
 INSERT INTO comments(
@@ -1266,8 +1266,8 @@ INSERT INTO teams (
     week_start,
     deleted
 ) VALUES (
-    'jarombek',
-    'Jarombek Family',
+    'rivers',
+    'Rivers Family',
     NULL,
     NULL,
     'monday',
@@ -1359,7 +1359,7 @@ INSERT INTO teamgroups (
 INSERT INTO teamgroups (
     team_name, group_id, group_name, deleted
 ) VALUES (
-    'jarombek', 3, 'jarombek', 0
+    'rivers', 3, 'rivers', 0
 );
 
 DELETE FROM teammembers;
@@ -1385,13 +1385,13 @@ INSERT INTO teammembers (
 INSERT INTO teammembers (
     team_name, username, status, user, deleted
 ) VALUES (
-    'jarombek', 'andy', 'accepted', 'admin', 0
+    'rivers', 'andy', 'accepted', 'admin', 0
 );
 
 INSERT INTO teammembers (
     team_name, username, status, user, deleted
 ) VALUES (
-    'jarombek', 'dotty', 'accepted', 'user', 0
+    'rivers', 'dotty', 'accepted', 'user', 0
 );
 
 INSERT INTO teammembers (

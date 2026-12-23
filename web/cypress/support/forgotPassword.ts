@@ -5,7 +5,7 @@
  */
 
 Cypress.Commands.add('sendForgotPasswordCode', () => {
-  cy.get('.sxctf-image-input input[name="email"]').type('andrew@jarombek.com');
+  cy.get('.sxctf-image-input input[name="email"]').type('andy@example.com');
   cy.get('.aj-contained-button').contains('Send').click();
   cy.wait('@forgotPasswordPostAndyRoute');
 

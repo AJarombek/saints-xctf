@@ -14,7 +14,7 @@ class TestLog(TestSuite):
         "log_id": 1,
         "username": "andy",
         "first": "Andrew",
-        "last": "Jarombek",
+        "last": "Rivers",
         "name": "Van Cortlandt NYRR XC 5K",
         "location": "Bronx, NY",
         "date": datetime.fromisoformat("2019-11-17"),
@@ -33,7 +33,7 @@ class TestLog(TestSuite):
         "log_id": 2,
         "username": "andy",
         "first": "Andrew",
-        "last": "Jarombek",
+        "last": "Rivers",
         "name": "Cooldown",
         "location": "Bronx, NY",
         "date": datetime.fromisoformat("2019-11-17"),
@@ -58,7 +58,7 @@ class TestLog(TestSuite):
         Prove that the human-readable string representation of a Log object is as expected.
         """
         log_str = (
-            "Log: [log_id: 1, username: andy, first: Andrew, last: Jarombek, "
+            "Log: [log_id: 1, username: andy, first: Andrew, last: Rivers, "
             "name: Van Cortlandt NYRR XC 5K, location: Bronx, NY, date: 2019-11-17 00:00:00, type: run, "
             "distance: 5, metric: kilometers, miles: 3.11, time: 17:35, "
             "pace: 5:40, feel: 5, "

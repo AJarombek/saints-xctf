@@ -15,13 +15,8 @@ import SwiftUI
 class Constants {
 
     public static let saintsXctfRed = 0x990000
-    public static let spotPaletteBrown = 0xA96A5B
-    public static let spotPaletteCream = 0xFFE6D9
-    public static let spotPaletteBlue = 0x58B7D2
-    public static let statusSuccess = 0x28A745
     public static let statusWarning = 0xFFC107
     public static let statusFailure = 0xDC3545
-    public static let darkGray = 0x555555
 
     private static let feel_colors = [
         0xEA9999,
@@ -48,15 +43,6 @@ class Constants {
         "Great",
         "Fantastic",
     ]
-
-    /**
-     Retrieve a color that corresponds to how someone felt in their exercise
-     - parameters:
-     - index: the location of the feel color in the feel_colors array
-     */
-    static func getFeelColor(_ index: Int) -> Int {
-        return feel_colors[index]
-    }
 
     /**
      Retrieve a UIColor instance that corresponds to how someone felt in their exercise

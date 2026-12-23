@@ -20,6 +20,7 @@
 		3145C3251990E3F499476494 /* Validation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42FF468E87D77363DCAB9A6 /* Validation.swift */; };
 		32643F32C795B9B42A9977D7 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A319286B825DFBA51762AC80 /* EditProfileView.swift */; };
 		33C6189E2D57BABF639F3326 /* GroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B1605BBE02DB7D202BADA3 /* GroupView.swift */; };
+		342C61F2FD47571ADB9A3D03 /* Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF0E97CFC5FED55D0C1EB64 /* Notification.swift */; };
 		389B47517D5AE30D2FB90321 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83CFD9740E40D34559427E3C /* Utils.swift */; };
 		3D006559C216AD06A4A788C4 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43319FC0FC5A64FCA085FEC6 /* MainView.swift */; };
 		3DA33D18B007C11DF4396AB9 /* Leaderboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3805B43DF446824766E2A199 /* Leaderboard.swift */; };
@@ -73,11 +74,7 @@
 		8008C47B46FBA89BA2275F3F /* LogRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FA3BFDC8B12BE2EC04C47E /* LogRow.swift */; };
 		84F4EE29CA93009A7500E078 /* GroupListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28160EB07B5B34FA187E8E10 /* GroupListView.swift */; };
 		9DE3E0AB12A1615055BFFA47 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7D77F4428AF459AE010840 /* SignInView.swift */; };
-		A1015A371EEDC0EA00A2358E /* ActivationCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1015A361EEDC0EA00A2358E /* ActivationCode.swift */; };
-		A1015A391EEDC1CF00A2358E /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1015A381EEDC1CF00A2358E /* Message.swift */; };
-		A1015A3B1EEDC2B800A2358E /* Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1015A3A1EEDC2B800A2358E /* Notification.swift */; };
 		A1015A3D1EEDC3F400A2358E /* RangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1015A3C1EEDC3F400A2358E /* RangeView.swift */; };
-		A11AB8BE1F92ACE60098AE8E /* Mail.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11AB8BD1F92ACE60098AE8E /* Mail.swift */; };
 		A1505B901E8F105A00F111DB /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B8F1E8F105A00F111DB /* Comment.swift */; };
 		A1505B921E8F10A900F111DB /* Group.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B911E8F10A900F111DB /* Group.swift */; };
 		A1505B941E8F10E400F111DB /* GroupInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1505B931E8F10E400F111DB /* GroupInfo.swift */; };
@@ -223,6 +220,7 @@
 		076DB3A91C4543A52E0A19D7 /* Pods-SaintsXCTFUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SaintsXCTFUITests.debug.xcconfig"; path = "Target Support Files/Pods-SaintsXCTFUITests/Pods-SaintsXCTFUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		07B1605BBE02DB7D202BADA3 /* GroupView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroupView.swift; sourceTree = "<group>"; };
 		0C7D77F4428AF459AE010840 /* SignInView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		0DF0E97CFC5FED55D0C1EB64 /* Notification.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Notification.swift; sourceTree = "<group>"; };
 		1AFA8CCA4E635A995A65ED6D /* ActivityLoader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityLoader.swift; sourceTree = "<group>"; };
 		1DDCE3BF9855D2B9B8611BF1 /* Pods-SaintsXCTFTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SaintsXCTFTests.release.xcconfig"; path = "Target Support Files/Pods-SaintsXCTFTests/Pods-SaintsXCTFTests.release.xcconfig"; sourceTree = "<group>"; };
 		28160EB07B5B34FA187E8E10 /* GroupListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroupListView.swift; sourceTree = "<group>"; };
@@ -287,12 +285,8 @@
 		96194D38E926CE32A198C9B5 /* LoadingOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoadingOverlay.swift; sourceTree = "<group>"; };
 		9B8ADDAA26AA3AAF36758903 /* ReportView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReportView.swift; sourceTree = "<group>"; };
 		9BFAF4A92ED7C59F8AD7381F /* SaintsXCTFApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SaintsXCTFApp.swift; sourceTree = "<group>"; };
-		A1015A361EEDC0EA00A2358E /* ActivationCode.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActivationCode.swift; sourceTree = "<group>"; };
-		A1015A381EEDC1CF00A2358E /* Message.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
-		A1015A3A1EEDC2B800A2358E /* Notification.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Notification.swift; sourceTree = "<group>"; };
 		A1015A3C1EEDC3F400A2358E /* RangeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RangeView.swift; sourceTree = "<group>"; };
 		A1081BFA21FFF94500BF80A8 /* Pods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Pods.xcodeproj; path = Pods/Pods.xcodeproj; sourceTree = "<group>"; };
-		A11AB8BD1F92ACE60098AE8E /* Mail.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Mail.swift; sourceTree = "<group>"; };
 		A1505B8F1E8F105A00F111DB /* Comment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
 		A1505B911E8F10A900F111DB /* Group.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Group.swift; sourceTree = "<group>"; };
 		A1505B931E8F10E400F111DB /* GroupInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GroupInfo.swift; sourceTree = "<group>"; };
@@ -620,17 +614,14 @@
 				A1505B991E8F11BC00F111DB /* Log.swift */,
 				A1505B911E8F10A900F111DB /* Group.swift */,
 				A1505B8F1E8F105A00F111DB /* Comment.swift */,
-				A1015A381EEDC1CF00A2358E /* Message.swift */,
-				A1015A3A1EEDC2B800A2358E /* Notification.swift */,
 				A1015A3C1EEDC3F400A2358E /* RangeView.swift */,
 				A1505B971E8F117700F111DB /* LeaderboardItem.swift */,
-				A1015A361EEDC0EA00A2358E /* ActivationCode.swift */,
 				A1505B951E8F112500F111DB /* GroupMember.swift */,
 				A1505B931E8F10E400F111DB /* GroupInfo.swift */,
 				A1F0C0012EFA000100000001 /* Membership.swift */,
-				A11AB8BD1F92ACE60098AE8E /* Mail.swift */,
 				3FC8B716262FA91100FFAB08 /* AuthResult.swift */,
 				3FC8B724263611B300FFAB08 /* FnResult.swift */,
+				0DF0E97CFC5FED55D0C1EB64 /* Notification.swift */,
 			);
 			name = Models;
 			sourceTree = "<group>";
@@ -919,30 +910,12 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-SaintsXCTF-SaintsXCTFUITests/Pods-SaintsXCTF-SaintsXCTFUITests-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/DGCharts/DGCharts.framework",
-				"${BUILT_PRODUCTS_DIR}/DynamicBlurView/DynamicBlurView.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardCore/IQKeyboardCore.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardManagerSwift/IQKeyboardManagerSwift.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardNotification/IQKeyboardNotification.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardToolbar/IQKeyboardToolbar.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardToolbarManager/IQKeyboardToolbarManager.framework",
-				"${BUILT_PRODUCTS_DIR}/IQTextInputViewNotification/IQTextInputViewNotification.framework",
 				"${BUILT_PRODUCTS_DIR}/ObjectMapper/ObjectMapper.framework",
-				"${BUILT_PRODUCTS_DIR}/PopupDialog/PopupDialog.framework",
 				"${BUILT_PRODUCTS_DIR}/Swifter/Swifter.framework",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/DGCharts.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/DynamicBlurView.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardManagerSwift.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardNotification.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardToolbar.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardToolbarManager.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQTextInputViewNotification.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ObjectMapper.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/PopupDialog.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Swifter.framework",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1023,29 +996,11 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-SaintsXCTF/Pods-SaintsXCTF-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/DGCharts/DGCharts.framework",
-				"${BUILT_PRODUCTS_DIR}/DynamicBlurView/DynamicBlurView.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardCore/IQKeyboardCore.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardManagerSwift/IQKeyboardManagerSwift.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardNotification/IQKeyboardNotification.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardToolbar/IQKeyboardToolbar.framework",
-				"${BUILT_PRODUCTS_DIR}/IQKeyboardToolbarManager/IQKeyboardToolbarManager.framework",
-				"${BUILT_PRODUCTS_DIR}/IQTextInputViewNotification/IQTextInputViewNotification.framework",
 				"${BUILT_PRODUCTS_DIR}/ObjectMapper/ObjectMapper.framework",
-				"${BUILT_PRODUCTS_DIR}/PopupDialog/PopupDialog.framework",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/DGCharts.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/DynamicBlurView.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardManagerSwift.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardNotification.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardToolbar.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQKeyboardToolbarManager.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/IQTextInputViewNotification.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ObjectMapper.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/PopupDialog.framework",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1092,7 +1047,6 @@
 				A15E624C1F536C8500AC9EF1 /* Constants.swift in Sources */,
 				3F597AA326E2F80D00B35715 /* ExerciseLogMeta.swift in Sources */,
 				3F597A7F26DDA33B00B35715 /* Devices.swift in Sources */,
-				A1015A371EEDC0EA00A2358E /* ActivationCode.swift in Sources */,
 				3FC8B6F0262E5ABF00FFAB08 /* AuthClient.swift in Sources */,
 				3FC8B7212634A7B400FFAB08 /* Env.swift in Sources */,
 				3F597AA926E6A4D500B35715 /* CreateExerciseLog.swift in Sources */,
@@ -1106,17 +1060,14 @@
 				A1505B961E8F112500F111DB /* GroupMember.swift in Sources */,
 				3F49821A26EAF771006312EF /* ExerciseLogForm.swift in Sources */,
 				3F633E7726D72520009F05AC /* ExerciseLogView.swift in Sources */,
-				A11AB8BE1F92ACE60098AE8E /* Mail.swift in Sources */,
 				3F597A9B26E2C7E200B35715 /* EditExerciseLogView.swift in Sources */,
 				3F4B88BA26DC71F4009B8CD9 /* InputStatus.swift in Sources */,
 				3F633E9226DAD18A009F05AC /* Metric.swift in Sources */,
 				3FC8B725263611B300FFAB08 /* FnResult.swift in Sources */,
 				A15E62391F3FD44000AC9EF1 /* UIColorExt.swift in Sources */,
 				3F49822826ED94A4006312EF /* ExistingLog.swift in Sources */,
-				A1015A391EEDC1CF00A2358E /* Message.swift in Sources */,
 				A1AAD7D71F7745580066710C /* StringExt.swift in Sources */,
 				A1015A3D1EEDC3F400A2358E /* RangeView.swift in Sources */,
-				A1015A3B1EEDC2B800A2358E /* Notification.swift in Sources */,
 				A1505B981E8F117700F111DB /* LeaderboardItem.swift in Sources */,
 				A1D53DEE1E8B647100842177 /* APIClient.swift in Sources */,
 				3FC8B717262FA91100FFAB08 /* AuthResult.swift in Sources */,
@@ -1160,6 +1111,7 @@
 				241B6925DD8BFCEC63497AB6 /* SignUpForm.swift in Sources */,
 				C50DCAD42F650E6EA7650AD0 /* SignUpView.swift in Sources */,
 				BF1FBAF5841364731DE6B1B2 /* PageTitle.swift in Sources */,
+				342C61F2FD47571ADB9A3D03 /* Notification.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

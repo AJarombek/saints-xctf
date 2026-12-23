@@ -22,7 +22,7 @@ class EditProfileUIStubTests: XCTestCase {
 
     override func setUpWithError() throws {
         try apiStubs.start()
-        app.launchArguments += ["UI_STUB_TESTING"]
+        app.launchArguments += Stubs.launchArguments
         continueAfterFailure = false
 
         apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
@@ -79,7 +79,7 @@ class EditProfileUIStubTests: XCTestCase {
         apiStubs.fnServer.post["/uasset/signed-url/user"] = { request in
             let body = try? JSONSerialization.jsonObject(with: Data(request.body)) as? [String: String]
             contentType = body?["contentType"]
-            let upload = ["uploadUrl": "http://localhost:9082/upload", "key": "dev/profile/andy/123.jpg"]
+            let upload = ["uploadUrl": "http://localhost:\(Stubs.port + 2)/upload", "key": "dev/profile/andy/123.jpg"]
             return .ok(.json(upload as AnyObject))
         }
         apiStubs.fnServer.put["/upload"] = { request in
@@ -114,7 +114,7 @@ class EditProfileUIStubTests: XCTestCase {
             return .ok(.json(["result": true] as AnyObject))
         }
 
-        app.otherElements["fileReport"].tap()
+        app.buttons["File Report"].tap()
         XCTAssert(app.textViews["Report"].waitForExistence(timeout: slowTimeout))
         XCTAssertFalse(app.buttons["Submit"].isEnabled)
 
@@ -140,7 +140,7 @@ class EditProfileUIStubTests: XCTestCase {
     }
 
     private func openEditPage(_ name: String) {
-        app.otherElements["editProfile"].tap()
+        app.buttons["Edit Profile"].tap()
         XCTAssert(app.staticTexts[name].waitForExistence(timeout: slowTimeout))
         app.staticTexts[name].tap()
     }

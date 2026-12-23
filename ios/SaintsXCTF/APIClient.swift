@@ -20,7 +20,7 @@ class APIClient {
     private static var apiBaseUrl: String {
         switch NetworkEnvironment().environment {
         case .localUITestStub:
-            return "http://localhost:9080"
+            return "http://localhost:\(NetworkEnvironment.stubPort)"
         case .local, .localEmail:
             return "http://localhost:5000"
         case .development:
@@ -673,6 +673,7 @@ class APIClient {
          - limit: the maximum number of logs to return
          - offset: not the rapper
          - controller: UI Controller that the API request originates from
+         - onError: Callback function which is invoked instead of `completion` if the request fails
          - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func logfeedGetRequest(
@@ -681,6 +682,7 @@ class APIClient {
         limit: Int,
         offset: Int,
         fromController controller: UIViewController?,
+        onError: @escaping () -> Void,
         completion: @escaping ([Log]) -> Void
     ) {
 
@@ -690,7 +692,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
             (json) -> Void in
 
             do {
@@ -709,10 +711,12 @@ class APIClient {
                         }
                     } else {
                         os_log("Log Feed Conversion Failed.", log: APIClient.logTag, type: .error)
+                        onError()
                     }
                 }
             } catch {
                 os_log("Log Feed API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
+                onError()
             }
         }
     }

@@ -16,7 +16,7 @@ class ExerciseLogUIStubTests: XCTestCase {
 
     override func setUpWithError() throws {
         try apiStubs.start()
-        app.launchArguments += ["UI_STUB_TESTING"]
+        app.launchArguments += Stubs.launchArguments
         continueAfterFailure = false
     }
 

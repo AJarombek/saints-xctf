@@ -19,7 +19,7 @@ class PickGroupUIStubTests: XCTestCase {
 
     override func setUpWithError() throws {
         try apiStubs.start()
-        app.launchArguments += ["UI_STUB_TESTING"]
+        app.launchArguments += Stubs.launchArguments
         continueAfterFailure = false
 
         apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
@@ -122,7 +122,7 @@ class PickGroupUIStubTests: XCTestCase {
         app.launch()
         signIn(app: app, username: "andy", password: "password")
         app.tabBars["Tab Bar"].buttons["Profile"].tap()
-        app.otherElements["editProfile"].tap()
+        app.buttons["Edit Profile"].tap()
         XCTAssert(app.staticTexts["Groups"].waitForExistence(timeout: 5))
         app.staticTexts["Groups"].tap()
         XCTAssert(row("Men's Cross Country").waitForExistence(timeout: 10))

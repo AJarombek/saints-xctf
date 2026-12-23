@@ -17,7 +17,7 @@ class AuthClient {
     private static var authBaseUrl: String {
         switch NetworkEnvironment().environment {
         case .localUITestStub:
-            return "http://localhost:9081"
+            return "http://localhost:\(NetworkEnvironment.stubPort + 1)"
         case .local, .localEmail:
             return "http://localhost:5001"
         case .development:

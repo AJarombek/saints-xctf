@@ -16,7 +16,7 @@ class HomeUIStubTests: XCTestCase {
 
     override func setUpWithError() throws {
         try apiStubs.start()
-        app.launchArguments += ["UI_STUB_TESTING"]
+        app.launchArguments += Stubs.launchArguments
         continueAfterFailure = false
     }
 
@@ -35,42 +35,144 @@ class HomeUIStubTests: XCTestCase {
         XCTAssert(app.buttons["Log In"].isEnabled)
 
         // The credentials are right, but the API doesn't answer
-        try apiStubs.authServer.start(9081, priority: .userInitiated)
+        try apiStubs.authServer.start(Stubs.port + 1, priority: .userInitiated)
         apiStubs.server.stop()
         app.staticTexts["Log In"].tap()
         XCTAssert(app.textViews.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
     }
 
     func testDisplaysLogs() throws {
-        apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
+        openLogs()
+
+        let ownLog = app.otherElements["Log 2"]
+        XCTAssert(ownLog.staticTexts["Central Park Trails"].exists)
+        XCTAssert(ownLog.staticTexts["May 26, 2021"].exists)
+        XCTAssert(ownLog.staticTexts["36:32 (6:50/mi)"].exists)
+        XCTAssert(ownLog.buttons["Edit Log"].exists)
+
+        // Users can only change their own logs
+        let otherLog = app.otherElements["Log 1"]
+        XCTAssert(otherLog.buttons["Sam Carter"].exists)
+        XCTAssertFalse(otherLog.buttons["Edit Log"].exists)
+        XCTAssertFalse(otherLog.buttons["Delete Log"].exists)
+    }
+
+    func testLoadsMoreLogs() throws {
+        apiStubs.server.get["/v2/log_feed/all/all/25/:offset"] = { request in
+            let offset = Int(request.params[":offset"] ?? "") ?? 0
+            let count = offset == 0 ? 25 : 3
+            return .ok(.data(LogFeedStubs().page(from: 100 - offset, count: count), contentType: "application/json"))
+        }
         app.launch()
         signIn(app: app, username: "andy", password: "password")
+        XCTAssert(app.otherElements["Log 100"].waitForExistence(timeout: slowTimeout))
 
-        let logTableView = app.tables.matching(identifier: "LogTableView")
+        let lastLog = app.otherElements["Log 73"]
+        for _ in 0..<20 where !lastLog.exists {
+            app.swipeUp(velocity: .fast)
+        }
+        XCTAssert(lastLog.exists)
+    }
 
-        let logCell0 = logTableView.cells.element(matching: .cell, identifier: "LogCell0")
-        XCTAssert(logCell0.waitForExistence(timeout: slowTimeout))
+    func testDeleteLog() throws {
+        apiStubs.server.delete["/v2/logs/soft/2"] = { _ in .internalServerError }
+        openLogs()
+        let log = app.otherElements["Log 2"]
+        log.buttons["Delete Log"].tap()
+        app.alerts["Delete Log"].buttons["Cancel"].tap()
 
-        let logCell0Name: XCUIElement = logCell0.textViews["NameLabel"]
-        XCTAssertEqual(logCell0Name.value as! String, "Central Park Trails")
+        log.buttons["Delete Log"].tap()
+        app.alerts["Delete Log"].buttons["Delete"].tap()
+        let failure = app.alerts["Failed to Delete Log"]
+        XCTAssert(failure.waitForExistence(timeout: slowTimeout))
+        failure.buttons["OK"].tap()
+        XCTAssert(log.exists)
 
-        let logCell1 = logTableView.cells.element(matching: .cell, identifier: "LogCell1")
-        XCTAssert(logCell1.exists)
+        apiStubs.server.delete["/v2/logs/soft/2"] = { _ in .ok(.text("")) }
+        log.buttons["Delete Log"].tap()
+        app.alerts["Delete Log"].buttons["Delete"].tap()
+        XCTAssert(log.waitForNonExistence(timeout: slowTimeout))
+        XCTAssert(app.otherElements["Log 1"].exists)
+    }
 
-        // The buttons to edit and delete a log don't cover its date
-        XCTAssertLessThanOrEqual(
-            logCell0.textViews["DateLabel"].frame.maxX, logCell0.buttons["EditButton"].frame.minX
-        )
+    func testEditLog() throws {
+        apiStubs.server.put["/v2/logs/2"] = { request in
+            var log = try? JSONSerialization.jsonObject(with: Data(request.body)) as? [String: Any]
+            // The API sends the date of a saved log in this format
+            log?["date"] = "Wed, 26 May 2021 00:00:00 GMT"
+            return .ok(.json(["updated": true, "log": log ?? [:]] as AnyObject))
+        }
+        openLogs()
+        app.otherElements["Log 2"].buttons["Edit Log"].tap()
+
+        let name = app.textFields["Name Field"]
+        XCTAssert(name.waitForExistence(timeout: slowTimeout))
+        XCTAssertEqual(name.value as? String, "Central Park Trails")
+        XCTAssertEqual(app.textFields["Time Field"].value as? String, "0:36:32")
+        name.tap()
+        name.typeText(" Again")
+        app.swipeUp()
+        app.buttons["Update"].tap()
+
+        let alert = app.alerts["Exercise log updated!"]
+        XCTAssert(alert.waitForExistence(timeout: slowTimeout))
+        alert.buttons["Continue"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+
+        let log = app.otherElements["Log 2"]
+        XCTAssert(log.waitForExistence(timeout: slowTimeout))
+        let changedName = log.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Again'")).firstMatch
+        XCTAssert(changedName.waitForExistence(timeout: slowTimeout))
+        XCTAssert(log.staticTexts["May 26, 2021"].exists)
+    }
+
+    func testComment() throws {
+        var sent: [String: Any]?
+        apiStubs.server.post["/v2/comments/"] = { request in
+            sent = try? JSONSerialization.jsonObject(with: Data(request.body)) as? [String: Any]
+            var comment = sent ?? [:]
+            comment["time"] = "Wed, 23 Dec 2026 15:00:00 GMT"
+            return .ok(.json(["added": true, "comment": comment] as AnyObject))
+        }
+        openLogs()
+        app.otherElements["Log 1"].buttons["Comments (1)"].tap()
+        XCTAssert(app.staticTexts["Nina Parks"].waitForExistence(timeout: slowTimeout))
+        XCTAssertFalse(app.buttons["Send Comment"].isEnabled)
+
+        app.textFields["Comment"].tap()
+        app.textFields["Comment"].typeText("Great job")
+        app.buttons["Send Comment"].tap()
+        XCTAssert(app.staticTexts["Great job"].waitForExistence(timeout: slowTimeout))
+        XCTAssertEqual(sent?["content"] as? String, "Great job")
+        XCTAssertEqual(sent?["log_id"] as? Int, 1)
+
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssert(app.otherElements["Log 1"].buttons["Comments (2)"].waitForExistence(timeout: slowTimeout))
     }
 
     func testAbleToViewProfileFromLog() throws {
+        apiStubs.stubRequest(path: "/v2/users/sam", jsonData: UserStubs().samData)
+        openLogs()
+        app.otherElements["Log 1"].buttons["Sam Carter"].tap()
+        XCTAssert(app.staticTexts["@sam"].waitForExistence(timeout: slowTimeout))
+        XCTAssert(app.staticTexts["Class Year: 2017"].exists)
+        XCTAssertFalse(app.buttons["Edit Profile"].exists)
+
+        app.navigationBars.buttons.firstMatch.tap()
+        app.links["@sam"].tap()
+        XCTAssert(app.buttons["Weekly Graph"].waitForExistence(timeout: slowTimeout))
+    }
+
+    func testMentionOfAnUnknownUser() throws {
+        openLogs()
+        app.links["@nobody"].tap()
+        XCTAssert(app.staticTexts["Can't load the profile of @nobody."].waitForExistence(timeout: slowTimeout))
+    }
+
+    private func openLogs() {
         apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
         app.launch()
         signIn(app: app, username: "andy", password: "password")
-
-        let logTableView = app.tables.matching(identifier: "LogTableView")
-        let logCell = logTableView.cells.firstMatch
-        let nameLabel = logCell.textViews.element(matching: .textView, identifier: "NameLabel")
-        XCTAssert(nameLabel.waitForExistence(timeout: slowTimeout))
+        XCTAssert(app.otherElements["Log 2"].waitForExistence(timeout: slowTimeout))
     }
 }

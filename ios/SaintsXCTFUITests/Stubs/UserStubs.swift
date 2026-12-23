@@ -66,4 +66,13 @@ struct UserStubs {
             return andySundayWeekStart.data(using: .utf8)!
         }
     }
+
+    var samData: Data {
+        let sam =
+            andy
+            .replacingOccurrences(of: "andy", with: "sam")
+            .replacingOccurrences(of: "Andy", with: "Sam")
+            .replacingOccurrences(of: "Rivers", with: "Carter")
+        return Data(sam.utf8)
+    }
 }

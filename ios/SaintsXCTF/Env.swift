@@ -17,6 +17,14 @@ enum Env {
 }
 
 class NetworkEnvironment {
+    /**
+     The port of the stubbed API.  UI tests set it with a launch argument.
+     */
+    static var stubPort: Int {
+        let port = UserDefaults.standard.integer(forKey: "STUB_PORT")
+        return port == 0 ? 9080 : port
+    }
+
     var environment: Env {
         get {
             if ProcessInfo.processInfo.arguments.contains("UI_STUB_TESTING") {

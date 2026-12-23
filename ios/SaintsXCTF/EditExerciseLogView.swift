@@ -9,44 +9,50 @@
 import SwiftUI
 
 struct EditExerciseLogView: View {
-    @ObservedObject var log = ExerciseLog()
+    let onSave: (Log) -> Void
 
-    @StateObject var meta = ExerciseLogMeta(isExisting: true)
-    @StateObject var createLog = CreateExerciseLog()
-    @StateObject var form = ExerciseLogForm()
+    @StateObject private var existingLog: ExistingLog
+    @StateObject private var log: ExerciseLog
+
+    @StateObject private var meta = ExerciseLogMeta(isExisting: true)
+    @StateObject private var createLog = CreateExerciseLog()
+    @StateObject private var form = ExerciseLogForm()
+
+    /**
+     - parameters:
+     - log: The log to edit
+     - onSave: Callback function which is invoked with the new version of the log
+     */
+    init(log: Log, onSave: @escaping (Log) -> Void) {
+        self.onSave = onSave
+        _existingLog = StateObject(wrappedValue: ExistingLog(log))
+        _log = StateObject(wrappedValue: ExerciseLog(log))
+    }
 
     var body: some View {
         ExerciseLogView(log: log, meta: meta, createLog: createLog, form: form)
+            .environmentObject(existingLog)
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: {
                 if !meta.existingLogInitialized {
                     form.displayedTime = log.time
                 }
             })
+            .onReceive(existingLog.$log.dropFirst()) { saved in
+                if let saved = saved {
+                    onSave(saved)
+                }
+            }
     }
 }
 
 struct EditExerciseLogView_Previews: PreviewProvider {
-    static let previewAllDevices = false
-
     static var previews: some View {
-        if previewAllDevices {
-            ForEach(Devices.IPhonesSupported, id: \.self) { deviceName in
-                EditExerciseLogView()
-                    .previewDevice(PreviewDevice(rawValue: deviceName))
-                    .previewDisplayName("Default")
+        EditExerciseLogView(log: Log()) { _ in }
+            .previewDisplayName("Default")
 
-                EditExerciseLogView()
-                    .previewDevice(PreviewDevice(rawValue: deviceName))
-                    .environment(\.colorScheme, .dark)
-                    .previewDisplayName("Dark Mode")
-            }
-        } else {
-            EditExerciseLogView()
-                .previewDisplayName("Default")
-
-            EditExerciseLogView()
-                .environment(\.colorScheme, .dark)
-                .previewDisplayName("Dark Mode")
-        }
+        EditExerciseLogView(log: Log()) { _ in }
+            .environment(\.colorScheme, .dark)
+            .previewDisplayName("Dark Mode")
     }
 }

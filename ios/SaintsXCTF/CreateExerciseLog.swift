@@ -37,7 +37,7 @@ class CreateExerciseLog: ObservableObject {
         }
     }
 
-    func updateExerciseLog(newLog: ExerciseLog, existingLog: Log, completion: @escaping () -> Void) -> Void {
+    func updateExerciseLog(newLog: ExerciseLog, existingLog: Log, completion: @escaping (Log) -> Void) -> Void {
         creating = true
         created = false
         error = false
@@ -51,9 +51,9 @@ class CreateExerciseLog: ObservableObject {
 
             self.creating = false
 
-            if newlog != nil {
+            if let newlog = newlog {
                 self.created = true
-                completion()
+                completion(newlog)
             } else {
                 self.error = true
                 self.errorMessage = "Failed to Create New Exercise Log"
@@ -72,7 +72,8 @@ class CreateExerciseLog: ObservableObject {
 
         let user = SignedInUser.user
 
-        let log = existingLog
+        // A copy, because the existing log stays the same if saving fails
+        let log = Log(JSON: existingLog.toJSON()) ?? Log()
         log.name = exerciseLog.name
         log.username = user.username
         log.first = user.first

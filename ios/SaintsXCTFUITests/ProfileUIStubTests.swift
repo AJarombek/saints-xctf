@@ -16,7 +16,7 @@ class ProfileUIStubTests: XCTestCase {
 
     override func setUpWithError() throws {
         try apiStubs.start()
-        app.launchArguments += ["UI_STUB_TESTING"]
+        app.launchArguments += Stubs.launchArguments
         continueAfterFailure = false
     }
 
@@ -26,7 +26,7 @@ class ProfileUIStubTests: XCTestCase {
 
     func testShowsCalendarDataMondayWeekstart() throws {
         openProfile(userData: UserStubs().andyData)
-        app.otherElements["monthlyCalendar"].tap()
+        app.buttons["Monthly Calendar"].tap()
 
         XCTAssert(element(label: "Total of week 1", value: "7.28 miles").waitForExistence(timeout: slowTimeout))
         XCTAssert(app.staticTexts["MON"].frame.minX < app.staticTexts["SUN"].frame.minX)
@@ -47,7 +47,7 @@ class ProfileUIStubTests: XCTestCase {
 
     func testShowsCalendarDataSundayWeekstart() throws {
         openProfile(userData: UserStubs().andySundayWeekStartData)
-        app.otherElements["monthlyCalendar"].tap()
+        app.buttons["Monthly Calendar"].tap()
 
         XCTAssert(element(label: "Total of week 1", value: "7.28 miles").waitForExistence(timeout: slowTimeout))
         XCTAssert(app.staticTexts["SUN"].frame.minX < app.staticTexts["MON"].frame.minX)
@@ -55,7 +55,7 @@ class ProfileUIStubTests: XCTestCase {
 
     func testShowsWeeklyGraph() throws {
         openProfile(userData: UserStubs().andyData)
-        app.otherElements["weeklyGraph"].tap()
+        app.buttons["Weekly Graph"].tap()
 
         let weeks = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Week of '"))
         let firstWeek = weeks.matching(NSPredicate(format: "value == '7.3 miles'")).firstMatch

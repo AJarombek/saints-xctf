@@ -172,6 +172,85 @@ resource "aws_iam_role_policy" "github_images" {
   })
 }
 
+#--------------------------------------------------
+# Boundary for the roles that deployments manage
+#--------------------------------------------------
+
+# The most that an application role can do.  It covers what the roles in the ecs, database-client-ecs and
+# database-deployment stacks use, so add to it by hand before one of them needs more.
+resource "aws_iam_policy" "application_boundary" {
+  name        = "saints-xctf-github-application-boundary"
+  description = "Permissions boundary for the application roles that GitHub Actions deploys"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      # ECS task execution roles: the same access as the AmazonECSTaskExecutionRolePolicy managed policy.
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetAuthorizationToken",
+          "ecr:GetDownloadUrlForLayer",
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+        ]
+        Resource = "*"
+      },
+      # The API and the database deployment task.
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = "arn:aws:secretsmanager:us-east-1:${local.account_id}:secret:saints-xctf-rds-prod-secret-*"
+      },
+      # The API.
+      {
+        Effect   = "Allow"
+        Action   = "rds:DescribeDBInstances"
+        Resource = "arn:aws:rds:us-east-1:${local.account_id}:db:saints-xctf-mysql-database-prod"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "lambda:InvokeFunction"
+        Resource = "arn:aws:lambda:us-east-1:${local.account_id}:function:SaintsXCTF*EmailPROD"
+      },
+      # The role that deploys SQL scripts from the saints-xctf-database repository.
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject"]
+        Resource = "arn:aws:s3:::saints-xctf-database-deployments/prod/*"
+      },
+      {
+        Effect = "Allow"
+        Action = ["ecs:DescribeTasks", "ecs:RunTask"]
+        Resource = [
+          "arn:aws:ecs:us-east-1:${local.account_id}:task/saints-xctf-database-deployment/*",
+          "arn:aws:ecs:us-east-1:${local.account_id}:task-definition/saints-xctf-database-deployment:*"
+        ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = "iam:PassRole"
+        Resource = "arn:aws:iam::${local.account_id}:role/saints-xctf-database-deployment-task-execution-role"
+        Condition = {
+          StringEquals = { "iam:PassedToService" = "ecs-tasks.amazonaws.com" }
+        }
+      },
+      {
+        Effect   = "Allow"
+        Action   = "logs:GetLogEvents"
+        Resource = "arn:aws:logs:us-east-1:${local.account_id}:log-group:/ecs/saints-xctf-database-deployment:log-stream:*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ec2:DescribeSecurityGroups", "ec2:DescribeSubnets"]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
 #------------------------------------
 # Role for deployments with Terraform
 #------------------------------------
@@ -250,16 +329,18 @@ resource "aws_iam_policy" "terraform_services" {
           "iam:UntagPolicy",
           "iam:AttachRolePolicy",
           "iam:DetachRolePolicy",
+          "iam:PutRolePermissionsBoundary",
           "iam:CreateServiceLinkedRole"
         ]
         Resource = [
           "arn:aws:iam::${local.account_id}:role/saints*",
-          "arn:aws:iam::${local.account_id}:role/ecs*",
+          "arn:aws:iam::${local.account_id}:role/ecsSaintsXCTF*",
+          "arn:aws:iam::${local.account_id}:role/ecsDatabaseClient*",
           "arn:aws:iam::${local.account_id}:policy/saints*",
           "arn:aws:iam::${local.account_id}:role/aws-service-role/*"
         ]
       },
-      # These roles and policies are only changed by hand.
+      # These roles and policies, which include the boundary, are only changed by hand.
       {
         Effect = "Deny"
         NotAction = [
@@ -326,3 +407,36 @@ resource "aws_iam_role_policy_attachment" "github_terraform_services" {
   policy_arn = aws_iam_policy.terraform_services.arn
 }
 
+# Require the boundary on each role that a deployment creates or adds permissions to.  Apply this after the application
+# roles have the boundary (see README.md).  Detaching a policy doesn't need the boundary, so that a stack that was
+# deployed without it can still be destroyed.
+resource "aws_iam_role_policy" "require_application_boundary" {
+  name = "require-application-boundary"
+  role = aws_iam_role.github_terraform.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Deny"
+        Action = [
+          "iam:AttachRolePolicy",
+          "iam:CreateRole",
+          "iam:PutRolePermissionsBoundary",
+          "iam:PutRolePolicy"
+        ]
+        Resource = "*"
+        Condition = {
+          StringNotEquals = {
+            "iam:PermissionsBoundary" = aws_iam_policy.application_boundary.arn
+          }
+        }
+      },
+      {
+        Effect   = "Deny"
+        Action   = "iam:DeleteRolePermissionsBoundary"
+        Resource = "*"
+      }
+    ]
+  })
+}

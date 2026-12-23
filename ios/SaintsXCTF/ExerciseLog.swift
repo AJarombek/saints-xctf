@@ -20,6 +20,27 @@ class ExerciseLog: ObservableObject {
     @Published var feel = 6.0
     @Published var description = ""
 
+    init() {}
+
+    /**
+     Fill in the form with an existing log
+     */
+    init(_ log: Log) {
+        id = log.log_id
+        name = log.name ?? ""
+        location = log.location ?? ""
+        date = log.day.flatMap { ExerciseLog.dayFormatter.date(from: Dates.string(day: $0)) } ?? Date()
+        exerciseType = log.type.flatMap(ExerciseType.init) ?? .run
+        distance = log.distance.map { String($0) } ?? ""
+        metric = log.metric.flatMap(Metric.init) ?? .miles
+        time = log.time ?? ""
+        feel = Double(log.feel ?? 6)
+        description = log.log_description ?? ""
+    }
+
+    // The date picker shows days in the time zone of the user
+    private static let dayFormatter = Dates.formatter("yyyy-MM-dd", timeZone: .current)
+
     func reset() {
         name = ""
         location = ""

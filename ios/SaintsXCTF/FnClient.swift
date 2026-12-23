@@ -17,7 +17,7 @@ class FnClient {
     private static var fnBaseUrl: String {
         switch NetworkEnvironment().environment {
         case .localUITestStub:
-            return "http://localhost:9082"
+            return "http://localhost:\(NetworkEnvironment.stubPort + 2)"
         case .local:
             return "http://localhost:5002"
         case .localEmail, .development:

@@ -6,6 +6,7 @@
 //  Copyright © 2017 Andy Jarombek. All rights reserved.
 //
 
+import SwiftUI
 import UIKit
 import os.log
 
@@ -163,19 +164,8 @@ class MemberViewController: UITableViewController, UIGestureRecognizerDelegate {
 
             os_log("Load Users Profile: %@", log: logTag, type: .debug, username)
 
-            APIClient.userGetRequest(withUsername: username, fromController: self) {
-                (user) -> Void in
-
-                let profileViewController =
-                    self.storyboard?.instantiateViewController(
-                        withIdentifier:
-                            "profileViewController") as! ProfileViewController
-
-                // Pass the user to the profile view controller
-                profileViewController.user = user
-                profileViewController.showNavBar = true
-                self.navigationController?.pushViewController(profileViewController, animated: true)
-            }
+            let page = UIHostingController(rootView: ProfileView(username: username))
+            navigationController?.pushViewController(page, animated: true)
         }
     }
 }

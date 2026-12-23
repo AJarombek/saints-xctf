@@ -6,6 +6,7 @@
 //  Copyright © 2017 Andy Jarombek. All rights reserved.
 //
 
+import SwiftUI
 import UIKit
 import os.log
 
@@ -252,18 +253,12 @@ class GroupViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc func viewLogs(_ sender: UIView) {
         os_log("View Group Logs", log: logTag, type: .debug)
 
-        let mainViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "showLogView") as! MainViewController
+        guard let group = group else {
+            return
+        }
 
-        // Pass the parameter types and group to the main view controller
-        mainViewController.paramType = "group"
-        mainViewController.sortParam = "\(group?.id ?? 0)"
-        mainViewController.showNavBar = true
-        mainViewController.groupPassed = group ?? nil
-
-        navigationController?.pushViewController(mainViewController, animated: true)
+        let page = UIHostingController(rootView: LogFeedView(.group(group)))
+        navigationController?.pushViewController(page, animated: true)
     }
 
     /**

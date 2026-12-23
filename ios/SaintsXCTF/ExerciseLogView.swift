@@ -46,7 +46,9 @@ struct ExerciseLogView: View {
                                         if meta.isExistingLog {
                                             createLog.updateExerciseLog(
                                                 newLog: log, existingLog: existingLog.log ?? Log()
-                                            ) {}
+                                            ) {
+                                                existingLog.log = $0
+                                            }
                                         } else {
                                             createLog.createExerciseLog(exerciseLog: log) {
                                                 log.reset()

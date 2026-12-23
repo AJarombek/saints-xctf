@@ -30,6 +30,17 @@ enum StubHttpStatus: String, CaseIterable, Identifiable {
 }
 
 class Stubs {
+    /**
+     The port of the API.  The other servers use the next two ports.  Tests that run at the same time on several
+     simulators need different ports, which are set with the environment variable 'TEST_RUNNER_STUB_PORT' of xcodebuild.
+     */
+    static let port = UInt16(ProcessInfo.processInfo.environment["STUB_PORT"] ?? "") ?? 9080
+
+    /**
+     Arguments that make the app use the stubs
+     */
+    static let launchArguments = ["UI_STUB_TESTING", "-STUB_PORT", String(port)]
+
     let server = HttpServer()
     let authServer = HttpServer()
     let fnServer = HttpServer()
@@ -39,9 +50,9 @@ class Stubs {
      */
     func start() throws {
         // By default the servers have a background priority, and then requests time out when the computer is busy
-        try server.start(9080, priority: .userInitiated)
-        try authServer.start(9081, priority: .userInitiated)
-        try fnServer.start(9082, priority: .userInitiated)
+        try server.start(Stubs.port, priority: .userInitiated)
+        try authServer.start(Stubs.port + 1, priority: .userInitiated)
+        try fnServer.start(Stubs.port + 2, priority: .userInitiated)
 
         authServer.post["/token"] = { _ in .ok(.json(["result": "header.payload.signature"] as AnyObject)) }
         stubRequest(path: "/v2/users/andy", jsonData: UserStubs().andyData)

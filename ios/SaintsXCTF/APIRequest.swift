@@ -285,6 +285,7 @@ class APIRequest {
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with DELETE request.", log: APIRequest.logTag, type: .error)
                 os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
+                OperationQueue.main.addOperation { completion(false) }
                 return
             }
 

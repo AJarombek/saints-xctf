@@ -62,6 +62,7 @@ Data models can be converted to and from JSON for use in REST API calls and thro
 | `ActivationCode.swift`   | Data model for a users activation code to the application.             |
 | `GroupMember.swift`      | Data model for a member of a group (team).                             |
 | `GroupInfo.swift`        | Data model for information about a group.                              |
+| `Membership.swift`       | Data models for the teams and groups that users join.                  |
 | `Mail.swift`             | Data model representing an email.                                      |
 
 ### App Group

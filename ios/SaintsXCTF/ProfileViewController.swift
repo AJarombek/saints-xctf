@@ -130,18 +130,8 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
         nameLabel.text = "\(user?.first ?? "") \(user?.last ?? "")"
         usernameLabel.text = "@\(user?.username ?? "")"
 
-        var groupsTxt: String = ""
-        if user?.groups != nil {
-            groupsTxt = createGroupInfoText(withGroups: (user?.groups)!)
-            displayUserInfo(groupsTxt: groupsTxt)
-        } else {
-            APIClient.userGroupsGetRequest(withUsername: user!.username, fromController: self) {
-                (groupInfo) -> Void in
-
-                self.user?.groups = groupInfo
-                groupsTxt = self.createGroupInfoText(withGroups: groupInfo)
-                self.displayUserInfo(groupsTxt: groupsTxt)
-            }
+        if let groups = user?.groups {
+            displayUserInfo(groupsTxt: createGroupInfoText(withGroups: groups))
         }
     }
 
@@ -212,11 +202,13 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
             let url = URL(string: "\(UassetClient.baseUrl)/profile/\(username)/\(profilePictureName)")
 
             DispatchQueue.global().async {
-                let data = try? Data(contentsOf: url!)
+                // Without a connection, the default picture stays
+                guard let url = url, let data = try? Data(contentsOf: url), let picture = UIImage(data: data) else {
+                    return
+                }
 
                 DispatchQueue.main.async {
-                    // Display the profile picture image
-                    self.profilePictureView.image = UIImage(data: data!)
+                    self.profilePictureView.image = picture
                 }
             }
         }
@@ -229,6 +221,14 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
      */
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+
+        // The groups aren't loaded yet, or the user changed them
+        if user?.groups == nil {
+            APIClient.userGroupsGetRequest(withUsername: user!.username, fromController: self) { groups in
+                self.user?.groups = groups
+                self.displayUserInfo(groupsTxt: self.createGroupInfoText(withGroups: groups))
+            }
+        }
 
         // Hide the navigation bar on view appearing
         if !showNavBar {

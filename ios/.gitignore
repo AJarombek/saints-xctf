@@ -2,9 +2,7 @@
 .idea
 /.build
 /Packages
-/*.xcodeproj
+xcuserdata/
 /Pods
-SaintsXCTF.xcworkspace/xcshareddata/
-SaintsXCTF.xcodeproj/project.pbxproj
 
 SaintsXCTF/Credentials.swift

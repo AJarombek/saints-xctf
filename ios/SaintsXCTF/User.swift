@@ -31,7 +31,7 @@ class User: NSObject, Mappable, NSSecureCoding {
     var user_description: String?
     var activation_code: String?
     var member_since: Date!
-    var class_year: String?
+    var class_year: Int?
     var location: String?
     var favorite_event: String?
     var forgot_password: [String]?
@@ -67,7 +67,9 @@ class User: NSObject, Mappable, NSSecureCoding {
         user_description = aDecoder.decodeObject(of: NSString.self, forKey: "description") as String?
         activation_code = aDecoder.decodeObject(of: NSString.self, forKey: "activation_code") as String?
         member_since = aDecoder.decodeObject(of: NSDate.self, forKey: "member_since") as Date?
-        class_year = aDecoder.decodeObject(of: NSString.self, forKey: "class_year") as String?
+        // Older versions of the app saved the class year as a string
+        let savedClassYear = aDecoder.decodeObject(of: [NSNumber.self, NSString.self], forKey: "class_year")
+        class_year = (savedClassYear as? NSNumber)?.intValue ?? (savedClassYear as? String).flatMap { Int($0) }
         location = aDecoder.decodeObject(of: NSString.self, forKey: "location") as String?
         favorite_event = aDecoder.decodeObject(of: NSString.self, forKey: "favorite_event") as String?
         forgot_password = aDecoder.decodeArrayOfObjects(ofClass: NSString.self, forKey: "forgot_password") as [String]?
@@ -114,7 +116,7 @@ class User: NSObject, Mappable, NSSecureCoding {
         aCoder.encode(user_description, forKey: "description")
         aCoder.encode(activation_code, forKey: "activation_code")
         aCoder.encode(member_since, forKey: "member_since")
-        aCoder.encode(class_year, forKey: "class_year")
+        aCoder.encode(class_year.map { NSNumber(value: $0) }, forKey: "class_year")
         aCoder.encode(location, forKey: "location")
         aCoder.encode(favorite_event, forKey: "favorite_event")
         aCoder.encode(forgot_password, forKey: "forgot_password")

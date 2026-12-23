@@ -6,6 +6,7 @@
 //  Copyright © 2017 Andy Jarombek. All rights reserved.
 //
 
+import SwiftUI
 import UIKit
 import os.log
 
@@ -222,6 +223,16 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
+        // The user can have changed on the edit profile pages
+        if !editView.isHidden {
+            user = SignedInUser.user
+            nameLabel.text = "\(user?.first ?? "") \(user?.last ?? "")"
+
+            if let groups = user?.groups {
+                displayUserInfo(groupsTxt: createGroupInfoText(withGroups: groups))
+            }
+        }
+
         // The groups aren't loaded yet, or the user changed them
         if user?.groups == nil {
             APIClient.userGroupsGetRequest(withUsername: user!.username, fromController: self) { groups in
@@ -378,15 +389,7 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc func editProfile(_ sender: UIView) {
         os_log("Editing Profile", log: logTag, type: .debug)
 
-        let editProfileViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "editProfileViewController") as! EditProfileViewController
-
-        // Pass the user to the edit profile view
-        editProfileViewController.user = user ?? User()
-
-        navigationController?.pushViewController(editProfileViewController, animated: true)
+        navigationController?.pushViewController(UIHostingController(rootView: EditProfileView()), animated: true)
     }
 
     /**
@@ -410,11 +413,7 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc func fileReport(_ sender: UIView) {
         os_log("Filing Report", log: logTag, type: .debug)
 
-        let reportViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "reportViewController") as! ReportViewController
-        navigationController?.pushViewController(reportViewController, animated: true)
+        navigationController?.pushViewController(UIHostingController(rootView: ReportView()), animated: true)
     }
 
     /**

@@ -66,8 +66,8 @@ class PickGroupUIStubTests: XCTestCase {
         row("Alumni").tap()
         row("Men's Cross Country").tap()
         row("Friends").tap()
-        XCTAssert(row("Friends").staticTexts["Joining"].exists)
-        XCTAssert(row("Alumni").staticTexts["Leaving"].exists)
+        XCTAssertEqual(row("Friends").value as? String, "Joining")
+        XCTAssertEqual(row("Alumni").value as? String, "Leaving")
         app.buttons["Save"].tap()
 
         XCTAssert(app.navigationBars["Edit Profile"].waitForExistence(timeout: 5))
@@ -83,7 +83,7 @@ class PickGroupUIStubTests: XCTestCase {
         stubSave(response: .ok(.json(["updated": true] as AnyObject)))
         openGroups()
         row("SaintsXCTF").tap()
-        XCTAssert(row("Alumni").staticTexts["Leaving"].exists)
+        XCTAssertEqual(row("Alumni").value as? String, "Leaving")
 
         // A group needs its team
         row("Alumni").tap()
@@ -115,7 +115,7 @@ class PickGroupUIStubTests: XCTestCase {
     }
 
     private func row(_ name: String) -> XCUIElement {
-        return app.cells.containing(.staticText, identifier: name).firstMatch
+        return app.buttons[name]
     }
 
     private func openGroups() {
@@ -126,6 +126,8 @@ class PickGroupUIStubTests: XCTestCase {
         XCTAssert(app.staticTexts["Groups"].waitForExistence(timeout: 5))
         app.staticTexts["Groups"].tap()
         XCTAssert(row("Men's Cross Country").waitForExistence(timeout: 10))
-        XCTAssert(row("Alumni").staticTexts["Member"].waitForExistence(timeout: 10))
+        let loaded = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "Member"), object: row("Alumni"))
+        wait(for: [loaded], timeout: slowTimeout)
     }
 }

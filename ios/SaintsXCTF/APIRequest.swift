@@ -62,7 +62,7 @@ class APIRequest {
             }
 
             guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse, controller: controller)
+                handleErrorCode(httpResponse: httpResponse)
                 OperationQueue.main.addOperation { onError?() }
                 return
             }
@@ -153,7 +153,7 @@ class APIRequest {
             }
 
             guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse, controller: controller)
+                handleErrorCode(httpResponse: httpResponse)
 
                 let errorBody = try? JSONSerialization.jsonObject(with: responseData) as? [String: Any]
 
@@ -221,7 +221,7 @@ class APIRequest {
             }
 
             guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse, controller: controller)
+                handleErrorCode(httpResponse: httpResponse)
 
                 OperationQueue.main.addOperation {
                     completion(nil)
@@ -289,7 +289,7 @@ class APIRequest {
             }
 
             guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse, controller: controller)
+                handleErrorCode(httpResponse: httpResponse)
 
                 OperationQueue.main.addOperation {
                     completion(false)
@@ -311,7 +311,7 @@ class APIRequest {
         task.resume()
     }
 
-    private static func handleErrorCode(httpResponse: HTTPURLResponse, controller: UIViewController?) {
+    private static func handleErrorCode(httpResponse: HTTPURLResponse) {
         os_log(
             "Request returned unexpected error code %@",
             log: APIRequest.logTag,
@@ -321,16 +321,14 @@ class APIRequest {
 
         // The API returns 403 for an invalid token, and is going to return 401 instead
         if [401, 403].contains(httpResponse.statusCode) {
-            _ = UserJWT.removeJWT()
-            _ = SignedInUser.removeUser()
-
             DispatchQueue.main.async {
-                let storyBoard: UIStoryboard = UIStoryboard(name: "Main", bundle: nil)
-                let startViewController =
-                    storyBoard.instantiateViewController(
-                        withIdentifier:
-                            "startViewController") as! StartViewController
-                controller?.present(startViewController, animated: true, completion: nil)
+                _ = UserJWT.removeJWT()
+                _ = SignedInUser.removeUser()
+
+                let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }
+                windows.first?.rootViewController =
+                    UIStoryboard(name: "Main", bundle: nil).instantiateViewController(
+                        withIdentifier: "startViewController")
             }
         }
     }

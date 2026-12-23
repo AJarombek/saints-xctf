@@ -299,7 +299,7 @@ resource "aws_iam_policy" "token-lambda-policy" {
       {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = [local.auth_secret_arn, local.database_secret_arn]
+        Resource = [local.auth_secret_arn, local.auth_public_secret_arn, local.database_secret_arn]
       },
       {
         Effect   = "Allow"

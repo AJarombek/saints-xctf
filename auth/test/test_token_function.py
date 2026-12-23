@@ -7,6 +7,7 @@ Date: 12/22/2026
 import io
 import os
 import sys
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -24,6 +25,7 @@ from test_tokens import create_key, load_function
 sys.path.append(str(Path(__file__).parent.parent / 'token'))
 
 PASSWORD = 'correct password'
+DAY = 24 * 60 * 60
 
 
 class TestTokenFunction(unittest.TestCase):
@@ -103,6 +105,56 @@ class TestTokenFunction(unittest.TestCase):
 
     def test_credentials_that_are_not_text(self) -> None:
         self.assertIsNone(self.sign_in(12345, {'a': 'b'}))
+
+    def renew(self, key=None, **claims):
+        """
+        Renew a token with the given claims, and prove that the function doesn't log it.
+        """
+        now = int(time.time())
+        claims = {'iat': now, 'exp': now + 60, 'iss': 'auth.saintsxctf.com', 'sub': 'user1', **claims}
+        token = jwt.encode(claims, key or self.key, algorithm='RS256')
+        public_key = self.key.public_key().public_bytes(
+            serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH
+        ).decode()
+        output = io.StringIO()
+
+        with patch('boto3.client'), patch.dict(os.environ, {'ENV': 'test'}), redirect_stdout(output), \
+                patch.object(self.function, 'get_jwt_private_key', return_value=self.key), \
+                patch.object(self.function, 'get_jwt_public_keys', return_value=[public_key]), \
+                patch.object(self.function, 'get_rds_credentials'), \
+                patch.object(self.function, 'create_database_session', side_effect=lambda *args: self.Session()):
+            new_token = self.function.lambda_handler({'clientId': '', 'clientSecret': '', 'token': token}, None)
+
+        self.assertNotIn(token, output.getvalue())
+
+        return new_token and jwt.decode(
+            new_token, self.key.public_key(), algorithms=['RS256'], issuer='auth.saintsxctf.com'
+        )
+
+    def test_renew(self) -> None:
+        signed_in = int(time.time()) - 6 * DAY
+        claims = self.renew(iat=signed_in)
+        self.assertEqual('user1', claims['sub'])
+        self.assertEqual(7 * DAY, claims['exp'] - claims['iat'])
+        self.assertEqual(signed_in, claims['auth_time'])
+
+        # The time of the sign in stays the same when a token is renewed again.
+        self.assertEqual(signed_in, self.renew(auth_time=signed_in)['auth_time'])
+
+    def test_renew_fails(self) -> None:
+        now = int(time.time())
+        self.assertIsNone(self.renew(exp=now - 1))
+        self.assertIsNone(self.renew(key=create_key()))
+        self.assertIsNone(self.renew(iss='example.com'))
+        self.assertIsNone(self.renew(auth_time=now - 91 * DAY))
+        self.assertIsNone(self.renew(sub='user2'), 'The user is deleted.')
+        self.assertIsNone(self.renew(sub='nobody'))
+
+    def test_renew_with_text_that_is_not_a_token(self) -> None:
+        for token in ('abc', 12345, {'a': 'b'}):
+            with patch('boto3.client'), patch.dict(os.environ, {'ENV': 'test'}), redirect_stdout(io.StringIO()), \
+                    patch.object(self.function, 'get_jwt_public_keys', return_value=['key']):
+                self.assertIsNone(self.function.lambda_handler({'token': token}, None))
 
 
 if __name__ == '__main__':

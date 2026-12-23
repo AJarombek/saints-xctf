@@ -57,7 +57,17 @@ def authenticate():
 @app.route('/token', methods=['POST'])
 def token():
     data: dict = request.get_json()
-    client_id = data.get('clientId')
+    renew_claims = None
+
+    if data.get('token'):
+        try:
+            renew_claims = jwt.decode(
+                jwt=data['token'], key=public_key, algorithms=['RS256'], issuer='auth.saintsxctf.com'
+            )
+        except jwt.InvalidTokenError:
+            return jsonify({'result': ''})
+
+    client_id = renew_claims['sub'] if renew_claims else data.get('clientId')
     client_secret = data.get('clientSecret')
 
     try:
@@ -85,7 +95,7 @@ def token():
 
     if user is None:
         jwt_token = ''
-    elif bcrypt.checkpw(client_secret.encode('utf-8')[:72], user.password.encode('utf-8')):
+    elif renew_claims or bcrypt.checkpw(client_secret.encode('utf-8')[:72], user.password.encode('utf-8')):
         iat = int(time.time())
         exp = iat + 3600
 

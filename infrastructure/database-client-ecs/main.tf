@@ -231,10 +231,16 @@ resource "aws_ecs_cluster" "database_client" {
   }
 }
 
+# The most that the role in this stack can do.  Created by hand in iam-github-terraform.
+data "aws_iam_policy" "application_boundary" {
+  name = "saints-xctf-github-application-boundary"
+}
+
 # IAM Role for ECS Task Execution
 resource "aws_iam_role" "ecs_task_execution" {
-  name               = "ecsDatabaseClientTaskExecutionRole"
-  assume_role_policy = data.aws_iam_policy_document.ecs_task_assume_role_policy.json
+  name                 = "ecsDatabaseClientTaskExecutionRole"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_task_assume_role_policy.json
+  permissions_boundary = data.aws_iam_policy.application_boundary.arn
 }
 
 data "aws_iam_policy_document" "ecs_task_assume_role_policy" {

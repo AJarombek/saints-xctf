@@ -20,6 +20,12 @@ struct UserPicture: View {
         }
     }
 
+    init(group: Group) {
+        url = group.grouppic_name.flatMap {
+            URL(string: "\(UassetClient.baseUrl)/group/\(group.group_name ?? "")/\($0)")
+        }
+    }
+
     var body: some View {
         AsyncImage(url: url) { picture in
             picture.resizable().scaledToFill()

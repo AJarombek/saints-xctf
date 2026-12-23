@@ -354,12 +354,14 @@ class APIClient {
         - groupname: a unique name for a group
         - teamname:  a unique name for the team that a group is in
         - controller: UI Controller that the API request originates from
+        - onError: Callback function which is invoked instead of `completion` if the request fails
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupGetRequest(
         withGroupname groupname: String,
         inTeam teamname: String,
         fromController controller: UIViewController?,
+        onError: (() -> Void)? = nil,
         completion: @escaping (Group) -> Void
     ) {
 
@@ -370,7 +372,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
             (json) -> Void in
 
             do {
@@ -389,10 +391,12 @@ class APIClient {
                         }
                     } else {
                         os_log("Group Conversion Failed.", log: APIClient.logTag, type: .error)
+                        OperationQueue.main.addOperation { onError?() }
                     }
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
+                OperationQueue.main.addOperation { onError?() }
             }
         }
     }
@@ -446,12 +450,14 @@ class APIClient {
         - groupname: a unique name for a group
         - teamname:  a unique name for the team that a group is in
         - controller: UI Controller that the API request originates from
+        - onError: Callback function which is invoked instead of `completion` if the request fails
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupMembersGetRequest(
         withGroupname groupname: String,
         inTeam teamname: String,
         fromController controller: UIViewController?,
+        onError: (() -> Void)? = nil,
         completion: @escaping ([GroupMember]?) -> Void
     ) {
 
@@ -461,7 +467,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
             (json) -> Void in
 
             do {
@@ -504,12 +510,14 @@ class APIClient {
         - groupname: a unique name for a group
         - teamname:  a unique name for the team that a group is in
         - controller: UI Controller that the API request originates from
+        - onError: Callback function which is invoked instead of `completion` if the request fails
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupLeaderboardGetRequest(
         withGroupId groupId: Int,
         inInterval interval: String?,
         fromController controller: UIViewController?,
+        onError: (() -> Void)? = nil,
         completion: @escaping ([LeaderboardItem]?) -> Void
     ) {
         let intervalString: String = (interval != nil) ? "/\(interval ?? "")" : ""
@@ -519,7 +527,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
             (json) -> Void in
 
             do {

@@ -7,10 +7,10 @@ use_frameworks!
 
 # The main iOS application
 target 'SaintsXCTF' do
-  pod 'ObjectMapper', '~> 3.5.1'
-  pod 'PopupDialog', '~> 1.1.0'
+  pod 'ObjectMapper', '~> 4.4.2'
+  pod 'PopupDialog', '~> 1.1.1'
   pod 'DGCharts', '~> 5.1.0'
-  pod 'IQKeyboardManagerSwift', '~> 6.4.2'
+  pod 'IQKeyboardManagerSwift/IQKeyboardToolbarManager', '~> 8.0.3'
 
   # Unit tests for the iOS application
   target 'SaintsXCTFTests' do
@@ -20,7 +20,6 @@ target 'SaintsXCTF' do
   # UI tests for the iOS application
   target 'SaintsXCTFUITests' do
     pod 'Swifter', '~> 1.5.0'
-    pod 'OHHTTPStubs/Swift', '~> 9.1.0'
   end
 end
 

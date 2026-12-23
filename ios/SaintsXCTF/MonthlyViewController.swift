@@ -423,7 +423,7 @@ class MonthlyViewController: UIViewController {
         
         // First set up the date formatter for the month and year label
         let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "MMMM YYYY"
+        dateFormatter.dateFormat = "MMMM yyyy"
         dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
 
         let title = dateFormatter.string(from: startMonth)

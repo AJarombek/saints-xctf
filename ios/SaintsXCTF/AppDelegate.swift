@@ -8,6 +8,7 @@
 
 import UIKit
 import IQKeyboardManagerSwift
+import IQKeyboardToolbarManager
 
 /**
  The app delegate executes when the application launches.  This class provides lifecycle hooks
@@ -30,8 +31,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
      - returns: always true
      */
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        IQKeyboardManager.shared.enable = true
-        IQKeyboardManager.shared.enableAutoToolbar = true
+        IQKeyboardManager.shared.isEnabled = true
+        IQKeyboardToolbarManager.shared.isEnabled = true
         
         // Set the color of the status bar for the app
         UINavigationBar.appearance().clipsToBounds = true

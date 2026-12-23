@@ -52,6 +52,12 @@ class SignUpViewController: UIViewController {
         email.standardStyle()
         firstName.standardStyle()
         
+        // iOS offers a strong password in these fields, which UI tests can't type over
+        if NetworkEnvironment().environment == .localUITestStub {
+            password.textContentType = .oneTimeCode
+            confirmPassword.textContentType = .oneTimeCode
+        }
+        
         submitButton.setTitleColor(UIColor(0x990000), for: .normal)
         cancelButton.setTitleColor(UIColor(0xAAAAAA), for: .normal)
         

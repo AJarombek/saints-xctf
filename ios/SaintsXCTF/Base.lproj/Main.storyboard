@@ -550,7 +550,7 @@
         <!--Signed Up View Controller-->
         <scene sceneID="vOU-V0-YCK">
             <objects>
-                <viewController id="Pcm-5S-JhI" customClass="SignedUpViewController" customModule="SaintsXCTF" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="signedUpViewController" id="Pcm-5S-JhI" customClass="SignedUpViewController" customModule="SaintsXCTF" customModuleProvider="target" sceneMemberID="viewController">
                     <layoutGuides>
                         <viewControllerLayoutGuide type="top" id="cSb-oQ-51g"/>
                         <viewControllerLayoutGuide type="bottom" id="n9L-76-SlY"/>
@@ -584,7 +584,6 @@
                                 </constraints>
                                 <state key="normal" title="Log In"/>
                                 <connections>
-                                    <action selector="signUpUser:" destination="adv-TS-dIo" eventType="touchUpInside" id="6Un-Ru-Xme"/>
                                     <segue destination="BYZ-38-t0r" kind="show" id="C9T-CB-l2F"/>
                                 </connections>
                             </button>

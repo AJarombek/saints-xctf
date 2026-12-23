@@ -29,6 +29,8 @@ Files
 +---------------------------------+-------------------------------------------------------------------------------------+
 | ``testRangeViewRoute.py``       | Unit tests for ``/api/src/route/rangeViewRoute.py``.                                |
 +---------------------------------+-------------------------------------------------------------------------------------+
+| ``testSessionRoute.py``         | Unit tests for ``/api/src/route/sessionRoute.py``.                                  |
++---------------------------------+-------------------------------------------------------------------------------------+
 | ``testUpdateTarget.py``         | Tests which prove that PUT requests only update the record in their URL.            |
 +---------------------------------+-------------------------------------------------------------------------------------+
 | ``testUserRoute.py``            | Unit tests for ``/api/src/route/userRoute.py``.                                     |

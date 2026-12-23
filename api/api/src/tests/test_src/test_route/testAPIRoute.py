@@ -71,6 +71,7 @@ class TestApiRoute(TestSuite):
         self.assertEqual(response_json.get("log"), "/v2/logs/links")
         self.assertEqual(response_json.get("notification"), "/v2/notifications/links")
         self.assertEqual(response_json.get("range_view"), "/v2/range_view/links")
+        self.assertEqual(response_json.get("session"), "/v2/session/links")
         self.assertEqual(response_json.get("team"), "/v2/teams/links")
         self.assertEqual(response_json.get("user"), "/v2/users/links")
 

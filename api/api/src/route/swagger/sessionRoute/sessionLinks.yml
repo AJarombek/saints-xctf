@@ -1,0 +1,9 @@
+Links to all the endpoints in the API associated with sessions.
+---
+produces:
+  - application/json
+tags:
+  - Session
+responses:
+  200:
+    description: Links to all session API endpoints.

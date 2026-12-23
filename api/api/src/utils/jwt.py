@@ -17,6 +17,14 @@ def get_claims(request: Request) -> dict:
     """
     authorization_header: str = request.headers.get("Authorization")
     token = authorization_header.replace("Bearer ", "")
+    return get_token_claims(token)
+
+
+def get_token_claims(token: str) -> dict:
+    """
+    Get the claims from a JWT payload, without verifying them.
+    :param token: The JWT.
+    """
     # JWTs use the URL-safe base64 alphabet, which has "-" and "_" in place of "+" and "/".
     jwt_claims = base64.urlsafe_b64decode(token.split(".")[1] + "==")
     return json.loads(jwt_claims)

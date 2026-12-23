@@ -1,0 +1,7 @@
+Route to sign out.
+---
+tags:
+  - Session
+responses:
+  204:
+    description: The session cookie is removed.

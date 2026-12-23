@@ -17,6 +17,7 @@ from commands import test
 from config import config
 from database import db
 from utils.db import get_connection_url
+from utils.sessions import use_session_cookie
 from route.activationCodeRoute import activation_code_route
 from route.apiRoute import api_route
 from route.userRoute import user_route
@@ -28,6 +29,7 @@ from route.groupRoute import group_route
 from route.commentRoute import comment_route
 from route.rangeViewRoute import range_view_route
 from route.notificationRoute import notification_route
+from route.sessionRoute import session_route
 from route.teamRoute import team_route
 from route.typeRoute import type_route
 
@@ -51,6 +53,7 @@ def create_app(config_name) -> Flask:
     application.register_blueprint(comment_route)
     application.register_blueprint(range_view_route)
     application.register_blueprint(notification_route)
+    application.register_blueprint(session_route)
     application.register_blueprint(team_route)
     application.register_blueprint(type_route)
 
@@ -67,6 +70,8 @@ def create_app(config_name) -> Flask:
     file_handler.setLevel(logging.DEBUG)
     file_handler.setFormatter(formatter)
     root_logger.addHandler(file_handler)
+
+    application.before_request(use_session_cookie)
 
     db.init_app(application)
     flask_bcrypt.init_app(application)

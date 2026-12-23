@@ -15,12 +15,17 @@ import os.log
  */
 class APIRequest {
 
+    private enum RequestError: Error {
+        // There is no response, for example without a connection
+        case noResponse
+        // The status code of the response is an error.  It has the body of the response.
+        case refused(Data)
+    }
+
     private static let logTag = OSLog(subsystem: "SaintsXCTF.APIClient.APIRequest", category: "APIRequest")
 
-    private static let session: URLSession = {
-        let config = URLSessionConfiguration.default
-        return URLSession(configuration: config)
-    }()
+    // Unit tests replace the session with one that has a fake API
+    static var session = URLSession(configuration: .default)
 
     /**
      Handle HTTP GET Requests to the API.  Fetching data is an asynchronous process, so the
@@ -37,54 +42,16 @@ class APIRequest {
         onError: (() -> Void)? = nil,
         completion: @escaping (String) -> Void
     ) {
-        os_log("GET request url %@", log: APIRequest.logTag, type: .debug, url.path)
-
-        var urlRequest = URLRequest(url: url)
-
-        // add the credentials and accept type to the url request
-        urlRequest.addValue("application/json", forHTTPHeaderField: "Accept")
-
-        if (authRequired) {
-            urlRequest.addValue(authToken, forHTTPHeaderField: "Authorization")
-        }
-
-        let task = session.dataTask(with: urlRequest) {
-            (data, response, error) -> Void in
-
-            // Check for any errors
-            guard let httpResponse = response as? HTTPURLResponse, error == nil else {
-                os_log("Error with GET request.", log: APIRequest.logTag, type: .error)
-                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
-                OperationQueue.main.addOperation { onError?() }
-                return
-            }
-
-            guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse)
-                OperationQueue.main.addOperation { onError?() }
-                return
-            }
-
-            // Check the response data
-            guard let responseData = data else {
-                os_log("Error, did not receive data.", log: APIRequest.logTag, type: .error)
-                return
-            }
-
-            let jsonString: String? = String(data: responseData, encoding: String.Encoding.utf8)
-
-            guard let json = jsonString else {
-
-                os_log("Error, Map Conversion Failed.", log: APIRequest.logTag, type: .error)
-                return
-
-            }
-
-            OperationQueue.main.addOperation {
-                completion(json)
+        send("GET", url, authToken: authRequired ? authToken : nil) { result in
+            switch result {
+            case .success(let data):
+                if let json = text(data) {
+                    completion(json)
+                }
+            case .failure:
+                onError?()
             }
         }
-        task.resume()
     }
 
     /**
@@ -103,69 +70,20 @@ class APIRequest {
         onError: ((String?) -> Void)? = nil,
         completion: @escaping (String?) -> Void
     ) {
-        os_log("POST request url %@", log: APIRequest.logTag, type: .debug, url.path)
-
-        var urlrequest = URLRequest(url: url)
-        urlrequest.httpMethod = "POST"
-
-        // Get the data for the httpbody from the JSON
-        let body: Data = json.data(using: .utf8)!
-        urlrequest.httpBody = body
-
-        // add the credentials and accept type to the url request
-        urlrequest.addValue("application/json", forHTTPHeaderField: "Accept")
-        urlrequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        if (authRequired) {
-            urlrequest.addValue(authToken, forHTTPHeaderField: "Authorization")
-        }
-
-        let task = session.dataTask(with: urlrequest) {
-            (data, response, error) -> Void in
-
-            // Check for any errors
-            guard let httpResponse = response as? HTTPURLResponse, error == nil else {
-                os_log("Error with POST request.", log: APIRequest.logTag, type: .error)
-                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
+        send("POST", url, json: json, authToken: authRequired ? authToken : nil) { result in
+            switch result {
+            case .success(let data):
+                if let json = text(data) {
+                    completion(json)
                 }
-
-                return
-            }
-
-            // Check the response data
-            guard let responseData = data else {
-                os_log("Error, did not receive data.", log: APIRequest.logTag, type: .error)
-                return
-            }
-
-            let jsonString: String? = String(data: responseData, encoding: String.Encoding.utf8)
-
-            guard let json = jsonString else {
-                os_log("Error, Map Conversion Failed.", log: APIRequest.logTag, type: .error)
-                return
-            }
-
-            guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse)
-
-                let errorBody = try? JSONSerialization.jsonObject(with: responseData) as? [String: Any]
-
-                OperationQueue.main.addOperation {
-                    onError?(errorBody?["error"] as? String)
-                    completion(nil)
-                }
-
-                return
-            }
-
-            OperationQueue.main.addOperation {
-                completion(json)
+            case .failure(.noResponse):
+                completion(nil)
+            case .failure(.refused(let data)):
+                let errorBody = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                onError?(errorBody?["error"] as? String)
+                completion(nil)
             }
         }
-        task.resume()
     }
 
     /**
@@ -182,68 +100,16 @@ class APIRequest {
         authToken: String = "Bearer \(UserJWT.jwt)",
         completion: @escaping (String?) -> Void
     ) {
-        os_log("PUT request url %@", log: APIRequest.logTag, type: .debug, url.path)
-
-        var urlrequest = URLRequest(url: url)
-        urlrequest.httpMethod = "PUT"
-
-        // Get the data for the httpbody from the JSON
-        let body: Data = json.data(using: .utf8)!
-        urlrequest.httpBody = body
-
-        // add the credentials and accept type to the url request
-        urlrequest.addValue("application/json", forHTTPHeaderField: "Accept")
-        urlrequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        if (authRequired) {
-            urlrequest.addValue(authToken, forHTTPHeaderField: "Authorization")
-        }
-
-        let task = session.dataTask(with: urlrequest) {
-            (data, response, error) -> Void in
-
-            // Check for any errors
-            guard let httpResponse = response as? HTTPURLResponse, error == nil else {
-                os_log("Error with PUT request.", log: APIRequest.logTag, type: .error)
-                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
+        send("PUT", url, json: json, authToken: authRequired ? authToken : nil) { result in
+            switch result {
+            case .success(let data):
+                if let json = text(data) {
+                    completion(json)
                 }
-
-                return
-            }
-
-            guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse)
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-
-                return
-            }
-
-            // Check the response data
-            guard let responseData = data else {
-                os_log("Error, did not receive data.", log: APIRequest.logTag, type: .error)
-                return
-            }
-
-            let jsonString: String? = String(data: responseData, encoding: String.Encoding.utf8)
-
-            guard let json = jsonString else {
-
-                os_log("Error, Map Conversion Failed.", log: APIRequest.logTag, type: .error)
-                return
-
-            }
-
-            OperationQueue.main.addOperation {
-                completion(json)
+            case .failure:
+                completion(nil)
             }
         }
-        task.resume()
     }
 
     /**
@@ -258,50 +124,84 @@ class APIRequest {
         authToken: String = "Bearer \(UserJWT.jwt)",
         completion: @escaping (Bool) -> Void
     ) {
-        os_log("DELETE request url %@", log: APIRequest.logTag, type: .debug, url.path)
+        send("DELETE", url, authToken: authRequired ? authToken : nil) { result in
+            switch result {
+            case .success:
+                completion(true)
+            case .failure:
+                completion(false)
+            }
+        }
+    }
 
-        var urlrequest = URLRequest(url: url)
-        urlrequest.httpMethod = "DELETE"
+    /**
+     Send an HTTP request to the API
+     - parameters:
+     - method: the HTTP method
+     - url: the HTTP API URL to invoke
+     - json: JSON to use as the HTTP request body
+     - authToken: the value of the Authorization header, or `nil` to send the request without it
+     - completion: Callback function which is invoked on the main thread with the body of the response
+     */
+    private static func send(
+        _ method: String,
+        _ url: URL,
+        json: String? = nil,
+        authToken: String?,
+        completion: @escaping (Result<Data, RequestError>) -> Void
+    ) {
+        os_log("%{public}@ request url %@", log: APIRequest.logTag, type: .debug, method, url.path)
 
-        // add the credentials and accept type to the url request
-        urlrequest.addValue("application/json", forHTTPHeaderField: "Accept")
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = method
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Accept")
 
-        if (authRequired) {
-            urlrequest.addValue(authToken, forHTTPHeaderField: "Authorization")
+        if let json {
+            urlRequest.httpBody = Data(json.utf8)
+            urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
-        let task = session.dataTask(with: urlrequest) {
-            (data, response, error) -> Void in
+        if let authToken {
+            urlRequest.addValue(authToken, forHTTPHeaderField: "Authorization")
+        }
 
-            // Check for any errors
-            guard let httpResponse = response as? HTTPURLResponse, error == nil else {
-                os_log("Error with DELETE request.", log: APIRequest.logTag, type: .error)
-                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
-                OperationQueue.main.addOperation { completion(false) }
-                return
-            }
+        let task = session.dataTask(with: urlRequest) { (data, response, error) in
+            let result: Result<Data, RequestError>
 
-            guard 200..<300 ~= httpResponse.statusCode else {
-                handleErrorCode(httpResponse: httpResponse)
-
-                OperationQueue.main.addOperation {
-                    completion(false)
+            if let httpResponse = response as? HTTPURLResponse, let data, error == nil {
+                if 200..<300 ~= httpResponse.statusCode {
+                    result = .success(data)
+                } else {
+                    handleErrorCode(httpResponse: httpResponse)
+                    result = .failure(.refused(data))
                 }
-
-                return
+            } else {
+                os_log("Error with %{public}@ request.", log: APIRequest.logTag, type: .error, method)
+                os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
+                result = .failure(.noResponse)
             }
-
-            guard let _ = data else {
-                os_log("Error, Delete Request failed", log: APIRequest.logTag, type: .error)
-                return
-            }
-            os_log("Delete Request Successful!", log: APIRequest.logTag, type: .debug)
 
             OperationQueue.main.addOperation {
-                completion(true)
+                completion(result)
             }
         }
         task.resume()
+    }
+
+    /**
+     Read the body of a response as text
+     - parameters:
+     - data: the body of the response
+     - returns: the text, or `nil` if the body isn't text
+     */
+    private static func text(_ data: Data) -> String? {
+        let text = String(data: data, encoding: .utf8)
+
+        if text == nil {
+            os_log("Error, the response is not text.", log: APIRequest.logTag, type: .error)
+        }
+
+        return text
     }
 
     private static func handleErrorCode(httpResponse: HTTPURLResponse) {

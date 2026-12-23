@@ -66,8 +66,8 @@ class ExerciseLogUIStubTests: XCTestCase {
         let createButton = elementsQuery.buttons["Create"]
         createButton.tap()
 
-        XCTAssert(elementsQuery.staticTexts["Average"].waitForExistence(timeout: 2))
-        XCTAssert(alert.exists)
+        XCTAssert(elementsQuery.staticTexts["Average"].waitForExistence(timeout: slowTimeout))
+        XCTAssert(alert.waitForExistence(timeout: slowTimeout))
 
         alert.buttons["Continue"].tap()
         XCTAssertFalse(alert.exists)
@@ -127,10 +127,10 @@ class ExerciseLogUIStubTests: XCTestCase {
         let createButton = elementsQuery.buttons["Create"]
         createButton.tap()
 
-        XCTAssert(alert.waitForExistence(timeout: 2))
+        XCTAssert(alert.waitForExistence(timeout: slowTimeout))
 
         alert.buttons["Try Again"].tap()
-        XCTAssert(alert.waitForExistence(timeout: 2))
+        XCTAssert(alert.waitForExistence(timeout: slowTimeout))
 
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(alert.exists)

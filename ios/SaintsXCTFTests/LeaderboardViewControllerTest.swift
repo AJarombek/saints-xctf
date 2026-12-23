@@ -16,7 +16,7 @@ import XCTest
  - XCTestCase: class used for defining test cases
  */
 class LeaderboardViewControllerTest: XCTestCase {
-    
+
     var sut: LeaderboardViewController!
 
     /**
@@ -24,7 +24,8 @@ class LeaderboardViewControllerTest: XCTestCase {
      */
     override func setUp() {
         super.setUp()
-        sut = UIStoryboard(name: "Main", bundle: nil)
+        sut =
+            UIStoryboard(name: "Main", bundle: nil)
             .instantiateViewController(withIdentifier: "leaderboardViewController") as? LeaderboardViewController
     }
 
@@ -44,7 +45,7 @@ class LeaderboardViewControllerTest: XCTestCase {
         let resultArray = sut.sortLeaderboardByMileage(leaderArray: leaderArray)
         XCTAssertEqual(resultArray, [[]])
     }
-    
+
     /**
      Unit test for sortLeaderboardByMileage() when the input array is populated with
      athletes and distances exercised.
@@ -54,20 +55,20 @@ class LeaderboardViewControllerTest: XCTestCase {
             ["Andy Jarombek", "12.31"],
             ["Joseph Smith", "50.01"],
             ["Ben Fishbein", "43.2"],
-            ["Thomas Caulfield", "50"]
+            ["Thomas Caulfield", "50"],
         ]
-        
+
         let expectedResult: [[String]] = [
             ["Joseph Smith", "50.01"],
             ["Thomas Caulfield", "50"],
             ["Ben Fishbein", "43.2"],
-            ["Andy Jarombek", "12.31"]
+            ["Andy Jarombek", "12.31"],
         ]
-        
+
         let resultArray = sut.sortLeaderboardByMileage(leaderArray: leaderArray)
         XCTAssertEqual(resultArray, expectedResult)
     }
-    
+
     /**
      Unit test for buildLeaderboardDataStructureEmpty() when the input leaderboard
      array is empty.
@@ -75,13 +76,13 @@ class LeaderboardViewControllerTest: XCTestCase {
     func testBuildLeaderboardDataStructureEmpty() {
         let inputLeaderboardItems: [LeaderboardItem] = []
         let expectedResult: [[String]] = []
-        
+
         let result: [[String]] =
             sut.buildLeaderboardDataStructure(leaderboardItems: inputLeaderboardItems)
-        
+
         XCTAssertEqual(result, expectedResult)
     }
-    
+
     /**
      Unit test for buildLeaderboardDataStructureEmpty() when the input array is contains
      a single athletes statistics.
@@ -96,16 +97,16 @@ class LeaderboardViewControllerTest: XCTestCase {
                 "miles_run": 12.31,
                 "miles_biked": 0.0,
                 "miles_swam": 0.0,
-                "miles_other": 0.0
+                "miles_other": 0.0,
             ])!
         ]
         let expectedResult: [[String]] = [
             ["Andy Jarombek", "12.31"]
         ]
-        
+
         let result: [[String]] =
             sut.buildLeaderboardDataStructure(leaderboardItems: inputLeaderboardItems)
-        
+
         XCTAssertEqual(result, expectedResult)
     }
 }

@@ -16,7 +16,7 @@ import IQKeyboardToolbarManager
  - Important:
  ## Extends the following class:
  - UIResponder: Provides event response abilities
- 
+
  ## Implements the following protocols:
  - UIApplicationDelegate: Contains methods that respond to important application lifecycle events
  */
@@ -30,16 +30,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
      - launchOptions: Indicates the reason why the app was launched
      - returns: always true
      */
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
         IQKeyboardManager.shared.isEnabled = true
         IQKeyboardToolbarManager.shared.isEnabled = true
-        
+
         // Set the color of the status bar for the app
         UINavigationBar.appearance().clipsToBounds = true
-        
+
         let navigationBarAppearance = UINavigationBar.appearance()
-        navigationBarAppearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor:UIColor(0xFFFFFF)]
-        
+        navigationBarAppearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor(0xFFFFFF)]
+
         // Override point for customization after application launch.
         return true
     }

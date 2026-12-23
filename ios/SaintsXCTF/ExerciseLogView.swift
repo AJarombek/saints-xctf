@@ -10,12 +10,12 @@ import SwiftUI
 
 struct ExerciseLogView: View {
     @EnvironmentObject var existingLog: ExistingLog
-    
+
     @ObservedObject var log: ExerciseLog
     @ObservedObject var meta: ExerciseLogMeta
     @ObservedObject var createLog: CreateExerciseLog
     @ObservedObject var form: ExerciseLogForm
-    
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
@@ -26,9 +26,9 @@ struct ExerciseLogView: View {
                     .alert(isPresented: $createLog.error) {
                         Alert(
                             title: Text(
-                                meta.isExistingLog ?
-                                    "An unexpected error occurred while updating the exercise log." :
-                                    "An unexpected error occurred while creating an exercise log."
+                                meta.isExistingLog
+                                    ? "An unexpected error occurred while updating the exercise log."
+                                    : "An unexpected error occurred while creating an exercise log."
                             ),
                             primaryButton: .default(
                                 Text("Cancel"),
@@ -40,11 +40,13 @@ struct ExerciseLogView: View {
                                 Text("Try Again"),
                                 action: {
                                     createLog.error = false
-                                    
+
                                     // Wait until this alert is closed.  Otherwise, a new alert isn't shown.
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                                         if meta.isExistingLog {
-                                            createLog.updateExerciseLog(newLog: log, existingLog: existingLog.log ?? Log()) {}
+                                            createLog.updateExerciseLog(
+                                                newLog: log, existingLog: existingLog.log ?? Log()
+                                            ) {}
                                         } else {
                                             createLog.createExerciseLog(exerciseLog: log) {
                                                 log.reset()
@@ -56,7 +58,7 @@ struct ExerciseLogView: View {
                             )
                         )
                     }
-                
+
                 ExerciseLogFormView(log: log, meta: meta, createLog: createLog, form: form)
             }
             .padding()
@@ -82,7 +84,7 @@ struct ExerciseLogView_Previews: PreviewProvider {
                 )
                 .previewDevice(PreviewDevice(rawValue: deviceName))
                 .previewDisplayName("Default")
-                
+
                 ExerciseLogView(
                     log: ExerciseLog(),
                     meta: ExerciseLogMeta(isExisting: false),
@@ -101,7 +103,7 @@ struct ExerciseLogView_Previews: PreviewProvider {
                 form: ExerciseLogForm()
             )
             .previewDisplayName("Default")
-            
+
             ExerciseLogView(
                 log: ExerciseLog(),
                 meta: ExerciseLogMeta(isExisting: false),

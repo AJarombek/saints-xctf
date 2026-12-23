@@ -9,13 +9,16 @@
 import Foundation
 import XCTest
 
+// Long enough for the simulators of GitHub Actions, which are much slower than a Mac
+let slowTimeout: TimeInterval = 60
+
 /**
  Wait for the page after the start screen, which is the sign in page or the home page.
  - parameters:
  - app: the running app
  */
 func waitForFirstPage(app: XCUIApplication) {
-    let deadline = Date().addingTimeInterval(15)
+    let deadline = Date().addingTimeInterval(slowTimeout)
     while !app.textFields["Username"].exists && !app.tabBars["Tab Bar"].exists && Date() < deadline {
         usleep(200_000)
     }
@@ -28,13 +31,13 @@ func waitForFirstPage(app: XCUIApplication) {
  */
 func signOut(app: XCUIApplication) {
     waitForFirstPage(app: app)
-    
+
     if app.tabBars["Tab Bar"].exists {
         app.tabBars["Tab Bar"].buttons["Sign Out"].tap()
         app.switches.firstMatch.tap()
     }
-    
-    XCTAssert(app.textFields["Username"].waitForExistence(timeout: 10))
+
+    XCTAssert(app.textFields["Username"].waitForExistence(timeout: slowTimeout))
 }
 
 /**
@@ -52,20 +55,20 @@ func signIn(
     let usernameTextField = app.textFields["Username"]
     let passwordSecureTextField = app.secureTextFields["Password"]
     let homeTab = app.tabBars["Tab Bar"].buttons["Home"]
-    
+
     waitForFirstPage(app: app)
-    
+
     if usernameTextField.exists {
         usernameTextField.tap()
         usernameTextField.typeText(username)
-        
+
         passwordSecureTextField.tap()
         passwordSecureTextField.typeText(password)
-        
+
         // Close the keyboard, since it can cover the button
         app.toolbars.buttons["Done"].tap()
         app.staticTexts["Log In"].tap()
     }
-    
-    XCTAssert(homeTab.waitForExistence(timeout: 10))
+
+    XCTAssert(homeTab.waitForExistence(timeout: slowTimeout))
 }

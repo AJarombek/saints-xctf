@@ -17,7 +17,7 @@ import ObjectMapper
  - CustomStringConvertible: allows class instances to create a string representation of themself
  */
 class Log: Mappable, CustomStringConvertible {
-    
+
     var log_id: Int?
     var username: String!
     var first: String!
@@ -35,19 +35,19 @@ class Log: Mappable, CustomStringConvertible {
     var log_description: String?
     var time_created: String?
     var comments: [Comment]!
-    
+
     /**
      Default initializer for a Log object
      */
     init() {}
-    
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a User object
     var description: String {
@@ -55,7 +55,7 @@ class Log: Mappable, CustomStringConvertible {
         let logtime = time ?? "0:00"
         return "Log: (\(username!), \(name!), \(logdistance) - \(logtime))"
     }
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

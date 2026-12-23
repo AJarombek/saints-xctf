@@ -16,21 +16,21 @@ import ObjectMapper
  - Mappable: used to map an object to JSON
  */
 class GroupMember: Mappable {
-    
+
     var username: String!
     var first: String!
     var last: String!
     var status: String!
     var user: String!
     var member_since: String!
-    
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

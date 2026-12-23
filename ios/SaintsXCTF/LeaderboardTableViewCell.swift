@@ -15,10 +15,10 @@ import UIKit
  - UITableViewCell: provides methods for a cell in a table view
  */
 class LeaderboardTableViewCell: UITableViewCell {
-    
+
     @IBOutlet weak var nameLabel: UILabel!
     @IBOutlet weak var distanceLabel: UILabel!
-    
+
     // Add padding to the cell
     override var frame: CGRect {
         get {
@@ -28,24 +28,24 @@ class LeaderboardTableViewCell: UITableViewCell {
             var frame = newValue
             frame.origin.x += 2
             frame.size.width -= 4
-            
+
             frame.origin.y += 2
             frame.size.height -= 4
-            
+
             super.frame = frame
         }
     }
-    
+
     /**
      Called when the cell is about to be reused.  Reset all of the text fields
      */
     override func prepareForReuse() {
         super.prepareForReuse()
-        
+
         nameLabel.text = ""
         distanceLabel.text = ""
     }
-    
+
     /**
      Set the style of the cell with a background color determined by the log feel
      */

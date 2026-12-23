@@ -53,13 +53,13 @@ class SaintsXCTFTests: XCTestCase {
 
     func testSignedInUserIsSavedWithoutPassword() throws {
         let json = """
-        {
-            "username": "andy", "first": "Andy", "last": "Jarombek", "password": "secret", "salt": "salt",
-            "week_start": "monday", "flair": ["Site Creator"], "statistics": {"miles": 5.5},
-            "groups": [{"id": 1, "group_name": "alumni", "group_title": "Alumni", "status": "accepted"}],
-            "notifications": [{"notification_id": "1", "username": "andy", "description": "Hello"}]
-        }
-        """
+            {
+                "username": "andy", "first": "Andy", "last": "Jarombek", "password": "secret", "salt": "salt",
+                "week_start": "monday", "flair": ["Site Creator"], "statistics": {"miles": 5.5},
+                "groups": [{"id": 1, "group_name": "alumni", "group_title": "Alumni", "status": "accepted"}],
+                "notifications": [{"notification_id": "1", "username": "andy", "description": "Hello"}]
+            }
+            """
         let user = try XCTUnwrap(Mapper<User>().map(JSONString: json))
         user.member_since = Date(timeIntervalSince1970: 0)
         SignedInUser.user = user

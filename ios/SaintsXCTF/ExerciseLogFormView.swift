@@ -11,14 +11,14 @@ import Combine
 
 struct ExerciseLogFormView: View {
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
-    
+
     @ObservedObject var log: ExerciseLog
     @ObservedObject var meta: ExerciseLogMeta
     @ObservedObject var createLog: CreateExerciseLog
     @ObservedObject var form: ExerciseLogForm
-    
+
     @State var rawTime = ""
-    
+
     let dateRange: ClosedRange<Date> = {
         let calendar = Calendar.current
         let startComponents = DateComponents(year: 1994, month: 12, day: 31)
@@ -27,20 +27,20 @@ struct ExerciseLogFormView: View {
             month: calendar.component(.month, from: Date()),
             day: calendar.component(.day, from: Date())
         )
-        return calendar.date(from: startComponents)! ... calendar.date(from: endComponents)!
+        return calendar.date(from: startComponents)!...calendar.date(from: endComponents)!
     }()
-    
+
     let formatter: DateFormatter = {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd"
         return dateFormatter
     }()
-    
+
     let nameTextLimit = 40
     let locationTextLimit = 50
     let timeTextLimit = 6
     let descriptionTextLimit = 1000
-    
+
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -49,13 +49,13 @@ struct ExerciseLogFormView: View {
                     .foregroundColor(Color(ColorSet.tip.rawValue))
             }
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
-            
+
             VStack(alignment: .leading) {
                 Text("Exercise Name*")
                     .font(.subheadline)
                     .foregroundColor(Color(ColorSet.brown.rawValue))
                     .bold()
-                
+
                 VStack(alignment: .leading) {
                     TextField("", text: $log.name) { isEditing in
                         form.isEditingName = isEditing
@@ -82,7 +82,7 @@ struct ExerciseLogFormView: View {
                     )
                     .frame(minHeight: 30)
                     .disabled(createLog.creating)
-                    
+
                     if form.nameStatus == InputStatus.warning || form.nameStatus == InputStatus.failure {
                         Text("Exercise logs must have a name.")
                             .font(.caption)
@@ -92,14 +92,14 @@ struct ExerciseLogFormView: View {
                 }
             }
             .padding(.top, 5.0)
-            
+
             HStack {
                 VStack(alignment: .leading) {
                     Text("Location")
                         .font(.subheadline)
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
-                    
+
                     TextField("", text: $log.location) { isEditing in
                         form.isEditingLocation = isEditing
                     }
@@ -123,7 +123,7 @@ struct ExerciseLogFormView: View {
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
                         .padding(.leading, 8)
-                    
+
                     DatePicker(
                         "",
                         selection: $log.date,
@@ -139,14 +139,14 @@ struct ExerciseLogFormView: View {
             }
             .padding(.top, 5.0)
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-            
+
             HStack {
                 VStack(alignment: .leading) {
                     Text("Exercise Type")
                         .font(.subheadline)
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
-                    
+
                     Picker(
                         selection: $log.exerciseType,
                         label: Text("\(log.exerciseType.rawValue.capitalized)")
@@ -165,14 +165,14 @@ struct ExerciseLogFormView: View {
                 }
             }
             .padding(.top, 5.0)
-            
+
             HStack {
                 VStack(alignment: .leading) {
                     Text("Distance")
                         .font(.subheadline)
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
-                    
+
                     HStack {
                         TextField("", text: $log.distance) { isEditing in
                             form.isEditingDistance = isEditing
@@ -199,7 +199,7 @@ struct ExerciseLogFormView: View {
                             width: form.distanceStatus == InputStatus.failure ? 2 : 0
                         )
                         .frame(minWidth: 90, minHeight: 30)
-                        
+
                         Picker(
                             selection: $log.metric,
                             label: Text("\(log.metric.rawValue.capitalized)")
@@ -216,7 +216,7 @@ struct ExerciseLogFormView: View {
                         .frame(width: 90, alignment: .leading)
                         .disabled(createLog.creating)
                     }
-                    
+
                     if form.distanceStatus == InputStatus.warning || form.distanceStatus == InputStatus.failure {
                         Text("A distance is required if no time is entered.")
                             .font(.caption)
@@ -229,7 +229,7 @@ struct ExerciseLogFormView: View {
                         .font(.subheadline)
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
-                    
+
                     TextField("", text: $form.displayedTime) { isEditing in
                         form.isEditingTime = isEditing
                     }
@@ -258,7 +258,7 @@ struct ExerciseLogFormView: View {
                     )
                     .frame(minHeight: 30)
                     .disabled(createLog.creating)
-                    
+
                     if form.timeStatus == InputStatus.warning || form.timeStatus == InputStatus.failure {
                         Text("A time is required if no distance is entered.")
                             .font(.caption)
@@ -268,14 +268,14 @@ struct ExerciseLogFormView: View {
                 }
             }
             .padding(.top, 5.0)
-            
+
             HStack {
                 VStack(alignment: .leading) {
                     Text("Feel")
                         .font(.subheadline)
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
-                    
+
                     Slider(
                         value: $log.feel,
                         in: 1...10,
@@ -289,20 +289,23 @@ struct ExerciseLogFormView: View {
                 }
             }
             .padding(.top, 5.0)
-            
+
             HStack {
                 VStack(alignment: .leading) {
                     Text("Description")
                         .font(.subheadline)
                         .foregroundColor(Color(ColorSet.brown.rawValue))
                         .bold()
-                    
+
                     TextField("", text: $log.description) { isEditing in
                         form.isEditingDescription = isEditing
                     }
-                    .onReceive(Just(log.description), perform: { _ in
-                        limitDescriptionText(descriptionTextLimit)
-                    })
+                    .onReceive(
+                        Just(log.description),
+                        perform: { _ in
+                            limitDescriptionText(descriptionTextLimit)
+                        }
+                    )
                     .accessibility(label: Text("Description Field"))
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
@@ -316,7 +319,7 @@ struct ExerciseLogFormView: View {
                 }
             }
             .padding(.top, 5.0)
-            
+
             ExerciseLogActionsView(log: log, meta: meta, createLog: createLog, form: form)
         }
         .padding()
@@ -329,13 +332,13 @@ struct ExerciseLogFormView: View {
         .cornerRadius(5)
         .textFieldStyle(RoundedBorderTextFieldStyle())
     }
-    
+
     func limitNameText(_ upper: Int) {
         if log.name.count > upper {
             log.name = String(log.name.prefix(upper))
         }
     }
-    
+
     func validateNameText() {
         if log.name.count == 0 {
             if form.nameStatus != InputStatus.initial {
@@ -345,49 +348,49 @@ struct ExerciseLogFormView: View {
             form.nameStatus = InputStatus.none
         }
     }
-    
+
     func limitLocationText(_ upper: Int) {
         if log.location.count > upper {
             log.location = String(log.location.prefix(upper))
         }
     }
-    
+
     func filterTimeText() {
         rawTime = form.displayedTime
-        
+
         var filteredTime = ""
         for char in rawTime {
             if let intValue = char.wholeNumberValue {
                 filteredTime += "\(intValue)"
             }
         }
-        
+
         rawTime = filteredTime
     }
-    
+
     func limitTimeText(_ upper: Int) {
         if rawTime.count > upper {
             rawTime = String(rawTime.prefix(upper))
         }
     }
-    
+
     func setFormattedTimeText() {
-        form.displayedTime = rawTime
+        form.displayedTime =
+            rawTime
             .enumerated()
             .map {
-                ((rawTime.count - $0.offset) % 2 != 0) || $0.offset == 0 ?
-                    $0.element.description : ":\($0.element)"
+                ((rawTime.count - $0.offset) % 2 != 0) || $0.offset == 0 ? $0.element.description : ":\($0.element)"
             }.reduce("") {
                 $0 + $1
             }
-        
+
         log.time = form.displayedTime
     }
-    
+
     func filterDistanceText() {
         var decimalPointUsed = false
         var filteredDistance = ""
-        
+
         for char in log.distance {
             if let intValue = char.wholeNumberValue {
                 filteredDistance += "\(intValue)"
@@ -396,16 +399,16 @@ struct ExerciseLogFormView: View {
                 decimalPointUsed = true
             }
         }
-        
+
         log.distance = filteredDistance
     }
-    
+
     func validateTimeAndDistance() {
         if log.time.count == 0 && log.distance.count == 0 {
             if form.timeStatus != InputStatus.initial {
                 form.timeStatus = InputStatus.warning
             }
-            
+
             if form.distanceStatus != InputStatus.initial {
                 form.distanceStatus = InputStatus.warning
             }
@@ -414,7 +417,7 @@ struct ExerciseLogFormView: View {
             form.distanceStatus = InputStatus.none
         }
     }
-    
+
     func limitDescriptionText(_ upper: Int) {
         if log.description.count > upper {
             log.description = String(log.description.prefix(upper))
@@ -436,7 +439,7 @@ struct ExerciseLogFormView_Previews: PreviewProvider {
                 )
                 .previewDevice(PreviewDevice(rawValue: deviceName))
                 .previewDisplayName("Default")
-                
+
                 ExerciseLogFormView(
                     log: ExerciseLog(),
                     meta: ExerciseLogMeta(isExisting: false),
@@ -455,7 +458,7 @@ struct ExerciseLogFormView_Previews: PreviewProvider {
                 form: ExerciseLogForm()
             )
             .previewDisplayName("Default")
-            
+
             ExerciseLogFormView(
                 log: ExerciseLog(),
                 meta: ExerciseLogMeta(isExisting: false),

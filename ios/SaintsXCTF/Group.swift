@@ -17,7 +17,7 @@ import ObjectMapper
  - CustomStringConvertible: allows class instances to create a string representation of themself
  */
 class Group: Mappable, CustomStringConvertible {
-    
+
     var id: Int!
     var group_name: String!
     var group_title: String!
@@ -26,22 +26,22 @@ class Group: Mappable, CustomStringConvertible {
     var group_description: String?
     var week_start: String?
     var members: [GroupMember]!
-    var statistics: [String:String]!
-    var leaderboards: [String:[LeaderboardItem]]!
-    
+    var statistics: [String: String]!
+    var leaderboards: [String: [LeaderboardItem]]!
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a Comment object
     var description: String {
         return "Group: (\(id!), \(group_name!), \(group_title!))"
     }
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

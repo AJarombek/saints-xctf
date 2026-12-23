@@ -12,7 +12,7 @@ import UIKit
  Extend the functionality of the UITextView class
  */
 extension UITextView {
-    
+
     /**
      Set a text field to the standard style used across the app
      */

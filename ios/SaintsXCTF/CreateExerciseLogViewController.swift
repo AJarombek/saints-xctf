@@ -11,10 +11,10 @@ import SwiftUI
 
 class CreateExerciseLogViewController: UIViewController {
     @IBOutlet weak var container: UIView!
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         let childView = UIHostingController(rootView: CreateExerciseLogView())
         addChild(childView)
         childView.view.frame = container.bounds

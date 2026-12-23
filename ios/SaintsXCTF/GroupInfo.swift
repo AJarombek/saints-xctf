@@ -14,15 +14,15 @@ import ObjectMapper
  - Important:
  ## Extends the following class:
  - NSObject: Represents an Objective-C class
- 
+
  ## Implements the following protocols:
  - Mappable: used to map an object to JSON
  - NSSecureCoding: allows an object to be persisted between app sessions
  */
 class GroupInfo: NSObject, Mappable, NSSecureCoding {
-    
+
     static let supportsSecureCoding = true
-    
+
     var id: Int!
     var group_name: String!
     var group_title: String!
@@ -30,19 +30,19 @@ class GroupInfo: NSObject, Mappable, NSSecureCoding {
     var user: String?
     var newest_log: String?
     var newest_message: String?
-    
+
     /**
      Default initializer for a GroupInfo object
      */
     override init() {}
-    
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     /**
      Required initializer for the NSCoder protocol.  NSCoding is used to persist app data on a device.
      The initializer declares how object fields are decoded.
@@ -59,13 +59,13 @@ class GroupInfo: NSObject, Mappable, NSSecureCoding {
         newest_log = aDecoder.decodeObject(of: NSString.self, forKey: "newest_log") as String?
         newest_message = aDecoder.decodeObject(of: NSString.self, forKey: "newest_message") as String?
     }
-    
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a GroupInfo object
     override var description: String {
         return "GroupInfo: (\(group_name!), \(group_title!))"
     }
-    
+
     /**
      Required function for the NSCoder protocol.  Encodes the object fields so they can be persisted.
      - parameters:
@@ -81,7 +81,7 @@ class GroupInfo: NSObject, Mappable, NSSecureCoding {
         aCoder.encode(newest_log, forKey: "newest_log")
         aCoder.encode(newest_message, forKey: "newest_message")
     }
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

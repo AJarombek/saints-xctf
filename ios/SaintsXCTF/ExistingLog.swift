@@ -9,7 +9,7 @@ import SwiftUI
 
 class ExistingLog: ObservableObject {
     @Published var log: Log? = nil
-    
+
     init(_ log: Log) {
         self.log = log
     }

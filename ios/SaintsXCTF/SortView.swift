@@ -15,7 +15,7 @@ import UIKit
  - UIView: provides behavior for a generic rectangular view on the screen
  */
 class SortView: UIView {
-    
+
     @IBOutlet weak var runButton: UIButton!
     @IBOutlet weak var bikeButton: UIButton!
     @IBOutlet weak var swimButton: UIButton!
@@ -29,7 +29,7 @@ class SortView: UIView {
     class func instantiateFromNib() -> SortView {
         return UINib(nibName: "SortView", bundle: nil).instantiate(withOwner: nil, options: nil)[0] as! SortView
     }
-    
+
     /**
      Stop displaying the visible picker for the range sort field
      */

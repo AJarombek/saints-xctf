@@ -16,6 +16,6 @@ struct Devices {
         "iPhone 11 Pro Max",
         "iPhone 11",
         "iPhone 8 Plus",
-        "iPhone 8"
+        "iPhone 8",
     ]
 }

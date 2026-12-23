@@ -4,6 +4,7 @@ Author: Andrew Jarombek
 Date: 10/10/2020
 """
 
+import hashlib
 import os
 import re
 import time
@@ -93,7 +94,9 @@ def token():
     else:
         user = session.query(User).filter_by(username=client_id).first()
 
-    if user is None:
+    password_version = user and hashlib.sha256(user.password.encode('utf-8')).hexdigest()[:16]
+
+    if user is None or (renew_claims and renew_claims.get('password_version') != password_version):
         jwt_token = ''
     elif renew_claims or bcrypt.checkpw(client_secret.encode('utf-8')[:72], user.password.encode('utf-8')):
         iat = int(time.time())
@@ -103,6 +106,7 @@ def token():
             payload={
                 'iat': iat,
                 'exp': exp,
+                'password_version': password_version,
                 'iss': 'auth.saintsxctf.com',
                 'sub': user.username,
                 'email': user.email,

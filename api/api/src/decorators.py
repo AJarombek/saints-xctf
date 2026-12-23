@@ -12,13 +12,31 @@ from typing import List, Optional
 import aiohttp
 from flask import abort, current_app, request
 
+from dao.userDao import UserDao
+from utils.jwt import get_token_claims
 from utils.literals import HTTPMethod
+from utils.passwords import get_password_version
 
 GET: HTTPMethod = "GET"
 POST: HTTPMethod = "POST"
 PUT: HTTPMethod = "PUT"
 PATCH: HTTPMethod = "PATCH"
 DELETE: HTTPMethod = "DELETE"
+
+
+def is_session_current(claims: dict) -> bool:
+    """
+    Check that the user still exists, and that their password didn't change since they signed in.
+    :param claims: The claims of a valid token.
+    :return: True if the session can be used, False otherwise.
+    """
+    password_hash = UserDao.get_password_hash(claims["sub"])
+
+    if password_hash is None:
+        return False
+
+    # Tokens from before this claim existed don't have it.  The last of those end seven days after its release.
+    return claims.get("password_version") in (None, get_password_version(password_hash))
 
 
 def auth_required(enabled_methods: Optional[List[HTTPMethod]] = None):
@@ -55,6 +73,10 @@ def auth_required(enabled_methods: Optional[List[HTTPMethod]] = None):
                                 current_app.logger.info("User Authorized")
 
                 asyncio.run(authenticate())
+
+                if not is_session_current(get_token_claims(token)):
+                    current_app.logger.info("The user is deleted or has a new password")
+                    abort(403)
 
             return f(*args, **kwargs)
 

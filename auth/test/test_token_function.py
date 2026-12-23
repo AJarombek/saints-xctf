@@ -150,6 +150,11 @@ class TestTokenFunction(unittest.TestCase):
         self.assertIsNone(self.renew(sub='user2'), 'The user is deleted.')
         self.assertIsNone(self.renew(sub='nobody'))
 
+    def test_new_password_ends_sessions(self) -> None:
+        claims = self.renew()
+        self.assertEqual(claims['password_version'], self.renew(**claims)['password_version'])
+        self.assertIsNone(self.renew(**{**claims, 'password_version': 'from an earlier password'}))
+
     def test_renew_with_text_that_is_not_a_token(self) -> None:
         for token in ('abc', 12345, {'a': 'b'}):
             with patch('boto3.client'), patch.dict(os.environ, {'ENV': 'test'}), redirect_stdout(io.StringIO()), \

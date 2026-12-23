@@ -4,6 +4,7 @@ Author: Andrew Jarombek
 Date: 5/31/2020
 """
 
+import hashlib
 import os
 import boto3
 import json
@@ -105,6 +106,11 @@ def renew_token(token: Any) -> Optional[str]:
             print("The token can't be renewed: there is no such user.")
             return None
 
+        # Tokens from before this claim existed don't have it.  The last of those end seven days after its release.
+        if claims.get('password_version') not in (None, get_password_version(user.password)):
+            print("The token can't be renewed: the password changed.")
+            return None
+
         print("The token is renewed.")
         return create_token(user, get_jwt_private_key(secretsmanager, env), auth_time)
     finally:
@@ -146,6 +152,16 @@ def get_user(session: Any, client_id: str) -> Optional[User]:
     return session.query(User).filter(column == client_id, User.deleted.is_(False)).first()
 
 
+def get_password_version(password_hash: str) -> str:
+    """
+    Get a short value that changes with the password of a user, so that a new password ends the sessions from before it.
+    It says nothing about the password.  The API has the same function, in api/api/src/utils/passwords.py.
+    :param password_hash: Hash of the user's password, with its random salt.
+    :return: The first characters of a hash of the password hash.
+    """
+    return hashlib.sha256(password_hash.encode('utf-8')).hexdigest()[:16]
+
+
 def create_token(user: User, private_key: str, auth_time: Optional[int] = None) -> str:
     """
     Create a JWT for a user who signed in.
@@ -161,6 +177,7 @@ def create_token(user: User, private_key: str, auth_time: Optional[int] = None) 
             'iat': iat,
             'exp': iat + TOKEN_LIFETIME_SECONDS,
             'auth_time': iat if auth_time is None else auth_time,
+            'password_version': get_password_version(user.password),
             'iss': 'auth.saintsxctf.com',
             'sub': user.username,
             'email': user.email,

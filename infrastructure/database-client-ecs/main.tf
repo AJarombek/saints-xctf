@@ -290,6 +290,19 @@ resource "aws_ecs_task_definition" "database_client" {
         {
           name  = "PMA_HOST"
           value = data.aws_db_instance.database.address
+        },
+        # Connect with TLS and check that the server is the RDS host
+        {
+          name  = "PMA_SSL"
+          value = "1"
+        },
+        {
+          name  = "PMA_SSL_VERIFY"
+          value = "1"
+        },
+        {
+          name  = "PMA_SSL_CA_BASE64"
+          value = filebase64("${path.module}/../../api/api/src/utils/rds-ca.pem")
         }
       ]
 

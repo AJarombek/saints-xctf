@@ -9,7 +9,7 @@ describe('Sign In Mock E2E Tests', () => {
     cy.visit('/signin');
     cy.clearLocalStorage(/user|token/);
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
   });
 
@@ -18,10 +18,10 @@ describe('Sign In Mock E2E Tests', () => {
     cy.get('.sxctf-image-input input[name="username"]').type('invalid_username');
     cy.get('.sxctf-image-input input[name="password"]').type('invalid_password');
 
-    cy.intercept('POST', '**/auth/token', { fixture: 'auth/token/invalid_user.json' }).as('invalidUserAuthTokenRoute');
+    cy.intercept('POST', '**/api/v2/session', { statusCode: 400, fixture: 'api/session/post/invalid_user.json' }).as('invalidUserSessionRoute');
 
     cy.get('.aj-contained-button').contains('Sign In').click();
-    cy.wait('@invalidUserAuthTokenRoute');
+    cy.wait('@invalidUserSessionRoute');
 
     cy.get('p.errorStatus').should('contain.text', 'Invalid username and password combination.');
     cy.getDataCy('image-input-username').find('.status.failure').should('exist');
@@ -30,7 +30,7 @@ describe('Sign In Mock E2E Tests', () => {
     // Valid username, invalid password
     cy.get('.sxctf-image-input input[name="username"]').clear().type('andy');
     cy.get('.aj-contained-button').contains('Sign In').click();
-    cy.wait('@invalidUserAuthTokenRoute');
+    cy.wait('@invalidUserSessionRoute');
 
     cy.get('p.errorStatus').should('contain.text', 'Invalid username and password combination.');
     cy.getDataCy('image-input-username').find('.status.failure').should('exist');
@@ -38,11 +38,11 @@ describe('Sign In Mock E2E Tests', () => {
 
     // Valid username and password
 
-    cy.intercept('POST', '**/auth/token', { fixture: 'auth/token/andy.json' }).as('andyAuthTokenRoute');
+    cy.mockSessionAPI();
 
     cy.env(['SXCTF_PASSWORD']).then(({ SXCTF_PASSWORD }) => cy.get('.sxctf-image-input input[name="password"]').clear().type(SXCTF_PASSWORD));
     cy.get('.aj-contained-button').contains('Sign In').click();
-    cy.wait('@andyAuthTokenRoute');
+    cy.wait('@andySessionRoute');
     cy.wait('@userAndyRoute');
 
     cy.url().should('include', '/dashboard');

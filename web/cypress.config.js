@@ -18,7 +18,4 @@ module.exports = defineConfig({
     }
   },
   // Set the password of the test user with the CYPRESS_SXCTF_PASSWORD environment variable.
-  expose: {
-    authUrl: 'http://localhost:5001'
-  }
 });

@@ -5,10 +5,10 @@
  */
 
 import { api } from '../../datasources/apiRequest';
+import { setSessionRenewed } from '../../utils/session';
 import moment from 'moment';
 import { AuthState, User } from '../types';
 import { Dispatch } from 'redux';
-import { auth } from '../../datasources/authRequest';
 import { AppThunk } from '../store';
 import { ApiError } from '../../datasources/apiRequest';
 
@@ -498,7 +498,15 @@ export function signInFailure(status: string): SignInFailureAction {
 export function signOut(): SignOutAction {
   localStorage.removeItem('user');
   localStorage.removeItem('token');
-  window.location.href = window.location.origin;
+  localStorage.removeItem('sessionRenewed');
+
+  // Leave the page after the session cookie is removed
+  api
+    .delete('session')
+    .catch((): void => undefined)
+    .finally(() => {
+      window.location.href = window.location.origin;
+    });
 
   return {
     type: SIGNOUT,
@@ -619,20 +627,8 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
     */
 
     try {
-      const authResponse = await auth.post('token', {
-        clientId: username,
-        clientSecret: password,
-      });
-
-      const { result: token } = authResponse.data;
-
-      // For a wrong username or password, the result is the text '{}' instead of a token.
-      if (token?.split('.').length !== 3) {
-        dispatch(signInFailure('INVALID USER'));
-        return;
-      }
-
-      localStorage.setItem('token', token);
+      await api.post('session', { username, password });
+      setSessionRenewed();
 
       const response = await api.get(`users/${username}`);
 

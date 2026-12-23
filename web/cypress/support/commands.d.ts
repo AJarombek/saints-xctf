@@ -17,16 +17,10 @@ declare namespace Cypress {
         setUserInLocalStorage(): void;
 
         /**
-         * Custom command to put the signed in users JWT token in the browser's localStorage.
-         * @example setTokenInLocalStorage()
+         * Custom command to sign in with a real API.
+         * @example signIn()
          */
-        setTokenInLocalStorage(): void;
-
-        /**
-         * Custom command to put the a fake JWT token without any user information in the browser's localStorage.
-         * @example setTokenInLocalStorage()
-         */
-        setMockTokenInLocalStorage(): void;
+        signIn(): void;
 
         /**
          * Custom command to check for validation icons on an image input component.

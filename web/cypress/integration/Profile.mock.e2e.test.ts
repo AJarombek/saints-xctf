@@ -118,10 +118,9 @@ const twoMonthsAgoRangeItems = [
 describe('Profile Mock E2E Tests', () => {
   beforeEach(() => {
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it('shows the proper profile information', () => {

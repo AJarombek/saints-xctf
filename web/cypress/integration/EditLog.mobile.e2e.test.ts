@@ -8,7 +8,7 @@ describe('Edit Log Mobile E2E Tests', () => {
   beforeEach(() => {
     cy.viewport(400, 800);
     cy.setUserInLocalStorage();
-    cy.setTokenInLocalStorage();
+    cy.signIn();
 
     cy.intercept('GET', '/api/v2/users/groups/andy').as('andyGroups');
     cy.intercept('GET', '/api/v2/logs/1').as('logOne');

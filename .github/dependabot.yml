@@ -105,7 +105,6 @@ updates:
 
   - package-ecosystem: "terraform"
     directories:
-      - "/infrastructure/acm/api-saints-xctf"
       - "/infrastructure/acm/auth-saints-xctf"
       - "/infrastructure/acm/dev-api-saints-xctf"
       - "/infrastructure/acm/dev-saints-xctf"

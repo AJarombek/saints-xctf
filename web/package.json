@@ -106,6 +106,7 @@
     "typecheck": "tsc --noEmit"
   },
   "resolutions": {
+    "**/renderkid/css-select": "^7.0.0",
     "domutils": "^4.1.2",
     "glob": "^15.0.9",
     "minimatch": "^11.0.22",

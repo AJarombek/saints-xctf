@@ -54,7 +54,7 @@ class SaintsXCTFTests: XCTestCase {
     func testSignedInUserIsSavedWithoutPassword() throws {
         let json = """
             {
-                "username": "andy", "first": "Andy", "last": "Jarombek", "password": "secret", "salt": "salt",
+                "username": "andy", "first": "Andy", "last": "Rivers", "password": "secret", "salt": "salt",
                 "week_start": "monday", "flair": ["Site Creator"], "statistics": {"miles": 5.5},
                 "groups": [{"id": 1, "group_name": "alumni", "group_title": "Alumni", "status": "accepted"}],
                 "notifications": [{"notification_id": "1", "username": "andy", "description": "Hello"}]

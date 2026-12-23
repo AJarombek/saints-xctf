@@ -52,17 +52,17 @@ class LeaderboardViewControllerTest: XCTestCase {
      */
     func testSortLeaderboardByMileage() {
         let leaderArray: [[String]] = [
-            ["Andy Jarombek", "12.31"],
+            ["Andy Rivers", "12.31"],
             ["Joseph Smith", "50.01"],
-            ["Ben Fishbein", "43.2"],
-            ["Thomas Caulfield", "50"],
+            ["Sam Carter", "43.2"],
+            ["Thomas Miller", "50"],
         ]
 
         let expectedResult: [[String]] = [
             ["Joseph Smith", "50.01"],
-            ["Thomas Caulfield", "50"],
-            ["Ben Fishbein", "43.2"],
-            ["Andy Jarombek", "12.31"],
+            ["Thomas Miller", "50"],
+            ["Sam Carter", "43.2"],
+            ["Andy Rivers", "12.31"],
         ]
 
         let resultArray = sut.sortLeaderboardByMileage(leaderArray: leaderArray)
@@ -92,7 +92,7 @@ class LeaderboardViewControllerTest: XCTestCase {
             LeaderboardItem(JSON: [
                 "username": "andy",
                 "first": "Andy",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "miles": 12.31,
                 "miles_run": 12.31,
                 "miles_biked": 0.0,
@@ -101,7 +101,7 @@ class LeaderboardViewControllerTest: XCTestCase {
             ])!
         ]
         let expectedResult: [[String]] = [
-            ["Andy Jarombek", "12.31"]
+            ["Andy Rivers", "12.31"]
         ]
 
         let result: [[String]] =

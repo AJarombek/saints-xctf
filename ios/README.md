@@ -18,6 +18,7 @@ You can follow development of the API here: [SaintsXCTF API GitHub](../api).
 | `SaintsXCTF`             | Contains code for the main SaintsXCTF application.            |
 | `SaintsXCTFTests`        | Contains unit tests for the SaintsXCTF application.           |
 | `SaintsXCTFUITests`      | Contains UI e2e tests for the SaintsXCTF application.         |
+| `ci_scripts`             | Script that Xcode Cloud runs before it builds the app.        |
 | `Podfile`                | Cocoapods dependencies for the application.  Written in Ruby. |
 | `pod.sh`                 | Important shell commands for working with Cocoapods.          |
 
@@ -30,6 +31,22 @@ ports:
 ```bash
 TEST_RUNNER_STUB_PORT=9090 xcodebuild test-without-building ...
 ```
+
+### Release a Version
+
+Xcode Cloud builds the app for a tag that starts with `ios/v`, signs it and sends it to TestFlight.
+
+1. Change `MARKETING_VERSION` of the app in Xcode, and add the version to the list below.
+2. Merge the change, then push a tag:
+
+   ```bash
+   git tag ios/v2.3.0 origin/main
+   git push origin ios/v2.3.0
+   ```
+
+3. Try the build in TestFlight, then submit it for review in App Store Connect.
+
+The Xcode Cloud workflow is configured in App Store Connect.  It sets the build number by itself.
 
 ### Releases
 

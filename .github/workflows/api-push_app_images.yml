@@ -34,10 +34,21 @@ jobs:
       id-token: write   # required for OIDC
       contents: read
 
+    # The scripts only use the inputs as variables, so that their text can't become part of a script
     env:
       AWS_REGION: us-east-1
+      IMAGE: ${{ inputs.image }}
+      VERSION: ${{ inputs.version }}
+      IS_LATEST: ${{ inputs.is_latest }}
 
     steps:
+      - name: Check the Version
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::The version should look like 2.1.4 or 2.1.4-a.1"
+            exit 1
+          fi
+
       - name: Checkout Repository
         id: checkout-repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,26 +64,21 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
 
-      - name: Set Dockerfile
-        id: set-dockerfile
-        run: |
-          echo "dockerfile=api.flask.dockerfile" >> $GITHUB_ENV
-          case ${{ github.event.inputs.image }} in
-            saints-xctf-api-nginx)
-              echo "dockerfile=api.nginx.dockerfile" >> $GITHUB_ENV
-              ;;
-          esac
-
       - name: Build Docker Image
         id: build-docker-image
         working-directory: api/api/src
         run: |
-          docker build -t ${{ github.event.inputs.image }}:${{ github.run_number }} -f ${{ env.dockerfile }} .
-          
-          docker tag ${{ github.event.inputs.image }}:${{ github.run_number }} ${{ steps.login-ecr.outputs.registry }}/${{ github.event.inputs.image }}:${{ github.event.inputs.version }}
-          docker push ${{ steps.login-ecr.outputs.registry }}/${{ github.event.inputs.image }}:${{ github.event.inputs.version }}
-          
-          if [ ${{ github.event.inputs.is_latest }} == "true" ]; then
-            docker tag ${{ github.event.inputs.image }}:${{ github.run_number }} ${{ steps.login-ecr.outputs.registry }}/${{ github.event.inputs.image }}:latest
-            docker push ${{ steps.login-ecr.outputs.registry }}/${{ github.event.inputs.image }}:latest
+          case "$IMAGE" in
+            saints-xctf-api-nginx) dockerfile=api.nginx.dockerfile ;;
+            *) dockerfile=api.flask.dockerfile ;;
+          esac
+
+          docker build -t "$REGISTRY/$IMAGE:$VERSION" -f "$dockerfile" .
+          docker push "$REGISTRY/$IMAGE:$VERSION"
+
+          if [ "$IS_LATEST" == "true" ]; then
+            docker tag "$REGISTRY/$IMAGE:$VERSION" "$REGISTRY/$IMAGE:latest"
+            docker push "$REGISTRY/$IMAGE:latest"
           fi
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}

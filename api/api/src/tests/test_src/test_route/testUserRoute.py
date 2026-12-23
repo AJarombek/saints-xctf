@@ -736,10 +736,10 @@ class TestUserRoute(TestSuite):
             "User andy is not authorized to soft delete user NewmanZone.",
         )
 
-    def test_user_by_username_soft_delete_route_400_already_deleted(self) -> None:
+    def test_user_by_username_soft_delete_route_403_already_deleted(self) -> None:
         """
         Test performing an HTTP DELETE request on the '/v2/users/soft/<username>' route.  This test
-        proves that if the user was already soft deleted, a 400 error is returned.
+        proves that the session of a user ends when the user is deleted.
         """
         random_username = create_test_user(self)
 
@@ -762,11 +762,7 @@ class TestUserRoute(TestSuite):
             f"/v2/users/soft/{random_username}",
             headers={"Authorization": f"Bearer {self.jwts.get(random_username)}"},
         )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(
-            "there is no existing user with this username", response_json.get("error")
-        )
+        self.assertEqual(response.status_code, 403)
 
     def test_user_by_username_soft_delete_route_204(self) -> None:
         """

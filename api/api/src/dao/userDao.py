@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 6/16/2019
 """
 
-from typing import List
+from typing import List, Optional
 
 from sqlalchemy import text
 from sqlalchemy.orm import defer
@@ -48,6 +48,20 @@ class UserDao:
             .filter(User.deleted.is_(False))
             .options(defer(User.profilepic), defer(User.profilepic_name))
             .first()
+        )
+
+    @staticmethod
+    def get_password_hash(username: str) -> Optional[str]:
+        """
+        Get the hash of a user's password.
+        :param username: Username which uniquely identifies the user.
+        :return: The hash, or None if there's no such user.
+        """
+        # pylint: disable=no-member
+        return (
+            db.session.query(User.password)
+            .filter(User.username == username, User.deleted.is_(False))
+            .scalar()
         )
 
     @staticmethod

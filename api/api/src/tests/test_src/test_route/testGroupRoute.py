@@ -9,6 +9,7 @@ from datetime import datetime
 
 import asyncio
 from flask import Response
+from sqlalchemy import MetaData, Table
 
 from tests.TestSuite import TestSuite
 from tests.test_src.test_route.utils import (
@@ -18,6 +19,9 @@ from tests.test_src.test_route.utils import (
     destroy_test_user,
     get_jwt_token,
 )
+from dao.groupMemberDao import GroupMemberDao
+from database import db
+from model.GroupMember import GroupMember
 
 
 class TestGroupRoute(TestSuite):
@@ -1278,3 +1282,184 @@ class TestGroupRoute(TestSuite):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/groups/links")
         self.assertEqual(len(response_json.get("endpoints")), 14)
+
+
+class TestGroupAdminRoutes(TestSuite):
+    """
+    Prove that only an accepted admin of a group can manage it.  The user 'andy' is an admin of other groups, such as
+    group 1.  These tests change their membership in group 7, where the user 'dotty' is an accepted member.
+    """
+
+    GROUP = {"description": "Changed by a test", "week_start": "monday"}
+    ADMIN = {"status": "accepted", "user": "admin"}
+
+    # Every request that only an accepted admin of group 7 can make, and the status code when it succeeds.
+    ADMIN_REQUESTS = (
+        ("PUT", "/v2/groups/saintsxctf/wmensxc", GROUP, 200),
+        ("PUT", "/v2/groups/7", {**GROUP, "week_start": "sunday"}, 200),
+        ("PUT", "/v2/groups/members/7/andy", ADMIN, 200),
+        ("PUT", "/v2/groups/members/7/dotty", ADMIN, 200),
+        ("DELETE", "/v2/groups/members/7/dotty", None, 204),
+    )
+
+    def setUp(self) -> None:
+        """
+        Save the rows that these requests can change, so that they are restored after each test.
+        """
+        super().setUp()
+        # The tables are read from the database, since the TeamMember model has a column that isn't in its table.
+        metadata = MetaData()
+        self.tables = {
+            name: Table(name, metadata, autoload_with=db.engine, resolve_fks=False)
+            for name in ("groups", "groupmembers", "teammembers")
+        }
+        self.original_rows = self.get_rows()
+
+    def tearDown(self) -> None:
+        """
+        Restore the groups and memberships, even if the test failed.
+        """
+        # pylint: disable=no-member
+        db.session.rollback()
+
+        groups = self.tables["groups"]
+        for row in self.original_rows["groups"]:
+            db.session.execute(
+                groups.update().where(groups.c.id == row["id"]).values(row)
+            )
+
+        for name in ("groupmembers", "teammembers"):
+            db.session.execute(self.tables[name].delete())
+            db.session.execute(self.tables[name].insert(), self.original_rows[name])
+
+        db.session.commit()
+        super().tearDown()
+
+    def get_rows(self) -> dict:
+        """
+        Get every group and membership that is committed to the database.
+        :return: A dictionary of table names and their rows.
+        """
+        # End the current transaction, which wouldn't see the changes that others committed.
+        # pylint: disable=no-member
+        db.session.rollback()
+        return {
+            name: [dict(row) for row in db.session.execute(table.select()).mappings()]
+            for name, table in self.tables.items()
+        }
+
+    def add_membership(self, status: str, user: str) -> None:
+        """
+        Make 'andy' a member of group 7.
+        :param status: Whether the membership is accepted or pending.
+        :param user: Whether the member is an admin or a regular user.
+        """
+        # pylint: disable=no-member
+        db.session.add(
+            GroupMember(
+                {
+                    "group_id": 7,
+                    "group_name": "wmensxc",
+                    "username": "andy",
+                    "status": status,
+                    "user": user,
+                    "deleted": False,
+                }
+            )
+        )
+        db.session.commit()
+
+    def send(self, verb: str, url: str, body: dict | None) -> Response:
+        """
+        Make a request as the user 'andy'.
+        :param verb: The HTTP verb of the request.
+        :param url: The path of the request.
+        :param body: The JSON body of the request, if it has one.
+        :return: The response of the API.
+        """
+        return self.client.open(
+            url,
+            method=verb,
+            json=body,
+            headers={"Authorization": f"Bearer {self.jwt}"},
+        )
+
+    def assert_refused(self, verb: str, url: str, body: dict | None) -> None:
+        """
+        Prove that a request from 'andy' is refused, and that it doesn't change any group or membership.
+        :param verb: The HTTP verb of the request.
+        :param url: The path of the request.
+        :param body: The JSON body of the request, if it has one.
+        """
+        rows = self.get_rows()
+        response = self.send(verb, url, body)
+        self.assertEqual(400, response.status_code)
+        self.assertIn("User andy is not authorized", response.get_json().get("error"))
+        self.assertEqual(rows, self.get_rows())
+
+    def test_accepted_admin_can_manage_group(self) -> None:
+        """
+        Prove that an accepted admin can make every request that the other tests expect to be refused.
+        """
+        self.add_membership("accepted", "admin")
+
+        for verb, url, body, status_code in self.ADMIN_REQUESTS:
+            with self.subTest(f"{verb} {url}"):
+                rows = self.get_rows()
+                response = self.send(verb, url, body)
+                self.assertEqual(status_code, response.status_code)
+                self.assertNotEqual(rows, self.get_rows())
+
+    def test_pending_admin_cannot_manage_group(self) -> None:
+        """
+        Prove that an admin who isn't accepted yet can't change the group or its members, or accept themselves.
+        """
+        self.add_membership("pending", "admin")
+
+        for verb, url, body, _ in self.ADMIN_REQUESTS:
+            with self.subTest(f"{verb} {url}"):
+                self.assert_refused(verb, url, body)
+
+    def test_admin_of_another_group_cannot_manage_group(self) -> None:
+        """
+        Prove that an accepted admin of one group can't change another group or its members.
+        """
+        self.assertTrue(GroupMemberDao.is_admin(1, "andy"))
+        self.assertIsNone(GroupMemberDao.get_group_member(7, "andy"))
+
+        for verb, url, body, _ in self.ADMIN_REQUESTS:
+            with self.subTest(f"{verb} {url}"):
+                self.assert_refused(verb, url, body)
+
+    def test_accepted_user_cannot_become_an_admin(self) -> None:
+        """
+        Prove that an accepted member of a group can't make themselves an admin.
+        """
+        self.add_membership("accepted", "user")
+        self.assert_refused("PUT", "/v2/groups/members/7/andy", self.ADMIN)
+
+    def test_joining_group_makes_pending_user(self) -> None:
+        """
+        Prove that joining a group makes a pending membership with the 'user' role, even if the request asks for more.
+        """
+        for name, extra in {"join": {}, "join as an admin": self.ADMIN}.items():
+            with self.subTest(name):
+                group = {"team_name": "saintsxctf", "group_name": "wmensxc"}
+                body = {
+                    "teams_joined": [],
+                    "teams_left": [],
+                    "groups_joined": [{**group, **extra}],
+                    "groups_left": [],
+                }
+                response = self.send("PUT", "/v2/users/memberships/andy", body)
+                self.assertEqual(201, response.status_code)
+
+                member = GroupMemberDao.get_group_member(7, "andy")
+                self.assertIsNotNone(member)
+                self.assertEqual("pending", member.status)
+                self.assertEqual("user", member.user)
+
+                # Leave the group, so that the next request joins it again.
+                # pylint: disable=no-member
+                db.session.delete(member)
+                db.session.commit()

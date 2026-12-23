@@ -16,6 +16,7 @@ December 2026; their full commit histories were carried over, and their tags are
 | [`functions`](functions) | AWS Lambda functions for email and pictures (`fn.saintsxctf.com`) | [saints-xctf-functions](https://github.com/AJarombek/saints-xctf-functions) |
 | [`infrastructure`](infrastructure) | Terraform and tests for the AWS infrastructure | [saints-xctf-infrastructure](https://github.com/AJarombek/saints-xctf-infrastructure) |
 | [`ios`](ios) | Swift iOS app | [saints-xctf-ios](https://github.com/AJarombek/saints-xctf-ios) |
+| [`smoke`](smoke) | Read-only checks of the deployed website and API | |
 
 The database schema lives in the private `saints-xctf-database` repository.
 
@@ -23,3 +24,6 @@ The database schema lives in the private `saints-xctf-database` repository.
 
 All GitHub Actions workflows are in [`.github/workflows`](.github/workflows), prefixed with the directory they belong
 to. Push and pull request workflows only run when files in their directory change.
+
+The smoke tests check the live website and API every day. Start the Smoke Tests workflow by hand after a deploy, or run
+them locally with `node --test` in the [`smoke`](smoke) directory.

@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { DeletedLog, DeletedLogs, Log, RootState, User } from '../../../redux/types';
+import type { DeletedLog, DeletedLogs, Log, RootState, User } from '../../../redux/types';
 import { Link, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import Comments from '../Comments/Comments';

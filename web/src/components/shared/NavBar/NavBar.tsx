@@ -11,9 +11,10 @@ import classnames from 'classnames';
 import styles from './styles';
 import { AJButton, AJMobileHamburger, AJNavList } from 'jarombek-react-components';
 import saintsXCTFLogo from '../../../../assets/saintsxctf_logo.png';
-import { UserMeta } from '../../../redux/types';
+import type { UserMeta } from '../../../redux/types';
 import { useDispatch } from 'react-redux';
-import { signOut, SignOutAction } from '../../../redux/modules/auth';
+import type { SignOutAction } from '../../../redux/modules/auth';
+import { signOut } from '../../../redux/modules/auth';
 import { useSignInCheck } from '../../../hooks/shared';
 
 interface Props {

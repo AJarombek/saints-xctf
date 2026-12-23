@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
 import SignInBody from '../../components/sign-in/SignInBody';
-import { RootState } from '../../redux/types';
+import type { RootState } from '../../redux/types';
 import { useSetTitle } from '../../hooks/shared';
 
 type Props = {};

@@ -4,11 +4,13 @@
  * @since 2/10/2021
  */
 
-import React, { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames, { Argument } from 'classnames';
-import { Meta, UploadingPicture } from '../../../redux/types';
+import type { Argument } from 'classnames';
+import classNames from 'classnames';
+import type { Meta, UploadingPicture } from '../../../redux/types';
 import ProgressBar from '../ProgressBar';
 
 interface Props {

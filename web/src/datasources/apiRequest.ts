@@ -4,8 +4,9 @@
  * @since 5/2/2020
  */
 
-import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { Store } from 'redux';
+import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios from 'axios';
+import type { Store } from 'redux';
 import { SIGNOUT } from '../redux/modules/auth';
 
 // Failed API requests have an error message in their body.

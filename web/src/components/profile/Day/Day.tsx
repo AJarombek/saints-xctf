@@ -7,7 +7,7 @@
 import React, { memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import moment from 'moment';
+import type moment from 'moment';
 import classNames from 'classnames';
 
 interface Props {

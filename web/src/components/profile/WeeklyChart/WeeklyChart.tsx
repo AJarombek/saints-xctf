@@ -7,7 +7,12 @@
 import React, { useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { ExerciseFilters, RangeViewExerciseType, RangeViewExerciseTypeFilters, UserMeta } from '../../../redux/types';
+import type {
+  ExerciseFilters,
+  RangeViewExerciseType,
+  RangeViewExerciseTypeFilters,
+  UserMeta,
+} from '../../../redux/types';
 import FilterButtons from '../../shared/FilterButtons';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { FeelColors } from '../../../styles/colors';

@@ -7,7 +7,7 @@
 import React, { useEffect } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { UserMeta, StatsMeta } from '../../../redux/types';
+import type { UserMeta, StatsMeta } from '../../../redux/types';
 import { useDispatch } from 'react-redux';
 import { getUserStats } from '../../../redux/modules/profile';
 import StatisticSection from '../../shared/StatisticSection/StatisticSection';

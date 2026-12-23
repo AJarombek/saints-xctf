@@ -6,10 +6,10 @@
 
 import { api } from '../../datasources/apiRequest';
 import moment from 'moment';
-import { Group, Team, TeamState } from '../types';
-import { Dispatch } from 'redux';
-import { AppThunk } from '../store';
-import { ApiError } from '../../datasources/apiRequest';
+import type { Group, Team, TeamState } from '../types';
+import type { Dispatch } from 'redux';
+import type { AppThunk } from '../store';
+import type { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const GET_TEAM_REQUEST = 'saints-xctf-web/teams/GET_TEAM_REQUEST';

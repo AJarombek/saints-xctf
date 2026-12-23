@@ -4,10 +4,12 @@
  * @since 11/20/2020
  */
 
-import React, { Dispatch, SetStateAction, useRef, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import React, { useRef, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import classNames, { Argument } from 'classnames';
+import type { Argument } from 'classnames';
+import classNames from 'classnames';
 
 interface Props {
   setFile: Dispatch<SetStateAction<File>>;

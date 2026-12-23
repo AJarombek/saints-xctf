@@ -8,8 +8,8 @@ import React, { memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import Week from '../Week';
-import { RangeViewItem } from '../../../redux/types';
-import moment from 'moment';
+import type { RangeViewItem } from '../../../redux/types';
+import type moment from 'moment';
 
 interface Props {
   rangeViewItems: RangeViewItem[];

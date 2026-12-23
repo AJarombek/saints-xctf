@@ -7,10 +7,10 @@
 import React, { memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import moment from 'moment';
+import type moment from 'moment';
 import Day from '../Day';
 import WeekTotal from '../WeekTotal';
-import { RangeViewItem } from '../../../redux/types';
+import type { RangeViewItem } from '../../../redux/types';
 
 interface Props {
   start: moment.Moment;

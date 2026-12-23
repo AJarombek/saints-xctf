@@ -8,7 +8,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { GroupMember, RootState, TeamMembership, User, Users } from '../../../redux/types';
+import type { GroupMember, RootState, TeamMembership, User, Users } from '../../../redux/types';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserMemberships } from '../../../redux/modules/profile';
 import { useNavigate } from 'react-router-dom';

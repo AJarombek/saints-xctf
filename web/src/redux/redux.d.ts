@@ -1,4 +1,4 @@
-import { ThunkAction } from 'redux-thunk';
+import type { ThunkAction } from 'redux-thunk';
 
 // Lets every 'dispatch' function accept thunks, and actions that are declared as an interface.
 declare module 'redux' {

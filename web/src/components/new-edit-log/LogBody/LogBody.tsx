@@ -4,7 +4,8 @@
  * @since 8/16/2020
  */
 
-import React, { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
@@ -14,7 +15,7 @@ import { FeelColors } from '../../../styles/colors';
 import AutoResizeTextArea from '../../shared/AutoResizeTextArea/AutoResizeTextArea';
 import { useNavigate } from 'react-router-dom';
 import classNames from 'classnames';
-import { Log, RootState, User } from '../../../redux/types';
+import type { Log, RootState, User } from '../../../redux/types';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup/DefaultErrorPopup';
 import { useDispatch, useSelector } from 'react-redux';
 import { invalidateLogCreated, invalidateLogUpdated, postLog, putLog } from '../../../redux/modules/logs';

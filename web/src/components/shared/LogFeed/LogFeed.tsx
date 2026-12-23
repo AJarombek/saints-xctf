@@ -7,7 +7,7 @@
 import React, { useMemo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { Log, LogFeeds, User } from '../../../redux/types';
+import type { Log, LogFeeds, User } from '../../../redux/types';
 import ExerciseLog from '../../shared/ExerciseLog/ExerciseLog';
 import { AJLoadingDots } from 'jarombek-react-components';
 

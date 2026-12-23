@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { GroupMeta, Memberships, RootState, TeamMembership, User, Users } from '../../../redux/types';
+import type { GroupMeta, Memberships, RootState, TeamMembership, User, Users } from '../../../redux/types';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserMemberships } from '../../../redux/modules/profile';
 import { getTeamGroups } from '../../../redux/modules/teams';

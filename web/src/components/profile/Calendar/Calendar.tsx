@@ -8,9 +8,10 @@ import React, { useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import Month from '../Month';
-import moment, { Moment } from 'moment';
+import type { Moment } from 'moment';
+import moment from 'moment';
 import { useRangeView } from '../../../hooks/shared';
-import { RangeViewExerciseType, RangeViewExerciseTypeFilters, UserMeta } from '../../../redux/types';
+import type { RangeViewExerciseType, RangeViewExerciseTypeFilters, UserMeta } from '../../../redux/types';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 
 interface Props {

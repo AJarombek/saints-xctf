@@ -8,7 +8,7 @@ import React, { useMemo, memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import classNames from 'classnames';
-import { GroupMember } from '../../../redux/types';
+import type { GroupMember } from '../../../redux/types';
 import { AJButton } from 'jarombek-react-components';
 
 interface Props {

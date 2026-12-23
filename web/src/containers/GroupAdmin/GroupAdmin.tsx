@@ -10,7 +10,7 @@ import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
-import { GroupMeta, RootState } from '../../redux/types';
+import type { GroupMeta, RootState } from '../../redux/types';
 import HomeFooter from '../../components/home/HomeFooter/HomeFooter';
 import { useAdminCheck, useSetTitle, useSignInCheck } from '../../hooks/shared';
 import GroupAdminBody from '../../components/group-admin/GroupAdminBody/GroupAdminBody';

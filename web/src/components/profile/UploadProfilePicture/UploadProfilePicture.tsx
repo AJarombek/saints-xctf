@@ -4,8 +4,9 @@
  * @since 1/27/2021
  */
 
-import React, { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
-import { RootState, UploadingProfilePicture, UserMeta } from '../../../redux/types';
+import type { Dispatch, SetStateAction } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import type { RootState, UploadingProfilePicture, UserMeta } from '../../../redux/types';
 import UploadPicture from '../../shared/UploadPicture';
 import { putUser, uploadProfilePicture } from '../../../redux/modules/profile';
 import { useDispatch, useSelector } from 'react-redux';

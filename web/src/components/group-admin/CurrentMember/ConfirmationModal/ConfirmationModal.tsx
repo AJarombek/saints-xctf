@@ -9,7 +9,7 @@ import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { AJButton, AJModal } from 'jarombek-react-components';
 import LoadingSpinner from '../../../shared/LoadingSpinner';
-import { GroupMeta, MemberDetails, RootState } from '../../../../redux/types';
+import type { GroupMeta, MemberDetails, RootState } from '../../../../redux/types';
 import { useSelector } from 'react-redux';
 
 interface Props {

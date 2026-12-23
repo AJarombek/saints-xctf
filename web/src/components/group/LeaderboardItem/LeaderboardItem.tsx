@@ -7,7 +7,7 @@
 import React, { useMemo, memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { CurrentLeaderboardItem } from '../Leaderboard';
+import type { CurrentLeaderboardItem } from '../Leaderboard';
 
 const useStyles = createUseStyles(styles);
 

@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { GroupMeta, RootState, TeamMeta } from '../../../redux/types';
+import type { GroupMeta, RootState, TeamMeta } from '../../../redux/types';
 import PageTabs from '../../shared/PageTabs';
 import { useDispatch, useSelector } from 'react-redux';
 import { getGroup, getGroupTeam } from '../../../redux/modules/groups';
@@ -16,7 +16,7 @@ import ManageUsers from '../ManageUsers/ManageUsers';
 import SendActivationCode from '../SendActivationCode';
 import EditGroup from '../EditGroup';
 import { AJSelect } from 'jarombek-react-components';
-import { Tab } from '../../shared/PageTabs/PageTabs';
+import type { Tab } from '../../shared/PageTabs/PageTabs';
 
 interface Props {
   group: GroupMeta;

@@ -5,7 +5,7 @@
  */
 
 import Mixins, { FontMixins } from './mixins';
-import { Styles } from 'react-jss';
+import type { Styles } from 'react-jss';
 
 export class Modules {
   static membershipModal = (): Styles<'body' | 'title' | 'buttons'> => ({

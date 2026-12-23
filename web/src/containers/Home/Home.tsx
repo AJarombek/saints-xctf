@@ -16,7 +16,7 @@ import HomeAbout from '../../components/home/HomeAbout';
 import HomeApps from '../../components/home/HomeApps';
 import HomeTestimonials from '../../components/home/HomeTestimonials';
 import HomeFooter from '../../components/home/HomeFooter';
-import { RootState } from '../../redux/types';
+import type { RootState } from '../../redux/types';
 import { useSetTitle } from '../../hooks/shared';
 
 type Props = {};

@@ -14,7 +14,7 @@ import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
 import ForgotPasswordResetBody from '../../components/forgot-password/ForgotPasswordResetBody';
 import { useSelector } from 'react-redux';
-import { RootState } from '../../redux/types';
+import type { RootState } from '../../redux/types';
 import { useSetTitle } from '../../hooks/shared';
 
 type Props = {};

@@ -14,7 +14,7 @@ import SwiftUI
 struct LeaderboardView: View {
     let group: Group
 
-    @State private var interval = Leaderboard.Interval.all
+    @State private var interval = Leaderboard.Interval.month
     @State private var filter = ExerciseFilter()
     @State private var items: [Leaderboard.Interval: [LeaderboardItem]] = [:]
     @State private var failed: Set<Leaderboard.Interval> = []
@@ -45,7 +45,7 @@ struct LeaderboardView: View {
                 let entries = Leaderboard(items, filter: filter).entries
 
                 if entries.isEmpty {
-                    Text("No exercises yet").foregroundColor(.secondary)
+                    Text("No exercises in this time").foregroundColor(.secondary)
                 }
 
                 ForEach(Array(entries.enumerated()), id: \.element.username) { index, entry in

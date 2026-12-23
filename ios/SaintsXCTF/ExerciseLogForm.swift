@@ -21,6 +21,13 @@ class ExerciseLogForm: ObservableObject {
     @Published var isEditingDescription = false
     @Published var showCanceling = false
 
+    // Called after the user cancels a new log, when the form is empty again
+    let onCancel: () -> Void
+
+    init(onCancel: @escaping () -> Void = {}) {
+        self.onCancel = onCancel
+    }
+
     func reset() {
         nameStatus = InputStatus.initial
         distanceStatus = InputStatus.initial

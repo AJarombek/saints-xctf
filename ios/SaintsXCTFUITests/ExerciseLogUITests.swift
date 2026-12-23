@@ -396,6 +396,10 @@ class ExerciseLogUITests: XCTestCase {
         XCTAssert(alert.exists)
 
         alert.buttons["Yes"].tap()
+
+        // Cancelling goes back to the home page
+        XCTAssert(tabBar.buttons["Home"].isSelected)
+        tabBar.buttons["New Log"].tap()
         XCTAssertFalse(alert.exists)
 
         cancelButton.tap()
@@ -452,6 +456,10 @@ class ExerciseLogUITests: XCTestCase {
 
         cancelButton.tap()
         alert.buttons["Yes"].tap()
+
+        // Cancelling goes back to the home page
+        XCTAssert(tabBar.buttons["Home"].isSelected)
+        tabBar.buttons["New Log"].tap()
 
         XCTAssert(elementsQuery.staticTexts["Average"].waitForExistence(timeout: 2))
 

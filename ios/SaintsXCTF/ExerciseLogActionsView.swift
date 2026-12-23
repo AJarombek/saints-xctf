@@ -113,6 +113,7 @@ struct ExerciseLogActionsView: View {
     func onConfirmCancel() {
         log.reset()
         form.reset()
+        form.onCancel()
     }
 }
 

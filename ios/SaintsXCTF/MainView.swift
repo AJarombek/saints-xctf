@@ -12,23 +12,36 @@ import SwiftUI
  The tabs of the app.
  */
 struct MainView: View {
+    @State private var selected = Page.home
+
+    private enum Page {
+        case home
+        case profile
+        case newLog
+        case groups
+        case signOut
+    }
+
     var body: some View {
-        TabView {
-            tab("Home", icon: "house.fill") { LogFeedView(.everybody) }
-            tab("Profile", icon: "person") { ProfileView() }
-            tab("New Log", icon: "plus.circle.fill") { CreateExerciseLogView() }
-            tab("Groups", icon: "person.2.fill") { GroupListView() }
-            tab("Sign Out", icon: "rectangle.portrait.and.arrow.forward") { SignOutView() }
+        TabView(selection: $selected) {
+            tab(.home, "Home", icon: "house.fill") { LogFeedView(.everybody) }
+            tab(.profile, "Profile", icon: "person") { ProfileView() }
+            tab(.newLog, "New Log", icon: "plus.circle.fill") { CreateExerciseLogView { selected = .home } }
+            tab(.groups, "Groups", icon: "person.2.fill") { GroupListView() }
+            tab(.signOut, "Sign Out", icon: "rectangle.portrait.and.arrow.forward") { SignOutView() }
         }
         .accentColor(Color(ColorSet.saintsRed.rawValue))
     }
 
-    private func tab<Page: View>(_ title: String, icon: String, @ViewBuilder page: () -> Page) -> some View {
-        NavigationView(content: page)
+    private func tab<Content: View>(
+        _ page: Page, _ title: String, icon: String, @ViewBuilder content: () -> Content
+    ) -> some View {
+        NavigationView(content: content)
             .navigationViewStyle(.stack)
             .tabItem {
                 Label(title, systemImage: icon)
             }
+            .tag(page)
     }
 }
 

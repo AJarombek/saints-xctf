@@ -68,7 +68,7 @@ class SignUpUIStubTests: XCTestCase {
         sleep(1)
 
         let fields = [
-            ("Username", "andy"), ("First Name", "Andy"), ("Last Name", "Jarombek"), ("Email", "andy@example.com"),
+            ("Username", "andy"), ("First Name", "Andy"), ("Last Name", "Rivers"), ("Email", "andy@example.com"),
             ("Password", "password1"), ("Confirm Password", "password1"), ("Activation Code", "abc123"),
         ]
 

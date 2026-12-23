@@ -39,6 +39,11 @@ class HomeUIStubTests: XCTestCase {
 
         let logCell1 = logTableView.cells.element(matching: .cell, identifier: "LogCell1")
         XCTAssert(logCell1.exists)
+
+        // The buttons to edit and delete a log don't cover its date
+        XCTAssertLessThanOrEqual(
+            logCell0.textViews["DateLabel"].frame.maxX, logCell0.buttons["EditButton"].frame.minX
+        )
     }
 
     func testAbleToViewProfileFromLog() throws {

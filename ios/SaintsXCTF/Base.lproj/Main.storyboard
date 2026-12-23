@@ -294,9 +294,11 @@
                                 <connections>
                                     <outlet property="commentsButton" destination="ZEy-6j-OeE" id="jSQ-sS-fbd"/>
                                     <outlet property="dateLabel" destination="xS7-gu-K0R" id="XhD-cQ-Q2X"/>
+                                    <outlet property="dateTrailing" destination="UYb-q6-zqI" id="dTr-Lg-Ce1"/>
                                     <outlet property="deleteButton" destination="PVN-xu-MPb" id="G62-ZR-sd0"/>
                                     <outlet property="descriptionLabel" destination="Nol-T3-Uj4" id="u29-jT-FmW"/>
                                     <outlet property="editButton" destination="fgh-OF-z0d" id="kdf-Uj-XK0"/>
+                                    <outlet property="extraUserWidth" destination="aFV-Hm-ogv" id="eUw-Lg-Ce1"/>
                                     <outlet property="nameLabel" destination="Dd8-8u-fXj" id="naA-zd-IW4"/>
                                     <outlet property="typeLabel" destination="2VM-X6-oEn" id="eU7-or-ajM"/>
                                     <outlet property="userLabel" destination="y4e-xk-vUC" id="G7O-ca-Jtw"/>

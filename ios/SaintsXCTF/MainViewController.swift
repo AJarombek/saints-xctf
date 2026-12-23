@@ -218,10 +218,10 @@ class MainViewController: UITableViewController, UITextViewDelegate {
             let username = user.username ?? ""
 
             // Show the edit and delete buttons if the log username matches the signed in username
-            if username == logData.username! {
-                cell.editButton.isHidden = false
-                cell.deleteButton.isHidden = false
+            let isOwnLog = username == logData.username!
+            cell.setButtons(visible: isOwnLog)
 
+            if isOwnLog {
                 // Set the styles of the edit and delete buttons
                 cell.editButton.backgroundColor = UIColor(0xCCCCCC, a: 0.9)
                 cell.deleteButton.backgroundColor = UIColor(0xCCCCCC, a: 0.9)
@@ -235,10 +235,6 @@ class MainViewController: UITableViewController, UITextViewDelegate {
                 // Add click listeners to the buttons
                 cell.editButton.addTarget(cell, action: #selector(LogTableViewCell.editLog), for: .touchUpInside)
                 cell.deleteButton.addTarget(cell, action: #selector(LogTableViewCell.deleteLog), for: .touchUpInside)
-
-            } else {
-                cell.editButton.isHidden = true
-                cell.deleteButton.isHidden = true
             }
 
             cell.setStyle(withFeel: logData.feel!)

@@ -32,6 +32,10 @@ class LogTableViewCell: UITableViewCell {
     @IBOutlet weak var deleteButton: UIButton!
     @IBOutlet weak var editButton: UIButton!
 
+    // The space right of the date, and how much wider the label of the user is than the date
+    @IBOutlet weak var dateTrailing: NSLayoutConstraint!
+    @IBOutlet weak var extraUserWidth: NSLayoutConstraint!
+
     // Add padding to the cell
     override var frame: CGRect {
         get {
@@ -68,6 +72,21 @@ class LogTableViewCell: UITableViewCell {
         nameLabel.text = ""
         typeLabel.text = ""
         descriptionLabel.text = ""
+    }
+
+    /**
+     Show or hide the edit and delete buttons.  They're in the top right corner, so the date moves to the left of them.
+     - parameters:
+     - visible: whether the signed in user can edit the log
+     */
+    func setButtons(visible: Bool) {
+        editButton.isHidden = !visible
+        deleteButton.isHidden = !visible
+        editButton.accessibilityIdentifier = "EditButton"
+        deleteButton.accessibilityIdentifier = "DeleteButton"
+
+        dateTrailing.constant = visible ? 58 : 0
+        extraUserWidth.constant = visible ? 90 : 120
     }
 
     /**

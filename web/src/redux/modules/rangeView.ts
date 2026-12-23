@@ -8,12 +8,10 @@ import { api } from '../../datasources/apiRequest';
 import moment from 'moment';
 import type { Dispatch } from 'redux';
 import type {
-  RangeViewBuckets,
   RangeViewExerciseType,
-  RangeViewExerciseTypeFilters,
   RangeViewFilter,
   RangeViewItem,
-  RangeViews,
+  RangeViewItemsMeta,
   RangeViewState,
 } from '../types';
 import type { AppThunk } from '../store';
@@ -70,10 +68,22 @@ const initialState: RangeViewState = {
   groups: {},
 };
 
-function getRangeViewRequestReducer(state: RangeViewState, action: GetRangeViewRequestAction): RangeViewState {
-  const buckets = state[action.filterBy as RangeViewFilter] ?? ({} as RangeViewBuckets);
-  const exerciseTypes = buckets[action.bucket] ?? ({} as RangeViewExerciseTypeFilters);
-  const rangeViews = exerciseTypes[action.exerciseTypes as RangeViewExerciseType] ?? ({} as RangeViews);
+/**
+ * Update the range view that an action is about, and keep all others as they are.
+ * @param state The range views before the action.
+ * @param action An action with the filter, bucket, exercise types and date range of a range view.
+ * @param update Creates the new range view from the previous one, which is undefined the first time.
+ * @return The range views after the action.
+ */
+function updateRangeView(
+  state: RangeViewState,
+  action: GetRangeViewRequestAction | GetRangeViewSuccessAction | GetRangeViewFailureAction,
+  update: (previous?: RangeViewItemsMeta) => RangeViewItemsMeta,
+): RangeViewState {
+  const buckets = state[action.filterBy as RangeViewFilter];
+  const exerciseTypes = buckets?.[action.bucket];
+  const rangeViews = exerciseTypes?.[action.exerciseTypes as RangeViewExerciseType];
+  const dates = `${action.start}:${action.end}`;
 
   return {
     ...state,
@@ -83,61 +93,7 @@ function getRangeViewRequestReducer(state: RangeViewState, action: GetRangeViewR
         ...exerciseTypes,
         [action.exerciseTypes]: {
           ...rangeViews,
-          [`${action.start}:${action.end}`]: {
-            ...rangeViews[`${action.start}:${action.end}`],
-            isFetching: true,
-            lastUpdated: moment().unix(),
-          },
-        },
-      },
-    },
-  };
-}
-
-function getRangeViewSuccessReducer(state: RangeViewState, action: GetRangeViewSuccessAction): RangeViewState {
-  const buckets = state[action.filterBy as RangeViewFilter] ?? ({} as RangeViewBuckets);
-  const exerciseTypes = buckets[action.bucket] ?? ({} as RangeViewExerciseTypeFilters);
-  const rangeViews = exerciseTypes[action.exerciseTypes as RangeViewExerciseType] ?? ({} as RangeViews);
-
-  return {
-    ...state,
-    [action.filterBy]: {
-      ...buckets,
-      [action.bucket]: {
-        ...exerciseTypes,
-        [action.exerciseTypes]: {
-          ...rangeViews,
-          [`${action.start}:${action.end}`]: {
-            isFetching: false,
-            lastUpdated: moment().unix(),
-            items: action.items,
-            serverError: null,
-          },
-        },
-      },
-    },
-  };
-}
-
-function getRangeViewFailureReducer(state: RangeViewState, action: GetRangeViewFailureAction): RangeViewState {
-  const buckets = state[action.filterBy as RangeViewFilter] ?? ({} as RangeViewBuckets);
-  const exerciseTypes = buckets[action.bucket] ?? ({} as RangeViewExerciseTypeFilters);
-  const rangeViews = exerciseTypes[action.exerciseTypes as RangeViewExerciseType] ?? ({} as RangeViews);
-
-  return {
-    ...state,
-    [action.filterBy]: {
-      ...buckets,
-      [action.bucket]: {
-        ...exerciseTypes,
-        [action.exerciseTypes]: {
-          ...rangeViews,
-          [`${action.start}:${action.end}`]: {
-            isFetching: false,
-            lastUpdated: moment().unix(),
-            items: null,
-            serverError: action.serverError,
-          },
+          [dates]: update(rangeViews?.[dates]),
         },
       },
     },
@@ -157,11 +113,25 @@ function removeUserRangeViewReducer(state: RangeViewState, action: RemoveUserRan
 export default function reducer(state = initialState, action: RangeViewActionTypes): RangeViewState {
   switch (action.type) {
     case GET_RANGE_VIEW_REQUEST:
-      return getRangeViewRequestReducer(state, action);
+      return updateRangeView(state, action, (previous) => ({
+        ...previous,
+        isFetching: true,
+        lastUpdated: moment().unix(),
+      }));
     case GET_RANGE_VIEW_SUCCESS:
-      return getRangeViewSuccessReducer(state, action);
+      return updateRangeView(state, action, () => ({
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        items: action.items,
+        serverError: null,
+      }));
     case GET_RANGE_VIEW_FAILURE:
-      return getRangeViewFailureReducer(state, action);
+      return updateRangeView(state, action, () => ({
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        items: null,
+        serverError: action.serverError,
+      }));
     case REMOVE_USER_RANGE_VIEW:
       return removeUserRangeViewReducer(state, action);
     default:

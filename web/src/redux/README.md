@@ -7,7 +7,6 @@ Configure Redux as the state management system for the application.
 | Filename                 | Description                                                                |
 |--------------------------|----------------------------------------------------------------------------|
 | `modules`                | Redux modules containing Reducers, Actions, and Action Creators.           |
-| `appState.js`            | Sample application state maintained by Redux.                              |
 | `store.ts`               | Configuration and creation of the Redux store.                             |
 | `types.ts`               | Typescript types used throughout the application.                          |
 

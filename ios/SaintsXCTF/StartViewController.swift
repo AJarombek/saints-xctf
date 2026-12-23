@@ -36,7 +36,7 @@ class StartViewController: UIViewController {
         DispatchQueue.main.asyncAfter(
             deadline: .now() + .seconds(2),
             execute: {
-                _ = SignedInUser()
+                SignedInUser.restore()
                 _ = UserJWT()
 
                 let user = SignedInUser.user

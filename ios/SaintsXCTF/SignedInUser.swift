@@ -12,22 +12,31 @@ import os.log
 /**
  Class with helper methods to save and remove the signed in user from the filesystem
  */
-class SignedInUser {
+class SignedInUser: ObservableObject {
+
+    static let shared = SignedInUser()
 
     static let logTag = OSLog(subsystem: "SaintsXCTF.App.SignedInUser", category: "SignedInUser")
 
     // Hold the user to be saved to the filesystem
-    static var user = User()
+    @Published private var user = User()
+
+    static var user: User {
+        get { shared.user }
+        set { shared.user = newValue }
+    }
 
     // Get the url to the document directory where we will store the user object
     static let userArchiveURL: URL = {
         SignedInUser.getDocumentsDirectory().appendingPathComponent("user.archive")
     }()
 
+    private init() {}
+
     /**
-     On initialization, check to see if an archived user exists
+     Sign in the user that is saved in the filesystem, if there is one
      */
-    init() {
+    static func restore() {
         guard let data = try? Data(contentsOf: SignedInUser.userArchiveURL) else {
             return
         }
@@ -48,6 +57,17 @@ class SignedInUser {
     static func getDocumentsDirectory() -> URL {
         let paths = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
         return paths[0]
+    }
+
+    /**
+     Replace the signed in user with a newer version of the same user, and save it
+     - parameters:
+     - user: The user from the API, which has no groups
+     */
+    static func update(_ user: User) {
+        user.groups = user.groups ?? SignedInUser.user.groups
+        SignedInUser.user = user
+        _ = saveUser()
     }
 
     /**

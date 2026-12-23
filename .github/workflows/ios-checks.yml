@@ -86,6 +86,7 @@ jobs:
           -only-testing:SaintsXCTFUITests/ExerciseLogUIStubTests
           -only-testing:SaintsXCTFUITests/SignUpUIStubTests
           -only-testing:SaintsXCTFUITests/PickGroupUIStubTests
+          -only-testing:SaintsXCTFUITests/EditProfileUIStubTests
 
       # The report has screenshots of the failed tests
       - name: Upload the Test Report

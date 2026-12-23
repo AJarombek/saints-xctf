@@ -83,4 +83,35 @@ class FnClient {
         }
     }
 
+    /**
+     Handle POST Requests to get a URL that a profile picture can be uploaded to
+     - parameters:
+     - username: Username of the signed in user.
+     - contentType: MIME type of the picture.
+     - completion: Callback function which is invoked once the POST request is fulfilled.
+     */
+    static func pictureUploadPostRequest(
+        withUsername username: String, contentType: String, completion: @escaping (PictureUpload?) -> Void
+    ) {
+        guard let url = URL(string: "\(fnBaseUrl)/uasset/signed-url/user"),
+            let body = try? JSONEncoder().encode(["username": username, "contentType": contentType])
+        else {
+            completion(nil)
+            return
+        }
+
+        APIRequest.post(
+            withURL: url, andJson: String(decoding: body, as: UTF8.self), fromController: nil, authToken: UserJWT.jwt
+        ) { json in
+            completion(json.flatMap { try? JSONDecoder().decode(PictureUpload.self, from: Data($0.utf8)) })
+        }
+    }
+}
+
+/**
+ Where a picture can be uploaded, and the name that it gets in the bucket.
+ */
+struct PictureUpload: Decodable {
+    let uploadUrl: String
+    let key: String
 }

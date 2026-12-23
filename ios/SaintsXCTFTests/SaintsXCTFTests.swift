@@ -66,7 +66,7 @@ class SaintsXCTFTests: XCTestCase {
         XCTAssertTrue(SignedInUser.saveUser())
 
         SignedInUser.user = User()
-        _ = SignedInUser()
+        SignedInUser.restore()
 
         let saved = SignedInUser.user
         XCTAssertEqual(saved.username, "andy")
@@ -86,7 +86,7 @@ class SaintsXCTFTests: XCTestCase {
         SignedInUser.user.username = "andy"
         XCTAssertTrue(SignedInUser.saveUser())
         XCTAssertTrue(SignedInUser.removeUser())
-        _ = SignedInUser()
+        SignedInUser.restore()
         XCTAssertEqual(SignedInUser.user.username, "")
     }
 }

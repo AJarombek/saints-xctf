@@ -32,6 +32,7 @@ enum StubHttpStatus: String, CaseIterable, Identifiable {
 class Stubs {
     let server = HttpServer()
     let authServer = HttpServer()
+    let fnServer = HttpServer()
 
     /**
      Start the stubs of the API and the auth service.  The user 'andy' is able to sign in.
@@ -40,6 +41,7 @@ class Stubs {
         // By default the servers have a background priority, and then requests time out when the computer is busy
         try server.start(9080, priority: .userInitiated)
         try authServer.start(9081, priority: .userInitiated)
+        try fnServer.start(9082, priority: .userInitiated)
 
         authServer.post["/token"] = { _ in .ok(.json(["result": "header.payload.signature"] as AnyObject)) }
         stubRequest(path: "/v2/users/andy", jsonData: UserStubs().andyData)
@@ -48,6 +50,7 @@ class Stubs {
     func stop() {
         server.stop()
         authServer.stop()
+        fnServer.stop()
     }
 
     /**

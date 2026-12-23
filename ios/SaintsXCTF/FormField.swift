@@ -15,6 +15,7 @@ struct FormField: View {
     let title: String
     @Binding var text: String
     let limit: Int
+    var isSecure = false
     var error: String? = nil
 
     var body: some View {
@@ -22,10 +23,10 @@ struct FormField: View {
             HStack {
                 Text(title)
                     .foregroundColor(Color(ColorSet.tip.rawValue))
-                    .frame(width: 120, alignment: .leading)
+                    .frame(width: 150, alignment: .leading)
                     .accessibilityHidden(true)
 
-                TextField("", text: $text)
+                input
                     .accessibilityLabel(title)
                     .onChange(of: text) { text = $0.safelyLimitedTo(length: limit) }
             }
@@ -35,6 +36,14 @@ struct FormField: View {
                     .font(.caption)
                     .foregroundColor(Color(UIColor(Constants.statusFailure)))
             }
+        }
+    }
+
+    @ViewBuilder private var input: some View {
+        if isSecure {
+            SecureField("", text: $text)
+        } else {
+            TextField("", text: $text)
         }
     }
 }

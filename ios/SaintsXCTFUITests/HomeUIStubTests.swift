@@ -30,15 +30,40 @@ class HomeUIStubTests: XCTestCase {
         signOut(app: app)
         submitCredentials(app: app, username: "andy", password: "password")
 
-        let error = NSPredicate(format: "value BEGINSWITH %@", "Can't reach SaintsXCTF")
-        XCTAssert(app.textViews.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
+        let error = NSPredicate(format: "label BEGINSWITH %@", "Can't reach SaintsXCTF")
+        XCTAssert(app.staticTexts.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
         XCTAssert(app.buttons["Log In"].isEnabled)
 
         // The credentials are right, but the API doesn't answer
         try apiStubs.authServer.start(Stubs.port + 1, priority: .userInitiated)
         apiStubs.server.stop()
-        app.staticTexts["Log In"].tap()
-        XCTAssert(app.textViews.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
+        app.buttons["Log In"].tap()
+        XCTAssert(app.staticTexts.matching(error).firstMatch.waitForExistence(timeout: slowTimeout))
+    }
+
+    func testExpiredSessionShowsSignInPage() throws {
+        openLogs()
+        apiStubs.server.get["/v2/log_feed/user/andy/25/0"] = { _ in .raw(401, "Unauthorized", nil, nil) }
+        app.tabBars["Tab Bar"].buttons["Profile"].tap()
+        app.buttons["Logs"].tap()
+        XCTAssert(app.textFields["Username"].waitForExistence(timeout: slowTimeout))
+        XCTAssertFalse(app.tabBars["Tab Bar"].exists)
+
+        app.launch()
+        XCTAssert(app.textFields["Username"].waitForExistence(timeout: slowTimeout))
+    }
+
+    func testStaysSignedIn() throws {
+        openLogs()
+        app.launch()
+        XCTAssert(app.otherElements["Log 2"].waitForExistence(timeout: slowTimeout))
+    }
+
+    func testSignOut() throws {
+        openLogs()
+        signOut(app: app)
+        app.launch()
+        XCTAssert(app.textFields["Username"].waitForExistence(timeout: slowTimeout))
     }
 
     func testDisplaysLogs() throws {

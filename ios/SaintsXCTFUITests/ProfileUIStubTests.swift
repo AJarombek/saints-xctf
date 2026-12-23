@@ -88,10 +88,6 @@ class ProfileUIStubTests: XCTestCase {
         app.launch()
         signOut(app: app)
         signIn(app: app, username: "andy", password: "password")
-
-        // The pages from before signing out stay open below the new ones until the app restarts
-        app.launch()
-        waitForFirstPage(app: app)
         app.tabBars["Tab Bar"].buttons["Profile"].tap()
     }
 }

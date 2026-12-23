@@ -34,8 +34,7 @@ struct LeaderboardView: View {
             content
         }
         .padding(.top)
-        .navigationTitle(group.group_title ?? "")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(group.group_title ?? "")
         .onAppear { load(interval) }
         .onChange(of: interval, perform: load)
     }
@@ -80,7 +79,6 @@ struct LeaderboardView: View {
         APIClient.groupLeaderboardGetRequest(
             withGroupId: group.id,
             inInterval: interval == .all ? nil : interval.rawValue,
-            fromController: nil,
             onError: { failed.insert(interval) }
         ) { leaderboard in
             if let leaderboard = leaderboard {

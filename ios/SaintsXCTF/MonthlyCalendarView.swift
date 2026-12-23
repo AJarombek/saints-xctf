@@ -45,8 +45,7 @@ struct MonthlyCalendarView: View {
             }
             .padding(.vertical)
         }
-        .navigationTitle("Monthly Calendar")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Monthly Calendar")
         .onAppear(perform: load)
         .onChange(of: filter) { _ in load() }
         .onChange(of: month) { _ in load() }

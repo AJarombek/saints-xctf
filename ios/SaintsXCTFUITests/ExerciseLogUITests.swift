@@ -29,7 +29,7 @@ class ExerciseLogUITests: XCTestCase {
         let scrollViewsQuery = app.scrollViews
         let elementsQuery = scrollViewsQuery.otherElements
 
-        XCTAssert(elementsQuery.staticTexts["Create Exercise Log"].exists)
+        XCTAssert(app.staticTexts["Create Exercise Log"].exists)
         XCTAssert(elementsQuery.staticTexts["Average"].exists)
         XCTAssert(elementsQuery.staticTexts["Exercise Name*"].exists)
         XCTAssert(elementsQuery.staticTexts["Location"].exists)

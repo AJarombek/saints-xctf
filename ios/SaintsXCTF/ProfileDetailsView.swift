@@ -48,8 +48,7 @@ struct ProfileDetailsView: View {
                     }
             }
         }
-        .navigationTitle("Edit Profile Details")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Edit Profile Details")
         .toolbar {
             Button("Save", action: save).disabled(saving)
         }
@@ -76,7 +75,7 @@ struct ProfileDetailsView: View {
         }
 
         saving = true
-        APIClient.userPutRequest(withUsername: user.username, andUser: changed, fromController: nil) { saved in
+        APIClient.userPutRequest(withUsername: user.username, andUser: changed) { saved in
             saving = false
 
             if let saved = saved {

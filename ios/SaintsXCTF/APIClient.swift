@@ -36,12 +36,10 @@ class APIClient {
      Handle GET Requests for a User
      - parameters:
          - username: the username of a user to retrieve
-         - controller:  UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func userGetRequest(
         withUsername username: String,
-        fromController controller: UIViewController?,
         onError: (() -> Void)? = nil,
         completion: @escaping (User) -> Void
     ) {
@@ -57,7 +55,7 @@ class APIClient {
         }
 
         // Generate the request with a completion function to parse JSON
-        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
+        APIRequest.get(withURL: url, onError: onError) {
             (json) -> Void in
 
             do {
@@ -95,11 +93,10 @@ class APIClient {
     /**
      Handle a GET request for all Users in the database
      - parameters:
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func usersGetRequest(
-        fromController controller: UIViewController?, completion: @escaping ([User]) -> Void
+        completion: @escaping ([User]) -> Void
     ) {
 
         let usersGetEndpoint = "\(apiBaseUrl)/v2/users"
@@ -108,7 +105,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -139,12 +136,10 @@ class APIClient {
      Handle a GET request for the group memberships of a user
      - parameters:
         - username: Unique identifier for a user of the application
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func userGroupsGetRequest(
         withUsername username: String,
-        fromController controller: UIViewController?,
         completion: @escaping ([GroupInfo]) -> Void
     ) {
         // Create the URL
@@ -154,7 +149,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -184,14 +179,12 @@ class APIClient {
     /**
      Handle a GET request for all the teams
      - parameters:
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func teamsGetRequest(
-        fromController controller: UIViewController?,
         completion: @escaping ([Team]) -> Void
     ) {
-        getRequest(path: "/v2/teams", fromController: controller) { (response: TeamsResponse) in
+        getRequest(path: "/v2/teams") { (response: TeamsResponse) in
             completion(response.teams)
         }
     }
@@ -200,15 +193,13 @@ class APIClient {
      Handle a GET request for the groups in a team.  There's no callback for a team without groups.
      - parameters:
         - teamName: Unique identifier for a team
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func teamGroupsGetRequest(
         withTeamName teamName: String,
-        fromController controller: UIViewController?,
         completion: @escaping ([TeamGroup]) -> Void
     ) {
-        getRequest(path: "/v2/teams/groups/\(teamName)", fromController: controller) { (response: TeamGroupsResponse) in
+        getRequest(path: "/v2/teams/groups/\(teamName)") { (response: TeamGroupsResponse) in
             completion(response.team_groups)
         }
     }
@@ -217,15 +208,13 @@ class APIClient {
      Handle a GET request for the teams and groups that a user is a member of
      - parameters:
         - username: Unique identifier for a user of the application
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func userMembershipsGetRequest(
         withUsername username: String,
-        fromController controller: UIViewController?,
         completion: @escaping ([TeamMembership]) -> Void
     ) {
-        getRequest(path: "/v2/users/memberships/\(username)", fromController: controller) {
+        getRequest(path: "/v2/users/memberships/\(username)") {
             (response: MembershipsResponse) in
             completion(response.memberships)
         }
@@ -235,12 +224,10 @@ class APIClient {
      Handle a GET request, and decode the response
      - parameters:
         - path: Path of the API endpoint
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     private static func getRequest<Response: Decodable>(
         path: String,
-        fromController controller: UIViewController?,
         completion: @escaping (Response) -> Void
     ) {
         guard let url = URL(string: apiBaseUrl + path) else {
@@ -248,7 +235,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) { json in
+        APIRequest.get(withURL: url) { json in
             if let response = try? JSONDecoder().decode(Response.self, from: Data(json.utf8)) {
                 completion(response)
             } else {
@@ -261,12 +248,10 @@ class APIClient {
      Handle GET Requests for an exercise Log
      - parameters:
         - logID: a unique identifier for an exercise log
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func logGetRequest(
         withLogID logID: Int,
-        fromController controller: UIViewController?,
         completion: @escaping (Log) -> Void
     ) {
 
@@ -278,7 +263,7 @@ class APIClient {
         }
 
         // Generate the request with a completion function to parse JSON
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -308,11 +293,10 @@ class APIClient {
     /**
      Handle a GET Request for all Logs in the database
      - parameters:
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func logsGetRequest(
-        fromController controller: UIViewController?, completion: @escaping ([Log]) -> Void
+        completion: @escaping ([Log]) -> Void
     ) {
 
         let logsGetEndpoint = "\(apiBaseUrl)/v2/logs"
@@ -321,7 +305,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -353,14 +337,12 @@ class APIClient {
      - parameters:
         - groupname: a unique name for a group
         - teamname:  a unique name for the team that a group is in
-        - controller: UI Controller that the API request originates from
         - onError: Callback function which is invoked instead of `completion` if the request fails
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupGetRequest(
         withGroupname groupname: String,
         inTeam teamname: String,
-        fromController controller: UIViewController?,
         onError: (() -> Void)? = nil,
         completion: @escaping (Group) -> Void
     ) {
@@ -372,7 +354,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
+        APIRequest.get(withURL: url, onError: onError) {
             (json) -> Void in
 
             do {
@@ -404,11 +386,10 @@ class APIClient {
     /**
      Handle a GET Request for all the Groups in the database
      - parameters:
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupsGetRequest(
-        fromController controller: UIViewController?, completion: @escaping ([Group]) -> Void
+        completion: @escaping ([Group]) -> Void
     ) {
 
         let groupsGetEndpoint = "\(apiBaseUrl)/v2/groups"
@@ -417,7 +398,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -449,14 +430,12 @@ class APIClient {
      - parameters:
         - groupname: a unique name for a group
         - teamname:  a unique name for the team that a group is in
-        - controller: UI Controller that the API request originates from
         - onError: Callback function which is invoked instead of `completion` if the request fails
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupMembersGetRequest(
         withGroupname groupname: String,
         inTeam teamname: String,
-        fromController controller: UIViewController?,
         onError: (() -> Void)? = nil,
         completion: @escaping ([GroupMember]?) -> Void
     ) {
@@ -467,7 +446,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
+        APIRequest.get(withURL: url, onError: onError) {
             (json) -> Void in
 
             do {
@@ -509,14 +488,12 @@ class APIClient {
      - parameters:
         - groupname: a unique name for a group
         - teamname:  a unique name for the team that a group is in
-        - controller: UI Controller that the API request originates from
         - onError: Callback function which is invoked instead of `completion` if the request fails
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func groupLeaderboardGetRequest(
         withGroupId groupId: Int,
         inInterval interval: String?,
-        fromController controller: UIViewController?,
         onError: (() -> Void)? = nil,
         completion: @escaping ([LeaderboardItem]?) -> Void
     ) {
@@ -527,7 +504,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
+        APIRequest.get(withURL: url, onError: onError) {
             (json) -> Void in
 
             do {
@@ -569,12 +546,10 @@ class APIClient {
      Handle GET Requests for a Comment
      - parameters:
         - commentId: a unique identifer for a comment
-        - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func commentGetRequest(
         withCommentId commentId: Int,
-        fromController controller: UIViewController?,
         completion: @escaping (Comment?) -> Void
     ) {
 
@@ -585,7 +560,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -623,11 +598,9 @@ class APIClient {
     /**
      Handle a GET Request for all the comments in the database
      - parameters:
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func commentsGetRequest(
-        fromController controller: UIViewController?,
         completion: @escaping ([Comment]?) -> Void
     ) {
 
@@ -637,7 +610,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -680,7 +653,6 @@ class APIClient {
          be the username of a user
          - limit: the maximum number of logs to return
          - offset: not the rapper
-         - controller: UI Controller that the API request originates from
          - onError: Callback function which is invoked instead of `completion` if the request fails
          - completion:  Callback function which is invoked once the GET request is fulfilled
      */
@@ -689,7 +661,6 @@ class APIClient {
         sortParam: String,
         limit: Int,
         offset: Int,
-        fromController controller: UIViewController?,
         onError: @escaping () -> Void,
         completion: @escaping ([Log]) -> Void
     ) {
@@ -700,7 +671,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller, onError: onError) {
+        APIRequest.get(withURL: url, onError: onError) {
             (json) -> Void in
 
             do {
@@ -739,7 +710,6 @@ class APIClient {
          r->Run, b->Bike, s->Swim, o->Other
          - start: the first day in the range view
          - end: the last day in the range view
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func rangeViewGetRequest(
@@ -748,7 +718,6 @@ class APIClient {
         filter: String,
         start: String,
         end: String,
-        fromController controller: UIViewController?,
         completion: @escaping ([RangeView]) -> Void
     ) {
 
@@ -758,7 +727,7 @@ class APIClient {
             return
         }
 
-        APIRequest.get(withURL: url, fromController: controller) {
+        APIRequest.get(withURL: url) {
             (json) -> Void in
 
             do {
@@ -799,13 +768,11 @@ class APIClient {
      Handle POST Requests for a User
      - parameters:
          - user: an object representing the user to create on the server
-         - controller: UI Controller that the API request originates from
          - onError: Callback function which is invoked with the API's error message, if there is one
          - completion:  Callback function which is invoked once the POST request is fulfilled
      */
     public static func userPostRequest(
         withUser user: User,
-        fromController controller: UIViewController?,
         onError: @escaping (String?) -> Void,
         completion: @escaping (User?) -> Void
     ) {
@@ -822,7 +789,6 @@ class APIClient {
         APIRequest.post(
             withURL: url,
             andJson: userJSON ?? "",
-            fromController: controller,
             authRequired: false,
             onError: onError
         ) {
@@ -837,12 +803,10 @@ class APIClient {
      Handle POST Requests for a Log
      - parameters:
          - log: an object representing the exercie log to create on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the POST request is fulfilled
      */
     public static func logPostRequest(
         withLog log: Log,
-        fromController controller: UIViewController?,
         completion: @escaping (Log?) -> Void
     ) {
 
@@ -855,7 +819,7 @@ class APIClient {
         // Convert the Log to a JSON string
         let logJSON = Mapper().toJSONString(log, prettyPrint: false)
 
-        APIRequest.post(withURL: url, andJson: logJSON ?? "", fromController: controller) {
+        APIRequest.post(withURL: url, andJson: logJSON ?? "") {
             (json) -> Void in
 
             let jsonResponse = json ?? ""
@@ -897,12 +861,10 @@ class APIClient {
      Handle POST Requests for a Comment
      - parameters:
          - comment: an object representing the comment to create on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the POST request is fulfilled
      */
     public static func commentPostRequest(
         withComment comment: Comment,
-        fromController controller: UIViewController?,
         completion: @escaping (Comment?) -> Void
     ) {
 
@@ -915,7 +877,7 @@ class APIClient {
         // Convert the Comment to a JSON string
         let commentJSON = Mapper().toJSONString(comment, prettyPrint: false)
 
-        APIRequest.post(withURL: url, andJson: commentJSON ?? "", fromController: controller) {
+        APIRequest.post(withURL: url, andJson: commentJSON ?? "") {
             (json) -> Void in
 
             let jsonResponse = json ?? ""
@@ -960,13 +922,11 @@ class APIClient {
      - parameters:
          - username: the username of an existing user on the server
          - user: an object representing the updated user to reflect on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the PUT request is fulfilled
      */
     public static func userPutRequest(
         withUsername username: String,
         andUser user: User,
-        fromController controller: UIViewController?,
         completion: @escaping (User?) -> Void
     ) {
 
@@ -979,7 +939,7 @@ class APIClient {
         // Convert the User to a JSON string
         let userJSON = Mapper().toJSONString(user, prettyPrint: false)
 
-        APIRequest.put(withURL: url, andJson: userJSON ?? "", fromController: controller) {
+        APIRequest.put(withURL: url, andJson: userJSON ?? "") {
             (json: String?) -> Void in
 
             let jsonResponse = json ?? ""
@@ -1022,13 +982,11 @@ class APIClient {
      - parameters:
          - username: the username of an existing user on the server
          - changes: the teams and groups that the user joins and leaves
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked with whether the changes are saved
      */
     public static func userMembershipsPutRequest(
         withUsername username: String,
         andChanges changes: MembershipChanges,
-        fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
         guard let url = URL(string: "\(apiBaseUrl)/v2/users/memberships/\(username)"),
@@ -1039,7 +997,7 @@ class APIClient {
             return
         }
 
-        APIRequest.put(withURL: url, andJson: String(decoding: body, as: UTF8.self), fromController: controller) {
+        APIRequest.put(withURL: url, andJson: String(decoding: body, as: UTF8.self)) {
             json in
             completion(json != nil)
         }
@@ -1050,13 +1008,11 @@ class APIClient {
      - parameters:
          - logID: the unique logId of an existing log on the server
          - log: an object representing the updated log to reflect on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the PUT request is fulfilled
      */
     public static func logPutRequest(
         withLogID logID: Int,
         andLog log: Log,
-        fromController controller: UIViewController?,
         completion: @escaping (Log?) -> Void
     ) {
 
@@ -1069,7 +1025,7 @@ class APIClient {
         // Convert the User to a JSON string
         let logJSON = Mapper().toJSONString(log, prettyPrint: false)
 
-        APIRequest.put(withURL: url, andJson: logJSON ?? "", fromController: controller) {
+        APIRequest.put(withURL: url, andJson: logJSON ?? "") {
             (json) -> Void in
 
             let jsonResponse = json ?? ""
@@ -1112,13 +1068,11 @@ class APIClient {
      - parameters:
      - commentId: the unqiue comment identifier for an existing comment on the server
      - comment: an object representing the updated comment to reflect on the server
-     - controller: UI Controller that the API request originates from
      - completion:  Callback function which is invoked once the PUT request is fulfilled
      */
     public static func commentPutRequest(
         withCommentId commentId: Int,
         andComment comment: Comment,
-        fromController controller: UIViewController?,
         completion: @escaping (Comment?) -> Void
     ) {
 
@@ -1131,7 +1085,7 @@ class APIClient {
         // Convert the User to a JSON string
         let commentJSON = Mapper().toJSONString(comment, prettyPrint: false)
 
-        APIRequest.put(withURL: url, andJson: commentJSON ?? "", fromController: controller) {
+        APIRequest.put(withURL: url, andJson: commentJSON ?? "") {
             (json) -> Void in
 
             let jsonResponse = json ?? ""
@@ -1175,12 +1129,10 @@ class APIClient {
      Handle DELETE Requests for a User
      - parameters:
          - username: the username of an existing user on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the DELETE request is fulfilled
      */
     public static func userDeleteRequest(
         withUsername username: String,
-        fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
 
@@ -1190,7 +1142,7 @@ class APIClient {
             return
         }
 
-        APIRequest.delete(withURL: url, fromController: controller) {
+        APIRequest.delete(withURL: url) {
             (success) -> Void in
 
             os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
@@ -1205,12 +1157,10 @@ class APIClient {
      Handle DELETE Requests for a Log
      - parameters:
          - logID: the unique log identifier of an existing log on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the DELETE request is fulfilled
      */
     public static func logDeleteRequest(
         withLogID logID: Int,
-        fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
 
@@ -1220,7 +1170,7 @@ class APIClient {
             return
         }
 
-        APIRequest.delete(withURL: url, fromController: controller) {
+        APIRequest.delete(withURL: url) {
             (success) -> Void in
 
             os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
@@ -1235,12 +1185,10 @@ class APIClient {
      Handle DELETE Requests for a Comment
      - parameters:
          - commentID: the unique comment identifier for an existing comment on the server
-         - controller: UI Controller that the API request originates from
          - completion:  Callback function which is invoked once the DELETE request is fulfilled
      */
     public static func commentDeleteRequest(
         withCommentID commentID: Int,
-        fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
 
@@ -1250,7 +1198,7 @@ class APIClient {
             return
         }
 
-        APIRequest.delete(withURL: url, fromController: controller) {
+        APIRequest.delete(withURL: url) {
             (success) -> Void in
 
             os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))

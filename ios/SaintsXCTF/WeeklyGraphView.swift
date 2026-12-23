@@ -34,8 +34,7 @@ struct WeeklyGraphView: View {
             chart
         }
         .padding(.vertical)
-        .navigationTitle("Weekly Graph")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Weekly Graph")
         .onAppear(perform: load)
         .onChange(of: filter) { _ in load() }
     }

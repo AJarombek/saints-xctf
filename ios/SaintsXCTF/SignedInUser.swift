@@ -26,6 +26,10 @@ class SignedInUser: ObservableObject {
         set { shared.user = newValue }
     }
 
+    var isSignedIn: Bool {
+        return !(user.username ?? "").isEmpty
+    }
+
     // Get the url to the document directory where we will store the user object
     static let userArchiveURL: URL = {
         SignedInUser.getDocumentsDirectory().appendingPathComponent("user.archive")

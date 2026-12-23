@@ -85,7 +85,7 @@ class LogFeed: ObservableObject {
             return
         }
 
-        APIClient.logDeleteRequest(withLogID: id, fromController: nil) { deleted in
+        APIClient.logDeleteRequest(withLogID: id) { deleted in
             if deleted {
                 self.logs.removeAll { $0.log_id == id }
                 self.offset -= 1
@@ -122,7 +122,6 @@ class LogFeed: ObservableObject {
             sortParam: parameter,
             limit: LogFeed.pageSize,
             offset: offset,
-            fromController: nil,
             onError: {
                 if request == self.latestRequest {
                     self.loading = false

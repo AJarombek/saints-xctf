@@ -33,7 +33,6 @@ class ActivityLoader: ObservableObject {
             filter: filter.code,
             start: Dates.string(day: start),
             end: Dates.string(day: end),
-            fromController: nil
         ) { activities in
             if request == self.latestRequest {
                 self.activities = activities

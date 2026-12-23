@@ -46,8 +46,7 @@ struct GroupView: View {
             }
         }
         .refreshable { load() }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(title)
         .onAppear {
             if group == nil || members == nil {
                 load()
@@ -80,13 +79,13 @@ struct GroupView: View {
         failed = false
 
         APIClient.groupGetRequest(
-            withGroupname: groupname, inTeam: GroupView.team, fromController: nil, onError: { failed = true }
+            withGroupname: groupname, inTeam: GroupView.team, onError: { failed = true }
         ) {
             group = $0
         }
 
         APIClient.groupMembersGetRequest(
-            withGroupname: groupname, inTeam: GroupView.team, fromController: nil, onError: { failed = true }
+            withGroupname: groupname, inTeam: GroupView.team, onError: { failed = true }
         ) {
             members = ($0 ?? []).filter { $0.status == "accepted" }
         }

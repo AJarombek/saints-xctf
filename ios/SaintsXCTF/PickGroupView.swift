@@ -40,8 +40,7 @@ struct PickGroupView: View {
                 }
             }
         }
-        .navigationTitle("Edit Groups")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Edit Groups")
         .toolbar {
             Button("Save", action: save).disabled(!picker.hasChanges || saving)
         }
@@ -88,7 +87,7 @@ struct PickGroupView: View {
         let user = SignedInUser.user
 
         APIClient.userMembershipsPutRequest(
-            withUsername: user.username, andChanges: picker.changes, fromController: nil
+            withUsername: user.username, andChanges: picker.changes
         ) { saved in
             saving = false
 

@@ -20,7 +20,7 @@ class SignUpUIStubTests: XCTestCase {
 
         app.launch()
         signOut(app: app)
-        app.staticTexts["Sign Up"].tap()
+        app.buttons["Sign Up"].tap()
     }
 
     override func tearDownWithError() throws {
@@ -28,14 +28,20 @@ class SignUpUIStubTests: XCTestCase {
     }
 
     func testSignUpSuccess() throws {
-        apiStubs.stubRequest(path: "/v2/users/", jsonData: UserStubs().andyData, verb: .post)
+        var sent: [String: Any]?
+        apiStubs.server.post["/v2/users/"] = { request in
+            sent = try? JSONSerialization.jsonObject(with: Data(request.body)) as? [String: Any]
+            return .ok(.data(UserStubs().andyData, contentType: "application/json"))
+        }
         fillAndSubmitForm()
 
         XCTAssert(app.staticTexts["Welcome to SaintsXCTF!"].waitForExistence(timeout: slowTimeout))
-        onTopPage(app.buttons, "Log In").tap()
+        XCTAssertEqual(sent?["username"] as? String, "andy")
+        XCTAssertEqual(sent?["password"] as? String, "password1")
+        XCTAssertEqual(sent?["activation_code"] as? String, "abc123")
 
-        sleep(1)
-        XCTAssert(onTopPage(app.buttons, "Sign Up").isHittable)
+        app.buttons["Log In"].firstMatch.tap()
+        XCTAssert(app.buttons["Sign Up"].waitForExistence(timeout: slowTimeout))
     }
 
     func testSignUpShowsTheErrorOfTheAPI() throws {
@@ -48,38 +54,46 @@ class SignUpUIStubTests: XCTestCase {
         )
         fillAndSubmitForm()
 
-        let message = app.textViews.containing(NSPredicate(format: "value == %@", error)).firstMatch
-        XCTAssert(message.waitForExistence(timeout: slowTimeout) || app.textViews[error].exists)
-        XCTAssert(onTopPage(app.buttons, "Submit").isHittable)
+        XCTAssert(app.staticTexts[error].waitForExistence(timeout: slowTimeout))
+        app.alerts.buttons["OK"].tap()
+        XCTAssertEqual(app.textFields["First Name"].value as? String, "Andy")
     }
 
-    /**
-     The app keeps earlier pages under the current one, and they can have elements with the same name
-     */
-    private func onTopPage(_ query: XCUIElementQuery, _ name: String) -> XCUIElement {
-        let elements = query.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@", name, name))
-        return elements.allElementsBoundByIndex.first { $0.isHittable } ?? elements.firstMatch
+    func testCancel() throws {
+        app.buttons["Submit"].tap()
+        XCTAssert(app.staticTexts["Invalid Username Entered"].waitForExistence(timeout: slowTimeout))
+        app.alerts.buttons["OK"].tap()
+        app.buttons["Cancel"].tap()
+        XCTAssert(app.buttons["Log In"].waitForExistence(timeout: slowTimeout))
     }
 
     private func fillAndSubmitForm() {
-        XCTAssert(app.textFields["Activation Code"].waitForExistence(timeout: slowTimeout))
-
-        // Wait until the page has moved into place
-        sleep(1)
-
         let fields = [
             ("Username", "andy"), ("First Name", "Andy"), ("Last Name", "Rivers"), ("Email", "andy@example.com"),
             ("Password", "password1"), ("Confirm Password", "password1"), ("Activation Code", "abc123"),
         ]
+        XCTAssert(app.textFields["First Name"].waitForExistence(timeout: slowTimeout))
 
         for (name, value) in fields {
-            let field = onTopPage(name.contains("Password") ? app.secureTextFields : app.textFields, name)
-            field.tap()
-            field.typeText(value)
+            let query = name.contains("Password") ? app.secureTextFields : app.textFields
+            // The sign in page below the sheet also has fields for the username and password
+            let fields = query.matching(identifier: name).allElementsBoundByIndex
+            var field = fields.first { $0.isHittable }
+
+            // The last field can be below the keyboard
+            for _ in 0..<3 where field == nil {
+                app.swipeUp(velocity: .slow)
+                field = fields.first { $0.isHittable }
+            }
+
+            XCTAssertNotNil(field, "Can't find \(name)")
+            field?.tap()
+            field?.typeText(value)
         }
 
-        app.toolbars.buttons["Done"].tap()
-        app.switches.allElementsBoundByIndex.first { $0.isHittable }?.tap()
-        onTopPage(app.buttons, "Submit").tap()
+        app.swipeUp()
+        let eula = app.switches["I have read and agree to the SaintsXCTF EULA"]
+        eula.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        app.buttons["Submit"].tap()
     }
 }

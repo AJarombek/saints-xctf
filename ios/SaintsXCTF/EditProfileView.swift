@@ -24,8 +24,7 @@ struct EditProfileView: View {
                 PickGroupView()
             }
         }
-        .navigationTitle("Edit Profile")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Edit Profile")
     }
 }
 

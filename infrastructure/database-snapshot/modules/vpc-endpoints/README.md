@@ -1,6 +1,6 @@
 ### Overview
 
-Module for creating an VPC endpoints for S3 and Secrets Manager.
+Module for creating the VPC endpoint of Secrets Manager.  The `SaintsXCTFToken*` function needs it to sign users in.
 
 ### Files
 

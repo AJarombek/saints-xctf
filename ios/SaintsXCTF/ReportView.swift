@@ -33,8 +33,7 @@ struct ReportView: View {
                     .focused($editing)
             }
         }
-        .navigationTitle("File Report")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("File Report")
         .toolbar {
             Button("Submit", action: submit).disabled(isEmpty || sending)
         }

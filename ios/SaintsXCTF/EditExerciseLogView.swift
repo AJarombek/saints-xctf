@@ -32,7 +32,6 @@ struct EditExerciseLogView: View {
     var body: some View {
         ExerciseLogView(log: log, meta: meta, createLog: createLog, form: form)
             .environmentObject(existingLog)
-            .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: {
                 if !meta.existingLogInitialized {
                     form.displayedTime = log.time

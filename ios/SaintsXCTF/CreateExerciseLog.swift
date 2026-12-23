@@ -22,7 +22,7 @@ class CreateExerciseLog: ObservableObject {
 
         let log = convertToLog(exerciseLog)
 
-        APIClient.logPostRequest(withLog: log, fromController: nil) {
+        APIClient.logPostRequest(withLog: log) {
             (newlog) -> Void in
 
             self.creating = false
@@ -46,7 +46,7 @@ class CreateExerciseLog: ObservableObject {
         let log = convertToLog(newLog, existingLog)
         log.log_id = existingLog.log_id
 
-        APIClient.logPutRequest(withLogID: log.log_id!, andLog: log, fromController: nil) {
+        APIClient.logPutRequest(withLogID: log.log_id!, andLog: log) {
             (newlog) -> Void in
 
             self.creating = false

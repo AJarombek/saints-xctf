@@ -159,7 +159,7 @@ struct ExerciseLogFormView: View {
                     }
                     .accessibility(label: Text(log.exerciseType.rawValue.capitalized))
                     .pickerStyle(MenuPickerStyle())
-                    .foregroundColor(Color(UIColor(Constants.saintsXctfRed)))
+                    .accentColor(Color(ColorSet.text.rawValue))
                     .frame(width: 80, alignment: .leading)
                     .disabled(createLog.creating)
                 }
@@ -212,7 +212,7 @@ struct ExerciseLogFormView: View {
                         }
                         .accessibility(label: Text(log.metric.rawValue.capitalized))
                         .pickerStyle(MenuPickerStyle())
-                        .foregroundColor(Color(UIColor(Constants.saintsXctfRed)))
+                        .accentColor(Color(ColorSet.text.rawValue))
                         .frame(width: 90, alignment: .leading)
                         .disabled(createLog.creating)
                     }

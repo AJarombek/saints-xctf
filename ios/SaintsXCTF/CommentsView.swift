@@ -67,8 +67,7 @@ struct CommentsView: View {
                 }
             }
         }
-        .navigationTitle("Comments")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Comments")
         .loadingOverlay(sending)
         .environment(\.openURL, OpenURLAction(handler: open))
         .background(userLink)
@@ -115,7 +114,7 @@ struct CommentsView: View {
         writing = false
         sending = true
 
-        APIClient.commentPostRequest(withComment: comment, fromController: nil) { created in
+        APIClient.commentPostRequest(withComment: comment) { created in
             sending = false
 
             if let created = created {

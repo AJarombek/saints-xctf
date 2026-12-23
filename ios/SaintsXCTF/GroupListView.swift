@@ -35,8 +35,7 @@ struct GroupListView: View {
                 .padding(.vertical, 8)
             }
         }
-        .navigationTitle("Groups")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Groups")
     }
 }
 

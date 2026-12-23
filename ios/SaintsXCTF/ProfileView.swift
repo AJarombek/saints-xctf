@@ -62,8 +62,7 @@ struct ProfileView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle(username == nil ? "Profile" : fullName)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(username == nil ? "Profile" : fullName)
         .onAppear(perform: load)
     }
 
@@ -116,7 +115,7 @@ struct ProfileView: View {
             loadGroups(of: user)
         } else if let username = username {
             failed = false
-            APIClient.userGetRequest(withUsername: username, fromController: nil, onError: { failed = true }) { user in
+            APIClient.userGetRequest(withUsername: username, onError: { failed = true }) { user in
                 // The API doesn't have a user for every mention
                 if user.username?.isEmpty ?? true {
                     failed = true
@@ -132,7 +131,7 @@ struct ProfileView: View {
         groups = user.groups
 
         if groups == nil {
-            APIClient.userGroupsGetRequest(withUsername: user.username, fromController: nil) {
+            APIClient.userGroupsGetRequest(withUsername: user.username) {
                 user.groups = $0
                 groups = $0
             }

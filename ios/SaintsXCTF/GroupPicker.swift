@@ -42,15 +42,15 @@ class GroupPicker: ObservableObject {
             return
         }
 
-        APIClient.userMembershipsGetRequest(withUsername: SignedInUser.user.username, fromController: nil) {
+        APIClient.userMembershipsGetRequest(withUsername: SignedInUser.user.username) {
             self.show(memberships: $0)
         }
 
-        APIClient.teamsGetRequest(fromController: nil) { teams in
+        APIClient.teamsGetRequest() { teams in
             self.teams = teams
 
             for team in teams {
-                APIClient.teamGroupsGetRequest(withTeamName: team.name, fromController: nil) {
+                APIClient.teamGroupsGetRequest(withTeamName: team.name) {
                     self.teamGroups[team.name] = $0
                 }
             }

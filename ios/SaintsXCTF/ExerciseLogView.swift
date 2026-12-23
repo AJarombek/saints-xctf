@@ -19,56 +19,39 @@ struct ExerciseLogView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                Text(meta.isExistingLog ? "Edit Exercise Log" : "Create Exercise Log")
-                    .font(.title)
-                    .foregroundColor(Color(ColorSet.text.rawValue))
-                    .bold()
-                    .alert(isPresented: $createLog.error) {
-                        Alert(
-                            title: Text(
-                                meta.isExistingLog
-                                    ? "An unexpected error occurred while updating the exercise log."
-                                    : "An unexpected error occurred while creating an exercise log."
-                            ),
-                            primaryButton: .default(
-                                Text("Cancel"),
-                                action: {
-                                    createLog.error = false
-                                }
-                            ),
-                            secondaryButton: .cancel(
-                                Text("Try Again"),
-                                action: {
-                                    createLog.error = false
-
-                                    // Wait until this alert is closed.  Otherwise, a new alert isn't shown.
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                                        if meta.isExistingLog {
-                                            createLog.updateExerciseLog(
-                                                newLog: log, existingLog: existingLog.log ?? Log()
-                                            ) {
-                                                existingLog.log = $0
-                                            }
-                                        } else {
-                                            createLog.createExerciseLog(exerciseLog: log) {
-                                                log.reset()
-                                                form.reset()
-                                            }
-                                        }
-                                    }
-                                }
-                            )
-                        )
-                    }
-
                 ExerciseLogFormView(log: log, meta: meta, createLog: createLog, form: form)
             }
             .padding()
-            .padding(.top, 20)
+        }
+        .pageTitle(meta.isExistingLog ? "Edit Exercise Log" : "Create Exercise Log")
+        .alert(
+            meta.isExistingLog
+                ? "An unexpected error occurred while updating the exercise log."
+                : "An unexpected error occurred while creating an exercise log.",
+            isPresented: $createLog.error
+        ) {
+            Button("Cancel", role: .cancel) {}
+            Button("Try Again", action: tryAgain)
         }
         .progressViewStyle(
             CircularProgressViewStyle(tint: Color(UIColor(Constants.saintsXctfRed)))
         )
+    }
+
+    private func tryAgain() {
+        // Wait until the alert is closed.  Otherwise, a new alert isn't shown.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            if meta.isExistingLog {
+                createLog.updateExerciseLog(newLog: log, existingLog: existingLog.log ?? Log()) {
+                    existingLog.log = $0
+                }
+            } else {
+                createLog.createExerciseLog(exerciseLog: log) {
+                    log.reset()
+                    form.reset()
+                }
+            }
+        }
     }
 }
 

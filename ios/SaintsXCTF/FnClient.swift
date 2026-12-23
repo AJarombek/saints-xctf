@@ -63,7 +63,7 @@ class FnClient {
         }
 
         APIRequest.post(
-            withURL: url, andJson: requestBody ?? "", fromController: nil, authRequired: true, authToken: UserJWT.jwt
+            withURL: url, andJson: requestBody ?? "", authRequired: true, authToken: UserJWT.jwt
         ) {
             (json) -> Void in
 
@@ -101,7 +101,7 @@ class FnClient {
         }
 
         APIRequest.post(
-            withURL: url, andJson: String(decoding: body, as: UTF8.self), fromController: nil, authToken: UserJWT.jwt
+            withURL: url, andJson: String(decoding: body, as: UTF8.self), authToken: UserJWT.jwt
         ) { json in
             completion(json.flatMap { try? JSONDecoder().decode(PictureUpload.self, from: Data($0.utf8)) })
         }

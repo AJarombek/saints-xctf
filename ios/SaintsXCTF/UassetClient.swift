@@ -52,7 +52,7 @@ class UassetClient {
 
                     changedUser.profilepic_name = upload.key.components(separatedBy: "/").last
                     APIClient.userPutRequest(
-                        withUsername: user.username, andUser: changedUser, fromController: nil, completion: completion)
+                        withUsername: user.username, andUser: changedUser, completion: completion)
                 }
             }.resume()
         }

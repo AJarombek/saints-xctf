@@ -45,8 +45,7 @@ struct ProfilePictureView: View {
         }
         .padding(.top, 40)
         .frame(maxWidth: .infinity)
-        .navigationTitle("Edit Profile Picture")
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Edit Profile Picture")
         .toolbar {
             Button("Save", action: save).disabled(picture == nil || saving)
         }

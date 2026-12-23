@@ -6,7 +6,7 @@
 //  Copyright © 2021 Andy Jarombek. All rights reserved.
 //
 
-import Foundation
+import UIKit
 
 enum Env {
     case local
@@ -35,5 +35,13 @@ class NetworkEnvironment {
                 return .production
             }
         }
+    }
+
+    /**
+     Get the type of a username or password field.  In UI tests it's a different one, because iOS covers the page with suggestions
+     and an offer to save the password otherwise.
+     */
+    func credentialType(_ type: UITextContentType) -> UITextContentType {
+        return environment == .localUITestStub ? .oneTimeCode : type
     }
 }

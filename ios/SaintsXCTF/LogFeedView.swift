@@ -52,8 +52,7 @@ struct LogFeedView: View {
         .refreshable { await feed.refresh() }
         .environment(\.openURL, OpenURLAction(handler: open))
         .background(pageLink)
-        .navigationTitle(feed.source.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(feed.source.title)
         .onAppear(perform: feed.start)
         .alert(
             "Delete Log", isPresented: Binding(get: { logToDelete != nil }, set: { _ in logToDelete = nil }),

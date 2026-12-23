@@ -27,13 +27,11 @@ class APIRequest {
      @escaping annotation lets the compiler know that the closure might not get called immediately
      - parameters:
      - url: the HTTP API URL to invoke
-     - controller:  UI Controller that the API request originates from
      - onError: Callback function which is invoked instead of `completion` if the request fails
      - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func get(
         withURL url: URL,
-        fromController controller: UIViewController?,
         authRequired: Bool = true,
         authToken: String = "Bearer \(UserJWT.jwt)",
         onError: (() -> Void)? = nil,
@@ -94,14 +92,12 @@ class APIRequest {
      - parameters:
      - url: the HTTP API URL to invoke
      - json: JSON to use as the HTTP request body
-     - controller:  UI Controller that the API request originates from
      - onError: Callback function which is invoked with the API's error message, before `completion`
      - completion:  Callback function which is invoked once the POST request is fulfilled
      */
     public static func post(
         withURL url: URL,
         andJson json: String,
-        fromController controller: UIViewController?,
         authRequired: Bool = true,
         authToken: String = "Bearer \(UserJWT.jwt)",
         onError: ((String?) -> Void)? = nil,
@@ -177,13 +173,11 @@ class APIRequest {
      - parameters:
      - url: the HTTP API URL to invoke
      - json: JSON to use as the HTTP request body
-     - controller:  UI Controller that the API request originates from
      - completion:  Callback function which is invoked once the PUT request is fulfilled
      */
     public static func put(
         withURL url: URL,
         andJson json: String,
-        fromController controller: UIViewController?,
         authRequired: Bool = true,
         authToken: String = "Bearer \(UserJWT.jwt)",
         completion: @escaping (String?) -> Void
@@ -256,12 +250,10 @@ class APIRequest {
      Handle HTTP DELETE Requests to the API
      - parameters:
      - url: the HTTP API URL to invoke
-     - controller:  UI Controller that the API request originates from
      - completion:  Callback function which is invoked once the DELETE request is fulfilled
      */
     public static func delete(
         withURL url: URL,
-        fromController controller: UIViewController?,
         authRequired: Bool = true,
         authToken: String = "Bearer \(UserJWT.jwt)",
         completion: @escaping (Bool) -> Void
@@ -323,13 +315,9 @@ class APIRequest {
         // The API returns 403 for an invalid token, and is going to return 401 instead
         if [401, 403].contains(httpResponse.statusCode) {
             DispatchQueue.main.async {
+                // Without a user, the app shows the sign in page
                 _ = UserJWT.removeJWT()
                 _ = SignedInUser.removeUser()
-
-                let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }
-                windows.first?.rootViewController =
-                    UIStoryboard(name: "Main", bundle: nil).instantiateViewController(
-                        withIdentifier: "startViewController")
             }
         }
     }

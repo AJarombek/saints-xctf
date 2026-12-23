@@ -32,8 +32,7 @@ struct MembersView: View {
                 .padding(.vertical, 4)
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(title)
     }
 }
 

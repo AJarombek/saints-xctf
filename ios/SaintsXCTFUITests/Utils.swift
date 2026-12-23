@@ -34,7 +34,7 @@ func signOut(app: XCUIApplication) {
 
     if app.tabBars["Tab Bar"].exists {
         app.tabBars["Tab Bar"].buttons["Sign Out"].tap()
-        app.switches.firstMatch.tap()
+        app.buttons["Sign Out Button"].tap()
     }
 
     XCTAssert(app.textFields["Username"].waitForExistence(timeout: slowTimeout))
@@ -80,7 +80,5 @@ func submitCredentials(app: XCUIApplication, username: String, password: String)
     passwordSecureTextField.tap()
     passwordSecureTextField.typeText(password)
 
-    // Close the keyboard, since it can cover the button
-    app.toolbars.buttons["Done"].tap()
-    app.staticTexts["Log In"].tap()
+    app.buttons["Log In"].tap()
 }

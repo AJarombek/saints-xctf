@@ -58,7 +58,7 @@ class AuthClient {
             return
         }
 
-        APIRequest.post(withURL: url, andJson: credentials ?? "", fromController: nil, authRequired: false) {
+        APIRequest.post(withURL: url, andJson: credentials ?? "", authRequired: false) {
             (json) -> Void in
 
             guard let json = json else {

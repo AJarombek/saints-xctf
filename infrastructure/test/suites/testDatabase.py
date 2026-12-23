@@ -65,7 +65,10 @@ class TestDatabase(unittest.TestCase):
         The database uses the parameter group that makes it refuse connections without TLS
         """
         groups = self.rds_instance.get("DBParameterGroups")
-        self.assertEqual(["saints-xctf-mysql-prod"], [group.get("DBParameterGroupName") for group in groups])
+        self.assertEqual(
+            ["saints-xctf-mysql-prod"],
+            [group.get("DBParameterGroupName") for group in groups],
+        )
 
     @unittest.skipIf(not prod_env, "Development RDS instance not running.")
     def test_rds_in_proper_subnets(self) -> None:

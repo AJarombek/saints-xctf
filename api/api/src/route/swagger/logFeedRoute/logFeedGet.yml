@@ -25,10 +25,8 @@ parameters:
     description: The number of exercise logs to skip from the start of the log feed.
 responses:
   200:
-    description: Successfully retrieved a list of exercise logs.
+    description: Successfully retrieved a list of exercise logs.  The list is empty if there are no logs.
   401:
     $ref: '#/components/responses/UnauthorizedError'
   403:
     $ref: '#/components/responses/ForbiddenError'
-  500:
-    description: No exercise logs found in this log feed.

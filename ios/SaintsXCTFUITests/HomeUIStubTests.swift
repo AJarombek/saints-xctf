@@ -82,6 +82,16 @@ class HomeUIStubTests: XCTestCase {
         XCTAssertFalse(otherLog.buttons["Delete Log"].exists)
     }
 
+    func testUserWithoutLogs() throws {
+        apiStubs.server.get["/v2/log_feed/user/andy/25/0"] = { _ in
+            .ok(.json(["logs": [], "pages": 0] as AnyObject))
+        }
+        openLogs()
+        app.tabBars["Tab Bar"].buttons["Profile"].tap()
+        app.buttons["Logs"].tap()
+        XCTAssert(app.staticTexts["No logs yet"].waitForExistence(timeout: slowTimeout))
+    }
+
     func testLoadsMoreLogs() throws {
         apiStubs.server.get["/v2/log_feed/all/all/25/:offset"] = { request in
             let offset = Int(request.params[":offset"] ?? "") ?? 0

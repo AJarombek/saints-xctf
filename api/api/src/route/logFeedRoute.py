@@ -98,12 +98,12 @@ def log_feed_get(filter_by, bucket, limit, offset) -> Response:
                 "self": self_url,
                 "next": None,
                 "prev": prev_url,
-                "logs": None,
+                "logs": [],
                 "pages": 0,
-                "error": "no logs found in this feed",
+                "warning": "No logs were found in this feed.",
             }
         )
-        response.status_code = 500
+        response.status_code = 200
         return response
 
     log_list = []

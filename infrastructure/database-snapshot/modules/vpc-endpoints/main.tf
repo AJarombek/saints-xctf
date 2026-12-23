@@ -24,12 +24,6 @@ data "aws_subnet" "application-vpc-public-subnet-0" {
   }
 }
 
-data "aws_subnet" "application-vpc-public-subnet-1" {
-  tags = {
-    Name = "saints-xctf-com-megank-public-subnet"
-  }
-}
-
 #----------------------------------
 # SaintsXCTF VPC Endpoint Resources
 #----------------------------------
@@ -39,10 +33,8 @@ resource "aws_vpc_endpoint" "saints-xctf-secrets-manager-vpc-endpoint" {
   service_name      = "com.amazonaws.us-east-1.secretsmanager"
   vpc_endpoint_type = "Interface"
 
-  subnet_ids = [
-    data.aws_subnet.application-vpc-public-subnet-0.id,
-    data.aws_subnet.application-vpc-public-subnet-1.id
-  ]
+  # Each zone costs about $7 a month.  Functions in the other zone can also reach the endpoint in this one.
+  subnet_ids = [data.aws_subnet.application-vpc-public-subnet-0.id]
 
   security_group_ids  = [module.vpc-endpoint-security-group.security_group_id[0]]
   private_dns_enabled = true

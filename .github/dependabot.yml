@@ -120,7 +120,6 @@ updates:
       - "/infrastructure/route53/records"
       - "/infrastructure/saints-xctf-com-api/env/all"
       - "/infrastructure/saints-xctf-com-asset"
-      - "/infrastructure/saints-xctf-com-auth/env/all"
       - "/infrastructure/saints-xctf-com-auth/env/prod"
       - "/infrastructure/saints-xctf-com-fn/env/prod"
       - "/infrastructure/saints-xctf-com-uasset"

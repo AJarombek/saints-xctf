@@ -87,7 +87,11 @@ describe('website', () => {
 
             // The website answers with its page instead of a 404 when a file is missing.
             assert.match(script.headers.get('content-type') ?? '', /javascript/, `${url} isn't a script`);
-            assert.notEqual(script.body.trim(), '', `${url} is empty`);
+
+            // The build moves all styles to styles.css, so styles.js is always empty.
+            if (new URL(url).pathname !== '/styles.js') {
+                assert.notEqual(script.body.trim(), '', `${url} is empty`);
+            }
         }
     });
 

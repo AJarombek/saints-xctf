@@ -98,6 +98,13 @@ class TestDatabase(unittest.TestCase):
         self.assertTrue(all((rds_subnet in subnets) for rds_subnet in rds_subnets))
 
     @unittest.skipIf(not prod_env, "Development RDS instance not running.")
+    def test_rds_encrypted(self) -> None:
+        """
+        Confirm that the storage of the database is encrypted.  Its backups are too, then
+        """
+        self.assertTrue(self.rds_instance.get("StorageEncrypted"))
+
+    @unittest.skipIf(not prod_env, "Development RDS instance not running.")
     def test_rds_backups_retained(self) -> None:
         """
         Confirm that RDS keeps its daily backups for two weeks

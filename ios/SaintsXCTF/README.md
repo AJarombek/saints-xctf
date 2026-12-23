@@ -101,7 +101,6 @@ Swift code used throughout the Group pages of the application.
 | `NewMessageTableViewCell.swift`   | Controller for a cell allowing the creation of a new group message.       |
 | `MemberViewController.swift`      | Controller for the view displaying group members.                         |
 | `MemberTableViewCell.swift`       | Controller for a cell in the group member list.                           |
-| `AdminViewController.swift`       | Controller for the view providing administrative functions.               |
 
 **App.Profile**
 
@@ -124,7 +123,6 @@ Swift code used for creating and updating exercise logs.
 
 | Filename                          | Description                                                               |
 |-----------------------------------|---------------------------------------------------------------------------|
-| `LogViewController.swift`         | Controller for the form used to create/update exercise logs.              |
 
 **App.Comment**
 
@@ -164,7 +162,5 @@ Extensions for existing classes and structs in the Swift standard library and th
 |-----------------------------|---------------------------------------------------------------------------|
 | `UITextFieldExt.swift`      | Extension for the UITextField class from UIKit.                           |
 | `UIColorExt.swift`          | Extension for constructing the UIColor class from UIKit.                  |
-| `UITableExt.swift`          | Extension for the UITable class from UIKit.                               |
 | `UIToolbarExt.swift`        | Extension for the UIToolbar class from UIKit.                             |
 | `StringExt.swift`           | Extension for the standard library String struct.                         |
-| `TextViewExt.swift`         | Extension for the UITextView class from UIKit.                            |

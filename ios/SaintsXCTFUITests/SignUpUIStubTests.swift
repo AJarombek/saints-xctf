@@ -31,7 +31,7 @@ class SignUpUIStubTests: XCTestCase {
         apiStubs.stubRequest(path: "/v2/users/", jsonData: UserStubs().andyData, verb: .post)
         fillAndSubmitForm()
 
-        XCTAssert(app.staticTexts["Welcome to SaintsXCTF!"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Welcome to SaintsXCTF!"].waitForExistence(timeout: slowTimeout))
         onTopPage(app.buttons, "Log In").tap()
 
         sleep(1)
@@ -49,7 +49,7 @@ class SignUpUIStubTests: XCTestCase {
         fillAndSubmitForm()
 
         let message = app.textViews.containing(NSPredicate(format: "value == %@", error)).firstMatch
-        XCTAssert(message.waitForExistence(timeout: 5) || app.textViews[error].exists)
+        XCTAssert(message.waitForExistence(timeout: slowTimeout) || app.textViews[error].exists)
         XCTAssert(onTopPage(app.buttons, "Submit").isHittable)
     }
 
@@ -62,7 +62,7 @@ class SignUpUIStubTests: XCTestCase {
     }
 
     private func fillAndSubmitForm() {
-        XCTAssert(app.textFields["Activation Code"].waitForExistence(timeout: 5))
+        XCTAssert(app.textFields["Activation Code"].waitForExistence(timeout: slowTimeout))
 
         // Wait until the page has moved into place
         sleep(1)

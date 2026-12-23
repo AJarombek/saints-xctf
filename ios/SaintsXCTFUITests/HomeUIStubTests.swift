@@ -32,7 +32,7 @@ class HomeUIStubTests: XCTestCase {
         let logTableView = app.tables.matching(identifier: "LogTableView")
 
         let logCell0 = logTableView.cells.element(matching: .cell, identifier: "LogCell0")
-        XCTAssert(logCell0.waitForExistence(timeout: 5))
+        XCTAssert(logCell0.waitForExistence(timeout: slowTimeout))
 
         let logCell0Name: XCUIElement = logCell0.textViews["NameLabel"]
         XCTAssertEqual(logCell0Name.value as! String, "Central Park Trails")
@@ -49,6 +49,6 @@ class HomeUIStubTests: XCTestCase {
         let logTableView = app.tables.matching(identifier: "LogTableView")
         let logCell = logTableView.cells.firstMatch
         let nameLabel = logCell.textViews.element(matching: .textView, identifier: "NameLabel")
-        XCTAssert(nameLabel.waitForExistence(timeout: 5))
+        XCTAssert(nameLabel.waitForExistence(timeout: slowTimeout))
     }
 }

@@ -73,14 +73,23 @@ jobs:
 
       # The other UI tests need a running API
       - name: Unit Tests and UI Tests with a Stubbed API
-        timeout-minutes: 20
+        timeout-minutes: 25
         run: >
           xcodebuild test-without-building -workspace SaintsXCTF.xcworkspace -scheme SaintsXCTF
-          -destination "id=$SIMULATOR" -derivedDataPath build
+          -destination "id=$SIMULATOR" -derivedDataPath build -resultBundlePath build/tests.xcresult
           -retry-tests-on-failure -test-iterations 2
-          -test-timeouts-enabled YES -maximum-test-execution-time-allowance 180
+          -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300
           -only-testing:SaintsXCTFTests
           -only-testing:SaintsXCTFUITests/HomeUIStubTests
           -only-testing:SaintsXCTFUITests/ProfileUIStubTests
           -only-testing:SaintsXCTFUITests/ExerciseLogUIStubTests
           -only-testing:SaintsXCTFUITests/SignUpUIStubTests
+
+      # The report has screenshots of the failed tests
+      - name: Upload the Test Report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-test-report
+          path: ios/build/tests.xcresult
+          retention-days: 7

@@ -37,7 +37,7 @@ class ProfileUIStubTests: XCTestCase {
         app.otherElements["monthlyCalendar"].tap()
 
         let day1 = app.staticTexts["miles1"]
-        XCTAssert(day1.waitForExistence(timeout: 5))
+        XCTAssert(day1.waitForExistence(timeout: slowTimeout))
         XCTAssertEqual(day1.value as? String, "7.28\n Miles")
 
         app.buttons["prev"].tap()

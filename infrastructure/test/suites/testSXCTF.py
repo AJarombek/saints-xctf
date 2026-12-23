@@ -1,6 +1,6 @@
 """
 Unit tests for the saintsxctf.com (and dev.saintsxctf.com) AWS infrastructure which exists alongside the websites
-Kubernetes infrastructure.
+ECR repositories.
 Author: Andrew Jarombek
 Date: 11/22/2020
 """

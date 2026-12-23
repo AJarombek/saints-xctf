@@ -1,6 +1,6 @@
 """
 Unit tests for the api.saintsxctf.com (and dev.api.saintsxctf.com) AWS infrastructure which exists alongside the APIs
-Kubernetes infrastructure.
+ECR repositories.
 Author: Andrew Jarombek
 Date: 11/22/2020
 """

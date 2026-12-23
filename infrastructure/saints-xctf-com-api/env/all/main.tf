@@ -1,5 +1,5 @@
 /**
- * Infrastructure for api.saintsxctf.com on Kubernetes in all environments
+ * Infrastructure for api.saintsxctf.com in all environments
  * Author: Andrew Jarombek
  * Date: 7/13/2020
  */

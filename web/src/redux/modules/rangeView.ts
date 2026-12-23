@@ -227,9 +227,7 @@ export function getRangeView(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getRangeViewFailure(filterBy, bucket, exerciseTypes, start, end, serverError));
-      }
+      dispatch(getRangeViewFailure(filterBy, bucket, exerciseTypes, start, end, serverError));
 
       return false;
     }

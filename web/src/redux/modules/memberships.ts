@@ -386,9 +386,7 @@ export function getGroupMemberships(username: string): AppThunk<Promise<void>, M
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getGroupMembershipsFailure(serverError));
-      }
+      dispatch(getGroupMembershipsFailure(serverError));
     }
   };
 }
@@ -409,9 +407,7 @@ export function updateGroupMembership(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(putGroupMembershipFailure(groupId, username, serverError));
-      }
+      dispatch(putGroupMembershipFailure(groupId, username, serverError));
 
       return false;
     }
@@ -430,9 +426,7 @@ export function deleteGroupMembership(groupId: number, username: string): AppThu
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(deleteGroupMembershipFailure(groupId, username, serverError));
-      }
+      dispatch(deleteGroupMembershipFailure(groupId, username, serverError));
 
       return false;
     }

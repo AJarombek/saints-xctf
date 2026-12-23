@@ -254,9 +254,7 @@ export function getUserNotifications(username: string): AppThunk<Promise<void>, 
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getUserNotificationsFailure(serverError));
-      }
+      dispatch(getUserNotificationsFailure(serverError));
     }
   };
 }
@@ -275,9 +273,7 @@ export function putNotification(notification: Notification): AppThunk<Promise<bo
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(putNotificationFailure(notification.notification_id, serverError));
-      }
+      dispatch(putNotificationFailure(notification.notification_id, serverError));
 
       return false;
     }

@@ -641,7 +641,7 @@ export function signIn(username: string, password: string): AppThunk<Promise<voi
         dispatch(signInFailure('INVALID USER'));
       } else if (response?.status === 429) {
         dispatch(signInFailure('TOO MANY ATTEMPTS'));
-      } else if (response?.status !== 403) {
+      } else {
         dispatch(signInFailure('INTERNAL ERROR'));
       }
     }
@@ -680,9 +680,7 @@ export function createForgotPasswordCode(email: string): AppThunk<Promise<Forgot
       const { response } = error as ApiError;
       const serverError = getErrorMessage(response);
 
-      if (response?.status !== 403) {
-        dispatch(postForgotPasswordFailure(email, serverError));
-      }
+      dispatch(postForgotPasswordFailure(email, serverError));
 
       return {
         error: serverError,
@@ -713,9 +711,7 @@ export function validateForgotPasswordCode(code: string): AppThunk<Promise<Valid
       const { response } = error as ApiError;
       const serverError = getErrorMessage(response);
 
-      if (response?.status !== 403) {
-        dispatch(getForgotPasswordCodeValidationFailure(code, serverError));
-      }
+      dispatch(getForgotPasswordCodeValidationFailure(code, serverError));
 
       return {
         error: serverError,
@@ -745,9 +741,7 @@ export function createActivationCode(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(postActivationCodeFailure(email, serverError));
-      }
+      dispatch(postActivationCodeFailure(email, serverError));
 
       return { created: false, emailed: false };
     }
@@ -782,9 +776,7 @@ export function changeUserPassword(
       const { response } = error as ApiError;
       const serverError = getErrorMessage(response);
 
-      if (response?.status !== 403) {
-        dispatch(changeUserPasswordFailure(username, serverError));
-      }
+      dispatch(changeUserPasswordFailure(username, serverError));
 
       return {
         error: serverError,

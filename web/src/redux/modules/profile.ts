@@ -876,9 +876,7 @@ export function getUser(username: string): AppThunk<Promise<void>, ProfileState>
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getUserFailure(username, serverError));
-      }
+      dispatch(getUserFailure(username, serverError));
     }
   };
 }
@@ -900,9 +898,7 @@ export function putUser(user: User): AppThunk<Promise<User>, ProfileState> {
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(putUserFailure(user.username, serverError));
-      }
+      dispatch(putUserFailure(user.username, serverError));
 
       return null;
     }
@@ -922,9 +918,7 @@ export function getUserFlair(username: string): AppThunk<Promise<void>, ProfileS
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getUserFlairFailure(username, serverError));
-      }
+      dispatch(getUserFlairFailure(username, serverError));
     }
   };
 }
@@ -942,9 +936,7 @@ export function getUserStats(username: string): AppThunk<Promise<void>, ProfileS
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred retrieving user statistics.';
 
-      if (response?.status !== 403) {
-        dispatch(getUserStatsFailure(username, serverError));
-      }
+      dispatch(getUserStatsFailure(username, serverError));
     }
   };
 }
@@ -1015,9 +1007,7 @@ export function getUserMemberships(username: string): AppThunk<Promise<TeamMembe
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getUserMembershipsFailure(username, serverError));
-      }
+      dispatch(getUserMembershipsFailure(username, serverError));
 
       return null;
     }
@@ -1048,9 +1038,7 @@ export function updateUserMemberships(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(putUserMembershipsFailure(username, serverError));
-      }
+      dispatch(putUserMembershipsFailure(username, serverError));
       return false;
     }
   };

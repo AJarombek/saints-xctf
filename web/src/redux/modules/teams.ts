@@ -349,9 +349,7 @@ export function getTeam(teamName: string): AppThunk<Promise<void>, TeamState> {
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getTeamFailure(serverError, teamName));
-      }
+      dispatch(getTeamFailure(serverError, teamName));
     }
   };
 }
@@ -369,9 +367,7 @@ export function getTeamGroups(teamName: string): AppThunk<Promise<void>, TeamSta
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(getTeamGroupsFailure(serverError, teamName));
-      }
+      dispatch(getTeamGroupsFailure(serverError, teamName));
     }
   };
 }
@@ -389,9 +385,7 @@ export function searchTeams(text: string): AppThunk<Promise<void>, TeamState> {
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response?.status !== 403) {
-        dispatch(searchTeamsFailure(serverError, text));
-      }
+      dispatch(searchTeamsFailure(serverError, text));
     }
   };
 }

@@ -134,15 +134,6 @@ class GroupViewController: UIViewController, UIGestureRecognizerDelegate {
             let membersbuttonclick = UITapGestureRecognizer(target: self, action: #selector(self.viewMembers(_:)))
             membersbuttonclick.delegate = self
             self.membersButton.addGestureRecognizer(membersbuttonclick)
-
-            // Set click listener to the admin view to open up the group logs page
-            // let adminclick = UITapGestureRecognizer(target: self, action: #selector(self.viewAdmin(_:)))
-            // adminclick.delegate = self
-            // self.adminView.addGestureRecognizer(adminclick)
-
-            // let adminbuttonclick = UITapGestureRecognizer(target: self, action: #selector(self.viewAdmin(_:)))
-            // adminbuttonclick.delegate = self
-            // self.adminButton.addGestureRecognizer(adminbuttonclick)
         }
 
         // Create top borders for all the group selections
@@ -311,24 +302,5 @@ class GroupViewController: UIViewController, UIGestureRecognizerDelegate {
         memberViewController.passedGroup = group ?? nil
 
         navigationController?.pushViewController(memberViewController, animated: true)
-    }
-
-    /**
-     Navigate to the Admin page for the group
-     - parameters:
-     - sender: the view that invoked this function (adminView)
-     */
-    @objc func viewAdmin(_ sender: UIView) {
-        os_log("View Group Admin Page", log: logTag, type: .debug)
-
-        let adminViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "adminViewController") as! AdminViewController
-
-        // Pass the group to the admin view controller
-        adminViewController.passedGroup = group ?? nil
-
-        navigationController?.pushViewController(adminViewController, animated: true)
     }
 }

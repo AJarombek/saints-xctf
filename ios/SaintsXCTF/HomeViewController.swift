@@ -85,7 +85,12 @@ class HomeViewController: UIViewController {
                 AuthClient.tokenPostRequest(
                     withUsername: usernameString, password: passwordString,
                     completion: {
-                        (authResult: AuthResult) -> Void in
+                        (authResult: AuthResult?) -> Void in
+
+                        guard let authResult = authResult else {
+                            self.showConnectionError()
+                            return
+                        }
 
                         // For invalid credentials, the result is the text '{}' instead of a JWT
                         if (authResult.result.split(separator: ".").count != 3) {
@@ -111,7 +116,7 @@ class HomeViewController: UIViewController {
 
     func saveUserDetails(username: String, password: String) {
         // Second request the user from the API and specify a callback closure
-        APIClient.userGetRequest(withUsername: username, fromController: self) {
+        APIClient.userGetRequest(withUsername: username, fromController: self, onError: showConnectionError) {
             (user: User) -> Void in
 
             // Check to see if the user object properly has a username field
@@ -152,6 +157,14 @@ class HomeViewController: UIViewController {
      - sender: the button click which caused this function to be called (signUp)
      */
     @IBAction func signUpUser(_ sender: UIButton) {}
+
+    /**
+     Tell the user that signing in failed for another reason than their username and password
+     */
+    func showConnectionError() {
+        self.error.text = "Can't reach SaintsXCTF. Try again later."
+        self.removeOverlay()
+    }
 
     /**
      Re-enable buttons and remove loading overlay

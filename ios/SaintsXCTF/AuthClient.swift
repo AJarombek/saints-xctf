@@ -34,10 +34,11 @@ class AuthClient {
      - parameters:
      - username: The username of the user that is signing in.
      - password: The password of the user that is signing in.
-     - completion:  Callback function which is invoked once the POST request is fulfilled
+     - completion:  Callback function which is invoked once the POST request is done.  Without a result, the auth
+     service couldn't be reached.
      */
     public static func tokenPostRequest(
-        withUsername username: String, password: String, completion: @escaping (AuthResult) -> Void
+        withUsername username: String, password: String, completion: @escaping (AuthResult?) -> Void
     ) {
 
         let tokenEndpoint = "\(authBaseUrl)/token"
@@ -60,7 +61,12 @@ class AuthClient {
         APIRequest.post(withURL: url, andJson: credentials ?? "", fromController: nil, authRequired: false) {
             (json) -> Void in
 
-            if let authResult: AuthResult = Mapper<AuthResult>().map(JSONString: json ?? "") {
+            guard let json = json else {
+                completion(nil)
+                return
+            }
+
+            if let authResult: AuthResult = Mapper<AuthResult>().map(JSONString: json) {
                 OperationQueue.main.addOperation {
                     completion(authResult)
                 }

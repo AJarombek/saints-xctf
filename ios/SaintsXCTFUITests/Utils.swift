@@ -52,23 +52,35 @@ func signIn(
     username: String = ProcessInfo.processInfo.environment["SAINTS_XCTF_TEST_USERNAME"] ?? "",
     password: String = ProcessInfo.processInfo.environment["SAINTS_XCTF_TEST_PASSWORD"] ?? ""
 ) {
-    let usernameTextField = app.textFields["Username"]
-    let passwordSecureTextField = app.secureTextFields["Password"]
     let homeTab = app.tabBars["Tab Bar"].buttons["Home"]
 
     waitForFirstPage(app: app)
 
-    if usernameTextField.exists {
-        usernameTextField.tap()
-        usernameTextField.typeText(username)
-
-        passwordSecureTextField.tap()
-        passwordSecureTextField.typeText(password)
-
-        // Close the keyboard, since it can cover the button
-        app.toolbars.buttons["Done"].tap()
-        app.staticTexts["Log In"].tap()
+    if app.textFields["Username"].exists {
+        submitCredentials(app: app, username: username, password: password)
     }
 
     XCTAssert(homeTab.waitForExistence(timeout: slowTimeout))
+}
+
+/**
+ Fill in the sign in form and send it.
+ - parameters:
+ - app: the running app, which shows the sign in page
+ - username: username to sign in with
+ - password: password to sign in with
+ */
+func submitCredentials(app: XCUIApplication, username: String, password: String) {
+    let usernameTextField = app.textFields["Username"]
+    let passwordSecureTextField = app.secureTextFields["Password"]
+
+    usernameTextField.tap()
+    usernameTextField.typeText(username)
+
+    passwordSecureTextField.tap()
+    passwordSecureTextField.typeText(password)
+
+    // Close the keyboard, since it can cover the button
+    app.toolbars.buttons["Done"].tap()
+    app.staticTexts["Log In"].tap()
 }

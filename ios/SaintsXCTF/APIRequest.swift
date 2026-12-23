@@ -28,6 +28,7 @@ class APIRequest {
      - parameters:
      - url: the HTTP API URL to invoke
      - controller:  UI Controller that the API request originates from
+     - onError: Callback function which is invoked instead of `completion` if the request fails
      - completion:  Callback function which is invoked once the GET request is fulfilled
      */
     public static func get(
@@ -35,6 +36,7 @@ class APIRequest {
         fromController controller: UIViewController?,
         authRequired: Bool = true,
         authToken: String = "Bearer \(UserJWT.jwt)",
+        onError: (() -> Void)? = nil,
         completion: @escaping (String) -> Void
     ) {
         os_log("GET request url %@", log: APIRequest.logTag, type: .debug, url.path)
@@ -55,11 +57,13 @@ class APIRequest {
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with GET request.", log: APIRequest.logTag, type: .error)
                 os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
+                OperationQueue.main.addOperation { onError?() }
                 return
             }
 
             guard 200..<300 ~= httpResponse.statusCode else {
                 handleErrorCode(httpResponse: httpResponse, controller: controller)
+                OperationQueue.main.addOperation { onError?() }
                 return
             }
 
@@ -127,6 +131,11 @@ class APIRequest {
             guard let httpResponse = response as? HTTPURLResponse, error == nil else {
                 os_log("Error with POST request.", log: APIRequest.logTag, type: .error)
                 os_log("%{public}@", log: APIRequest.logTag, type: .error, String(describing: error))
+
+                OperationQueue.main.addOperation {
+                    completion(nil)
+                }
+
                 return
             }
 

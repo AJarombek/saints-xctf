@@ -13,7 +13,7 @@ struct CreateExerciseLogView: View {
     @StateObject var meta = ExerciseLogMeta(isExisting: false)
     @StateObject var createLog = CreateExerciseLog()
     @StateObject var form = ExerciseLogForm()
-    
+
     var body: some View {
         ExerciseLogView(log: log, meta: meta, createLog: createLog, form: form)
     }
@@ -21,13 +21,13 @@ struct CreateExerciseLogView: View {
 
 struct CreateExerciseLogView_Previews: PreviewProvider {
     static let previewAllDevices = false
-    
+
     static var previews: some View {
         if previewAllDevices {
             ForEach(Devices.IPhonesSupported, id: \.self) { deviceName in
                 CreateExerciseLogView()
                     .previewDevice(PreviewDevice(rawValue: deviceName))
-                
+
                 CreateExerciseLogView()
                     .previewDevice(PreviewDevice(rawValue: deviceName))
                     .environment(\.colorScheme, .dark)
@@ -35,7 +35,7 @@ struct CreateExerciseLogView_Previews: PreviewProvider {
         } else {
             CreateExerciseLogView()
                 .previewDisplayName("Default")
-            
+
             CreateExerciseLogView()
                 .environment(\.colorScheme, .dark)
                 .previewDisplayName("Dark Mode")

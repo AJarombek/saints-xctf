@@ -15,11 +15,11 @@ import UIKit
  - UITableViewCell: provides methods for managing a table view cell
  */
 class CommentTableViewCell: UITableViewCell {
-    
+
     @IBOutlet weak var nameLabel: UILabel!
     @IBOutlet weak var dateLabel: UILabel!
     @IBOutlet weak var contentLabel: UITextView!
-    
+
     // Add padding to the cell
     override var frame: CGRect {
         get {
@@ -29,20 +29,20 @@ class CommentTableViewCell: UITableViewCell {
             var frame = newValue
             frame.origin.x += 2
             frame.size.width -= 4
-            
+
             frame.origin.y += 2
             frame.size.height -= 4
-            
+
             super.frame = frame
         }
     }
-    
+
     /**
      Called when the cell is about to be reused.  Reset all of the text fields
      */
     override func prepareForReuse() {
         super.prepareForReuse()
-        
+
         contentLabel.text = ""
         dateLabel.text = ""
         nameLabel.text = ""

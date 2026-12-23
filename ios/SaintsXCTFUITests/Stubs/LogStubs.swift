@@ -10,13 +10,13 @@ import Foundation
 
 struct LogStubs {
     let created = """
-        {
-            "added": true,
-            "log": {},
-            "self": "/v2/logs"
-        }
-    """
-    
+            {
+                "added": true,
+                "log": {},
+                "self": "/v2/logs"
+            }
+        """
+
     var createdData: Data {
         get {
             return created.data(using: .utf8)!

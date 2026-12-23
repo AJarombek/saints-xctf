@@ -10,12 +10,12 @@ import SwiftUI
 
 struct ExerciseLogActionsView: View {
     @EnvironmentObject var existingLog: ExistingLog
-    
+
     @ObservedObject var log: ExerciseLog
     @ObservedObject var meta: ExerciseLogMeta
     @ObservedObject var createLog: CreateExerciseLog
     @ObservedObject var form: ExerciseLogForm
-    
+
     var body: some View {
         HStack(spacing: 20) {
             Button(action: {
@@ -46,7 +46,7 @@ struct ExerciseLogActionsView: View {
                     )
                 )
             }
-            
+
             if !meta.isExistingLog {
                 Button(action: {
                     onCancel()
@@ -77,21 +77,21 @@ struct ExerciseLogActionsView: View {
         .padding(.trailing, 10)
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
     }
-    
+
     func onCreate() {
         var failedValidation = false
-        
+
         if log.name.trimmingCharacters(in: .whitespaces).count == 0 {
             failedValidation = true
             form.nameStatus = InputStatus.failure
         }
-        
+
         if form.displayedTime.count == 0 && log.distance.count == 0 {
             failedValidation = true
             form.timeStatus = InputStatus.failure
             form.distanceStatus = InputStatus.failure
         }
-        
+
         if !failedValidation {
             if meta.isExistingLog {
                 createLog.updateExerciseLog(newLog: log, existingLog: existingLog.log ?? Log()) {}
@@ -103,11 +103,11 @@ struct ExerciseLogActionsView: View {
             }
         }
     }
-    
+
     func onCancel() {
         form.showCanceling = true
     }
-    
+
     func onConfirmCancel() {
         log.reset()
         form.reset()
@@ -128,7 +128,7 @@ struct ExerciseLogActionsView_Previews: PreviewProvider {
                 )
                 .previewDevice(PreviewDevice(rawValue: deviceName))
                 .previewDisplayName("Default")
-                
+
                 ExerciseLogActionsView(
                     log: ExerciseLog(),
                     meta: ExerciseLogMeta(isExisting: false),
@@ -147,7 +147,7 @@ struct ExerciseLogActionsView_Previews: PreviewProvider {
                 form: ExerciseLogForm()
             )
             .previewDisplayName("Default")
-            
+
             ExerciseLogActionsView(
                 log: ExerciseLog(),
                 meta: ExerciseLogMeta(isExisting: false),

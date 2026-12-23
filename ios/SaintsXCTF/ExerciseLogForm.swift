@@ -20,7 +20,7 @@ class ExerciseLogForm: ObservableObject {
     @Published var isEditingTime = false
     @Published var isEditingDescription = false
     @Published var showCanceling = false
-    
+
     func reset() {
         nameStatus = InputStatus.initial
         distanceStatus = InputStatus.initial

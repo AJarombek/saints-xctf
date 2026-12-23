@@ -18,24 +18,24 @@ import ObjectMapper
  - CustomStringConvertible: allows class instances to create a string representation of themself
  */
 class RangeView: Mappable, CustomStringConvertible {
-    
+
     var date: String!
     var miles: Double!
     var feel: Int!
-    
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a Comment object
     var description: String {
         return "RangeView: (\(date!), \(miles!), \(feel!))"
     }
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

@@ -13,7 +13,7 @@ import SwiftUI
  Constant values used throughout the application.
  */
 class Constants {
-    
+
     public static let saintsXctfRed = 0x990000
     public static let spotPaletteBrown = 0xA96A5B
     public static let spotPaletteCream = 0xFFE6D9
@@ -22,7 +22,7 @@ class Constants {
     public static let statusWarning = 0xFFC107
     public static let statusFailure = 0xDC3545
     public static let darkGray = 0x555555
-    
+
     private static let feel_colors = [
         0xEA9999,
         0xFFAD99,
@@ -33,9 +33,9 @@ class Constants {
         0xC7F599,
         0x99D699,
         0x99C199,
-        0xA3A3FF
+        0xA3A3FF,
     ]
-    
+
     private static let feel_descriptions = [
         "Terrible",
         "Very Bad",
@@ -46,9 +46,9 @@ class Constants {
         "Fairly Good",
         "Good",
         "Great",
-        "Fantastic"
+        "Fantastic",
     ]
-    
+
     /**
      Retrieve a color that corresponds to how someone felt in their exercise
      - parameters:
@@ -57,7 +57,7 @@ class Constants {
     static func getFeelColor(_ index: Int) -> Int {
         return feel_colors[index]
     }
-    
+
     /**
      Retrieve a UIColor instance that corresponds to how someone felt in their exercise
      - parameters:
@@ -68,10 +68,10 @@ class Constants {
         if colorScheme == .dark {
             return UIColor(feel_colors[index], a: CGFloat(0.4))
         }
-        
+
         return UIColor(feel_colors[index])
     }
-    
+
     /**
      Retrieve a string that corresponds to how someone felt in their exercise
      - parameters:

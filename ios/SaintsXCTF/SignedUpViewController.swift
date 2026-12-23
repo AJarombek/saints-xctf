@@ -17,10 +17,10 @@ import os.log
  - UIViewController: provides behavior shared between all classes that manage a view
  */
 class SignedUpViewController: UIViewController {
-    
+
     let logTag = OSLog(subsystem: "SaintsXCTF.App.SignedUpViewController", category: "SignedUpViewController")
-    
+
     @IBOutlet var logIn: UIButton!
-    
+
     var user: User? = nil
 }

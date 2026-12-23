@@ -17,23 +17,23 @@ import ObjectMapper
  - CustomStringConvertible: allows class instances to create a string representation of themself
  */
 class Mail: Mappable, CustomStringConvertible {
-    
+
     var emailAddress: String!
     var subject: String!
     var body: String!
-    
+
     init() {
         emailAddress = ""
     }
-    
+
     required init?(map: Map) {}
-    
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a Mail object
     var description: String {
         return "Mail: (\(emailAddress!), \(subject!), \(body!))"
     }
-    
+
     func mapping(map: Map) {
         emailAddress <- map["emailAddress"]
         subject <- map["subject"]

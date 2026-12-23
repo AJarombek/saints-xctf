@@ -13,7 +13,7 @@ import Foundation
  - SeeAlso: `LogTableViewCell`
  */
 class LogData {
-    
+
     var log: Log!
     var username: String!
     var feel: Int!
@@ -23,7 +23,7 @@ class LogData {
     var type: String?
     var description: String?
     var descriptionTags: NSMutableAttributedString?
-    
+
     /**
      Empty default initializer for the class
      */

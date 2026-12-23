@@ -17,9 +17,9 @@ import ObjectMapper
  - CustomStringConvertible: allows class instances to create a string representation of themself
  */
 class User: NSObject, Mappable, NSSecureCoding {
-    
+
     static let supportsSecureCoding = true
-    
+
     var username: String!
     var first: String!
     var last: String!
@@ -38,18 +38,18 @@ class User: NSObject, Mappable, NSSecureCoding {
     var flair: [String]?
     var notifications: [Notification]?
     var groups: [GroupInfo]?
-    var statistics: [String:Double]!
+    var statistics: [String: Double]!
     var last_signin: String?
     var week_start: String?
     var give_flair: String?
-    
+
     /**
      Default initializer for a User object
      */
     override init() {
         username = ""
     }
-    
+
     /**
      Required initializer for the NSCoder protocol.  NSCoding is used to persist app data on a device.
      The initializer declares how object fields are decoded.
@@ -74,29 +74,30 @@ class User: NSObject, Mappable, NSSecureCoding {
         flair = aDecoder.decodeArrayOfObjects(ofClass: NSString.self, forKey: "flair") as [String]?
         notifications = aDecoder.decodeArrayOfObjects(ofClass: Notification.self, forKey: "notifications")
         groups = aDecoder.decodeArrayOfObjects(ofClass: GroupInfo.self, forKey: "groups")
-        statistics = aDecoder.decodeDictionary(
-            withKeyClass: NSString.self, objectClass: NSNumber.self, forKey: "statistics"
-        ) as? [String: Double]
+        statistics =
+            aDecoder.decodeDictionary(
+                withKeyClass: NSString.self, objectClass: NSNumber.self, forKey: "statistics"
+            ) as? [String: Double]
         last_signin = aDecoder.decodeObject(of: NSString.self, forKey: "last_signin") as String?
         week_start = aDecoder.decodeObject(of: NSString.self, forKey: "week_start") as String?
         give_flair = aDecoder.decodeObject(of: NSString.self, forKey: "give_flair") as String?
-        
+
         super.init()
     }
-    
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a User object
     override var description: String {
         return "User: (\(username!), \(first ?? ""), \(last ?? ""))"
     }
-    
+
     /**
      Required function for the NSCoder protocol.  Encodes the object fields so they can be persisted.
      - parameters:
@@ -125,7 +126,7 @@ class User: NSObject, Mappable, NSSecureCoding {
         aCoder.encode(week_start, forKey: "week_start")
         aCoder.encode(give_flair, forKey: "give_flair")
     }
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

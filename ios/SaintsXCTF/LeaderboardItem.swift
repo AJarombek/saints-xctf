@@ -17,7 +17,7 @@ import ObjectMapper
  - Mappable: used to map an object to JSON
  */
 class LeaderboardItem: Mappable {
-    
+
     var username: String!
     var first: String!
     var last: String!
@@ -26,14 +26,14 @@ class LeaderboardItem: Mappable {
     var miles_biked: Double!
     var miles_swam: Double!
     var miles_other: Double!
-    
+
     /**
      Required initializer for the Mappable protocol
      - parameters:
      - map: JSON data is stored within this map
      */
     required init?(map: Map) {}
-    
+
     /**
      Required function for the Mappable protocol.  Defines how each member maps to and from JSON.
      - parameters:

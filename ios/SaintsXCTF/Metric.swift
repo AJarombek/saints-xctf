@@ -12,7 +12,7 @@ enum Metric: String, CaseIterable, Identifiable {
     case miles
     case kilometers
     case meters
-    
+
     var id: String {
         self.rawValue
     }

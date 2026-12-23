@@ -9,11 +9,11 @@
 import SwiftUI
 
 class ExerciseLogMeta: ObservableObject {
-    
+
     init(isExisting: Bool) {
         self.isExistingLog = isExisting
     }
-    
+
     var isExistingLog = false
     var existingLogInitialized = false
 }

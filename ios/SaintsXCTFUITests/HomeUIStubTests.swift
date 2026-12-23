@@ -11,7 +11,7 @@ import XCTest
 class HomeUIStubTests: XCTestCase {
 
     let apiStubs = Stubs()
-    
+
     lazy var app = XCUIApplication()
 
     override func setUpWithError() throws {
@@ -23,7 +23,6 @@ class HomeUIStubTests: XCTestCase {
     override func tearDownWithError() throws {
         apiStubs.stop()
     }
-    
 
     func testDisplaysLogs() throws {
         apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
@@ -34,14 +33,14 @@ class HomeUIStubTests: XCTestCase {
 
         let logCell0 = logTableView.cells.element(matching: .cell, identifier: "LogCell0")
         XCTAssert(logCell0.waitForExistence(timeout: 5))
-        
+
         let logCell0Name: XCUIElement = logCell0.textViews["NameLabel"]
         XCTAssertEqual(logCell0Name.value as! String, "Central Park Trails")
-        
+
         let logCell1 = logTableView.cells.element(matching: .cell, identifier: "LogCell1")
         XCTAssert(logCell1.exists)
     }
-    
+
     func testAbleToViewProfileFromLog() throws {
         apiStubs.stubRequest(path: "/v2/log_feed/all/all/25/0", jsonData: LogFeedStubs().pageOneData)
         app.launch()

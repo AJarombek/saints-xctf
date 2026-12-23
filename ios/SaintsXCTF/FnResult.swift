@@ -11,17 +11,17 @@ import ObjectMapper
 
 class FnResult: Mappable, CustomStringConvertible {
     var result: Bool!
-    
+
     init() {
         result = false
     }
-    
+
     required init?(map: Map) {}
-    
+
     var description: String {
         return "FnResult: (\(result!))"
     }
-    
+
     func mapping(map: Map) {
         result <- map["result"]
     }

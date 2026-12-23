@@ -12,7 +12,7 @@ import UIKit
  Build an extension on UITableView to refresh the values in the cells.
  */
 extension UITableView {
-    
+
     /**
      A function to refresh the UITableView Cells.
      */

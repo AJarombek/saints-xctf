@@ -17,9 +17,9 @@ import os.log
  */
 @IBDesignable
 class LoadingView: UIView {
-    
+
     static let logTag = OSLog(subsystem: "SaintsXCTF.App.LoadingView", category: "LoadingView")
-    
+
     /**
      Initializer which sets up the view
      - parameters:
@@ -29,7 +29,7 @@ class LoadingView: UIView {
         super.init(frame: frame)
         setup()
     }
-    
+
     /**
      Initializer which sets up the view and retrieves peristed data
      - parameters:
@@ -39,16 +39,16 @@ class LoadingView: UIView {
         super.init(coder: aDecoder)
         setup()
     }
-    
+
     /**
      Creates the spinner and sets the background color for the view
      */
     func setup() {
         os_log("Loading View Initialized", log: Utils.logTag, type: .debug)
-        
+
         // Set the background and a spinner that is centered in the view
         self.backgroundColor = UIColor(0xBBBBBB, a: 0.5)
-        
+
         let spinner = UIActivityIndicatorView(style: .large)
         spinner.frame = CGRect(x: 0, y: 0, width: 50, height: 50)
         spinner.center = self.center

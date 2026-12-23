@@ -12,7 +12,7 @@ import Foundation
  Extend the functionality of the String struct
  */
 extension String {
-    
+
     /**
      Capitalize the first letter of a string
      - returns: A string with its first letter capitalized
@@ -22,14 +22,14 @@ extension String {
         let rest: String = String(self.dropFirst())
         return first + rest
     }
-    
+
     /**
      Use the mutating keyword since we are changing the values of the String itself
      */
     mutating func capitalizeFirstLetter() {
         self = self.capitalizingFirstLetter()
     }
-    
+
     /**
      Limit a string to a certain number of characters
      - parameters:
@@ -38,9 +38,9 @@ extension String {
      */
     func safelyLimitedTo(length n: Int) -> String {
         if (self.count <= n) { return self }
-        return String( Array(self).prefix(upTo: n) )
+        return String(Array(self).prefix(upTo: n))
     }
-    
+
     /**
      Encode a String to Base64.
      - returns: A Base64 encoded string
@@ -48,7 +48,7 @@ extension String {
     func toBase64() -> String {
         return Data(self.utf8).base64EncodedString()
     }
-    
+
     /**
      Decode a String from Base64. Returns nil if unsuccessful.
      - returns: A decoded string if the conversion from Base64 is successful

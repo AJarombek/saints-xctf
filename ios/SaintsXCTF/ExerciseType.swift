@@ -13,7 +13,7 @@ enum ExerciseType: String, CaseIterable, Identifiable {
     case bike
     case swim
     case other
-    
+
     var id: String {
         self.rawValue
     }

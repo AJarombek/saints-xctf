@@ -14,7 +14,7 @@ enum InputStatus: String, CaseIterable, Identifiable {
     case warning
     case failure
     case initial
-    
+
     var id: String {
         self.rawValue
     }

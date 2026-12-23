@@ -1,0 +1,76 @@
+name: iOS Checks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-checks.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The formatter comes with Xcode, so its version decides how the code is formatted
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+
+jobs:
+  format:
+    runs-on: xcode-27
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ios
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lint and Check the Format of Swift Code
+        run: xcrun swift format lint --strict --recursive SaintsXCTF SaintsXCTFTests SaintsXCTFUITests
+
+  tests:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Pods
+        run: pod install --deployment
+
+      - name: Choose a Simulator
+        run: |
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: >
+          xcodebuild build-for-testing -quiet -workspace SaintsXCTF.xcworkspace -scheme SaintsXCTF
+          -destination "id=$SIMULATOR" -derivedDataPath build
+          CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
+
+      # The other UI tests need a running API
+      - name: Unit Tests and UI Tests with a Stubbed API
+        run: >
+          xcodebuild test-without-building -workspace SaintsXCTF.xcworkspace -scheme SaintsXCTF
+          -destination "id=$SIMULATOR" -derivedDataPath build
+          -retry-tests-on-failure -test-iterations 2
+          -only-testing:SaintsXCTFTests
+          -only-testing:SaintsXCTFUITests/HomeUIStubTests
+          -only-testing:SaintsXCTFUITests/ProfileUIStubTests
+          -only-testing:SaintsXCTFUITests/ExerciseLogUIStubTests
+          -only-testing:SaintsXCTFUITests/SignUpUIStubTests

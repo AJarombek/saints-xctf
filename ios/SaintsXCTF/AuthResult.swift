@@ -11,17 +11,17 @@ import ObjectMapper
 
 class AuthResult: Mappable, CustomStringConvertible {
     var result: String!
-    
+
     init() {
         result = ""
     }
-    
+
     required init?(map: Map) {}
-    
+
     var description: String {
         return "AuthResult: (\(result!))"
     }
-    
+
     func mapping(map: Map) {
         result <- map["result"]
     }

@@ -16,53 +16,54 @@ import os.log
  - UIViewController: provides behavior shared between all classes that manage a view
  */
 class PickGroupController: UIViewController {
-    
-    let logTag = OSLog(subsystem: "SaintsXCTF.App.PickGroupViewController",
-                       category: "PickGroupViewController")
-    
+
+    let logTag = OSLog(
+        subsystem: "SaintsXCTF.App.PickGroupViewController",
+        category: "PickGroupViewController")
+
     var user: User? = nil
-    
+
     @IBOutlet weak var alumniButton: UIButton!
     @IBOutlet weak var womenstfButton: UIButton!
     @IBOutlet weak var menstfButton: UIButton!
     @IBOutlet weak var womensxcButton: UIButton!
     @IBOutlet weak var mensxcButton: UIButton!
-    
+
     @IBOutlet weak var submitButton: UIButton!
-    
+
     var mensxc = false, wmensxc = false, menstf = false,
         wmenstf = false, alumni = false
     var mensxcAccepted = false, wmensxcAccepted = false,
         menstfAccepted = false, wmenstfAccepted = false,
         alumniAccepted = false
-    
+
     /**
      Invoked when the PickGroupViewController loads
      */
     override func viewDidLoad() {
         super.viewDidLoad()
         os_log("PickGroupViewController Loaded.", log: OSLog.default, type: .debug)
-        
+
         // Programatically set the radiuses of all the buttons
         mensxcButton.layer.cornerRadius = 4
         womensxcButton.layer.cornerRadius = 4
         menstfButton.layer.cornerRadius = 4
         womenstfButton.layer.cornerRadius = 4
         alumniButton.layer.cornerRadius = 4
-        
+
         mensxcButton.backgroundColor = UIColor(0xEEEEEE)
         womensxcButton.backgroundColor = UIColor(0xEEEEEE)
         menstfButton.backgroundColor = UIColor(0xEEEEEE)
         womenstfButton.backgroundColor = UIColor(0xEEEEEE)
         alumniButton.backgroundColor = UIColor(0xEEEEEE)
-        
+
         // See if there is a user entered.  If so, check to see if the user is a member of any groups
         if let _: User = user {
-            
+
             if user?.groups == nil {
                 APIClient.userGroupsGetRequest(withUsername: user!.username, fromController: self) {
                     (groupInfo) -> Void in
-                    
+
                     self.user?.groups = groupInfo
                     self.setCurrentGroupMemberships()
                 }
@@ -71,23 +72,23 @@ class PickGroupController: UIViewController {
             }
         }
     }
-    
+
     /**
      Set the current group memberships of a user before they are edited.
      */
     func setCurrentGroupMemberships() {
         let groups: [GroupInfo] = user?.groups ?? []
-        
+
         navigationItem.title = "Edit Groups"
-        
+
         groups.forEach {
             (group) -> Void in
-            
+
             // Get whether the user is accepted into the group
             let accepted: Bool = group.status == "accepted"
-                
+
             let groupName: String = group.group_name
-            
+
             // Select the group that the user is a member of
             switch groupName {
             case "mensxc":
@@ -110,11 +111,11 @@ class PickGroupController: UIViewController {
             }
         }
     }
-    
+
     // Functions for clicking group buttons.
     // Joined -> Change to Grey Background, Disable Conflicting Groups
     // Unjoined -> Change to White Background, Check for Resolved Conflicts
-    
+
     /**
      Invoked when the mensxcButton is clicked, meaning the Men's Cross Country group should be joined if
      the user isn't a member.  If the user is already a member, the user should be removed from the group.
@@ -124,13 +125,13 @@ class PickGroupController: UIViewController {
     @IBAction func mensxcSelected(_ sender: UIButton) {
         mensxcSelected()
     }
-    
+
     /**
      Add or remove the user from the Men's Cross Country group
      */
     func mensxcSelected() {
         mensxc = !mensxc
-        
+
         if (mensxc) {
             if mensxcAccepted {
                 mensxcButton.backgroundColor = UIColor(0x990000)
@@ -147,7 +148,7 @@ class PickGroupController: UIViewController {
             }
         }
     }
-    
+
     /**
      Invoked when the womensxcButton is clicked, meaning the Womens Cross Country group should be joined if
      the user isn't a member.  If the user is already a member, the user should be removed from the group.
@@ -157,13 +158,13 @@ class PickGroupController: UIViewController {
     @IBAction func womensxcSelected(_ sender: UIButton) {
         womensxcSelected()
     }
-    
+
     /**
      Add or remove the user from the Women's Cross Country group
      */
     func womensxcSelected() {
         wmensxc = !wmensxc
-        
+
         if (wmensxc) {
             if wmensxcAccepted {
                 womensxcButton.backgroundColor = UIColor(0x990000)
@@ -180,7 +181,7 @@ class PickGroupController: UIViewController {
             }
         }
     }
-    
+
     /**
      Invoked when the womenstfButton is clicked, meaning the Women's Track & Field group should be joined
      if the user isn't a member.  If the user is already a member, the user should be removed from the
@@ -191,13 +192,13 @@ class PickGroupController: UIViewController {
     @IBAction func womenstfSelected(_ sender: UIButton) {
         womenstfSelected()
     }
-    
+
     /**
      Add or remove the user from the Women's Track & Field group
      */
     func womenstfSelected() {
         wmenstf = !wmenstf
-        
+
         if (wmenstf) {
             if wmenstfAccepted {
                 womenstfButton.backgroundColor = UIColor(0x990000)
@@ -214,7 +215,7 @@ class PickGroupController: UIViewController {
             }
         }
     }
-    
+
     /**
      Invoked when the menstfButton is clicked, meaning the Men's Track & Field group should be joined
      if the user isn't a member.  If the user is already a member, the user should be removed from the
@@ -225,13 +226,13 @@ class PickGroupController: UIViewController {
     @IBAction func menstfSelected(_ sender: UIButton) {
         menstfSelected()
     }
-    
+
     /**
      Add or remove the user from the Men's Track & Field group
      */
     func menstfSelected() {
         menstf = !menstf
-        
+
         if (menstf) {
             if menstfAccepted {
                 menstfButton.backgroundColor = UIColor(0x990000)
@@ -248,7 +249,7 @@ class PickGroupController: UIViewController {
             }
         }
     }
-    
+
     /**
      Invoked when the alumniButton is clicked, meaning the Alumni group should be joined if
      the user isn't a member.  If the user is already a member, the user should be removed from the group.
@@ -258,13 +259,13 @@ class PickGroupController: UIViewController {
     @IBAction func alumniSelected(_ sender: UIButton) {
         alumniSelected()
     }
-    
+
     /**
      Add or remove the user from the Alumni group
      */
     func alumniSelected() {
         alumni = !alumni
-        
+
         if (alumni) {
             if alumniAccepted {
                 alumniButton.backgroundColor = UIColor(0x990000)
@@ -275,7 +276,7 @@ class PickGroupController: UIViewController {
             alumniButton.backgroundColor = UIColor(0xEEEEEE)
         }
     }
-    
+
     /**
      Invoked when the submitButton is clicked, meaning the groups for this user should be finalized.
      - parameters:
@@ -285,50 +286,53 @@ class PickGroupController: UIViewController {
         _ = SignedInUser()
         let user = SignedInUser.user
         let username = user.username!
-        
+
         // Add a loading overlay to the pick groups on save
         var overlay: UIView?
         overlay = LoadingView(frame: CGRect(x: 0, y: 0, width: view.frame.width, height: view.frame.height))
         view.addSubview(overlay!)
-        
+
         // Temporarily disable the submit button
         submitButton.isEnabled = false
-        
+
         // In swift classes are pass by reference, so changing the altered user in addGroups
         // points back to this user object
         addGroups(user)
-        
+
         APIClient.userPutRequest(withUsername: username, andUser: user, fromController: self) {
             (newuser) -> Void in
-            
+
             if let user: User = newuser {
-                
+
                 os_log("Users picked groups: %@", log: self.logTag, type: .debug, user.groups!)
-                
+
                 // Save the user picked groups data
                 SignedInUser.user = user
                 let savedUser = SignedInUser.saveUser()
-                
+
                 if (savedUser) {
                     os_log("Saved Updated User to Persistant Storage.", log: self.logTag, type: .debug)
                 } else {
-                    os_log("Failed to Save Updated User to Persistant Storage",
-                           log: self.logTag, type: .error)
+                    os_log(
+                        "Failed to Save Updated User to Persistant Storage",
+                        log: self.logTag, type: .error)
                 }
-                
+
                 // Re-enable button and remove loading overlay
                 overlay?.removeFromSuperview()
                 self.submitButton.isEnabled = true
-                
+
                 // Redirect to the main page
                 let storyBoard: UIStoryboard = UIStoryboard(name: "Main", bundle: nil)
-                let mainViewController = storyBoard.instantiateViewController(withIdentifier:
-                    "mainViewController") as! UITabBarController
+                let mainViewController =
+                    storyBoard.instantiateViewController(
+                        withIdentifier:
+                            "mainViewController") as! UITabBarController
                 self.present(mainViewController, animated: true, completion: nil)
             }
         }
     }
-    
+
     /**
      Add groups to a user object
      - parameters:
@@ -339,64 +343,64 @@ class PickGroupController: UIViewController {
             let mensxcInfo = GroupInfo()
             mensxcInfo.group_name = "mensxc"
             mensxcInfo.group_title = "Men's Cross Country"
-            
+
             let mensxcStatus = mensxcAccepted ? "accepted" : "pending"
             mensxcInfo.status = mensxcStatus
-            
+
             mensxcInfo.user = "user"
-            
+
             user.groups?.append(mensxcInfo)
         }
-        
+
         if (wmensxc) {
             let wmensxcInfo = GroupInfo()
             wmensxcInfo.group_name = "wmensxc"
             wmensxcInfo.group_title = "Women's Cross Country"
-            
+
             let wmensxcStatus = wmensxcAccepted ? "accepted" : "pending"
             wmensxcInfo.status = wmensxcStatus
-            
+
             wmensxcInfo.user = "user"
-            
+
             user.groups?.append(wmensxcInfo)
         }
-        
+
         if (menstf) {
             let menstfInfo = GroupInfo()
             menstfInfo.group_name = "mensxf"
             menstfInfo.group_title = "Men's Track & Field"
-            
+
             let menstfStatus = menstfAccepted ? "accepted" : "pending"
             menstfInfo.status = menstfStatus
-            
+
             menstfInfo.user = "user"
-            
+
             user.groups?.append(menstfInfo)
         }
-        
+
         if (wmenstf) {
             let wmenstfInfo = GroupInfo()
             wmenstfInfo.group_name = "wmenstf"
             wmenstfInfo.group_title = "Women's Track & Field"
-            
+
             let wmenstfStatus = wmenstfAccepted ? "accepted" : "pending"
             wmenstfInfo.status = wmenstfStatus
-            
+
             wmenstfInfo.user = "user"
-            
+
             user.groups?.append(wmenstfInfo)
         }
-        
+
         if (alumni) {
             let alumniInfo = GroupInfo()
             alumniInfo.group_name = "alumni"
             alumniInfo.group_title = "Alumni"
-            
+
             let alumniStatus = alumniAccepted ? "accepted" : "pending"
             alumniInfo.status = alumniStatus
-            
+
             alumniInfo.user = "user"
-            
+
             user.groups?.append(alumniInfo)
         }
     }

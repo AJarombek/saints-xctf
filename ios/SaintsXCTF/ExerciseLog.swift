@@ -19,7 +19,7 @@ class ExerciseLog: ObservableObject {
     @Published var time = ""
     @Published var feel = 6.0
     @Published var description = ""
-    
+
     func reset() {
         name = ""
         location = ""

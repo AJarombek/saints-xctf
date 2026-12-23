@@ -28,12 +28,12 @@ func waitForFirstPage(app: XCUIApplication) {
  */
 func signOut(app: XCUIApplication) {
     waitForFirstPage(app: app)
-    
+
     if app.tabBars["Tab Bar"].exists {
         app.tabBars["Tab Bar"].buttons["Sign Out"].tap()
         app.switches.firstMatch.tap()
     }
-    
+
     XCTAssert(app.textFields["Username"].waitForExistence(timeout: 10))
 }
 
@@ -52,20 +52,20 @@ func signIn(
     let usernameTextField = app.textFields["Username"]
     let passwordSecureTextField = app.secureTextFields["Password"]
     let homeTab = app.tabBars["Tab Bar"].buttons["Home"]
-    
+
     waitForFirstPage(app: app)
-    
+
     if usernameTextField.exists {
         usernameTextField.tap()
         usernameTextField.typeText(username)
-        
+
         passwordSecureTextField.tap()
         passwordSecureTextField.typeText(password)
-        
+
         // Close the keyboard, since it can cover the button
         app.toolbars.buttons["Done"].tap()
         app.staticTexts["Log In"].tap()
     }
-    
+
     XCTAssert(homeTab.waitForExistence(timeout: 10))
 }

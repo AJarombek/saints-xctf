@@ -11,9 +11,9 @@ import ObjectMapper
 import os.log
 
 class FnClient {
-    
+
     private static let logTag = OSLog(subsystem: "SaintsXCTF.APIClient.FnClient", category: "FnClient")
-    
+
     private static var fnBaseUrl: String {
         switch NetworkEnvironment().environment {
         case .localUITestStub:
@@ -26,9 +26,9 @@ class FnClient {
             return "https://fn.saintsxctf.com"
         }
     }
-    
+
     // MARK: - POST Requests
-    
+
     /**
      Handle POST Requests to send a user's report/feedback to my email.
      - parameters:
@@ -48,35 +48,39 @@ class FnClient {
             os_log("Error, Cannot create URL.", log: FnClient.logTag, type: .error)
             return
         }
-        
+
         var requestBody: String?
-        
+
         do {
-            let requestBodyDictionary: [String: String] = ["firstName": firstName, "lastName": lastName, "report": report]
+            let requestBodyDictionary: [String: String] = [
+                "firstName": firstName, "lastName": lastName, "report": report,
+            ]
             let requestBodyJSON = try JSONSerialization.data(withJSONObject: requestBodyDictionary, options: [])
             requestBody = String(data: requestBodyJSON, encoding: String.Encoding.utf8)
         } catch {
             os_log("Error, Failed to Create Request Body JSON.", log: FnClient.logTag, type: .error)
             return
         }
-        
-        APIRequest.post(withURL: url, andJson: requestBody ?? "", fromController: nil, authRequired: true, authToken: UserJWT.jwt) {
+
+        APIRequest.post(
+            withURL: url, andJson: requestBody ?? "", fromController: nil, authRequired: true, authToken: UserJWT.jwt
+        ) {
             (json) -> Void in
-            
+
             if let result: FnResult = Mapper<FnResult>().map(JSONString: json ?? "") {
                 os_log("%@", log: FnClient.logTag, type: .debug, result.toJSONString()!)
-                
+
                 OperationQueue.main.addOperation {
                     completion(result)
                 }
             } else {
                 os_log("Email Result Conversion Failed.", log: FnClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
 }

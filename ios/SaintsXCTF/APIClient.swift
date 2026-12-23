@@ -14,9 +14,9 @@ import os.log
  Class with methods to hit API endpoints.  These API endpoints interact with the database for the application.
  */
 class APIClient {
-    
+
     private static let logTag = OSLog(subsystem: "SaintsXCTF.APIClient.APIClient", category: "APIClient")
-    
+
     private static var apiBaseUrl: String {
         switch NetworkEnvironment().environment {
         case .localUITestStub:
@@ -29,9 +29,9 @@ class APIClient {
             return "https://api.saintsxctf.com"
         }
     }
-    
+
     // MARK: - GET Requests
-    
+
     /**
      Handle GET Requests for a User
      - parameters:
@@ -44,7 +44,7 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (User) -> Void
     ) {
-        
+
         // Create the URL
         let userGetEndpoint = "\(apiBaseUrl)/v2/users/\(username)"
         guard let url = URL(string: userGetEndpoint) else {
@@ -54,27 +54,28 @@ class APIClient {
             }
             return
         }
-        
+
         // Generate the request with a completion function to parse JSON
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let userJsonDict = jsonDict["user"] ?? [:]
-                    
+
                     let userJson = try JSONSerialization.data(withJSONObject: userJsonDict, options: [])
                     let userJsonString = String(data: userJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let user: User = Mapper<User>().map(JSONString: userJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, user.description)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(user)
                         }
                     } else {
                         os_log("User Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         // If no user exists, return an empty user object
                         OperationQueue.main.addOperation {
                             completion(User())
@@ -89,34 +90,37 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle a GET request for all Users in the database
      - parameters:
         - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
-    public static func usersGetRequest(fromController controller: UIViewController?, completion: @escaping ([User]) -> Void) {
-    
+    public static func usersGetRequest(
+        fromController controller: UIViewController?, completion: @escaping ([User]) -> Void
+    ) {
+
         let usersGetEndpoint = "\(apiBaseUrl)/v2/users"
         guard let url = URL(string: usersGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let usersJsonDict = jsonDict["users"] ?? [:]
-                    
+
                     let usersJson = try JSONSerialization.data(withJSONObject: usersJsonDict, options: [])
                     let usersJsonString = String(data: usersJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let users: Array<User> = Mapper<User>().mapArray(JSONString: usersJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, users)
-                    
+
                         OperationQueue.main.addOperation {
                             completion(users)
                         }
@@ -129,7 +133,7 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle a GET request for the group memberships of a user
      - parameters:
@@ -148,20 +152,21 @@ class APIClient {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let groupsJsonDict = jsonDict["groups"] ?? [:]
-                    
+
                     let groupsJson = try JSONSerialization.data(withJSONObject: groupsJsonDict, options: [])
                     let groupsJsonString = String(data: groupsJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let groups: Array<GroupInfo> = Mapper<GroupInfo>().mapArray(JSONString: groupsJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, groups)
-                    
+
                         OperationQueue.main.addOperation {
                             completion(groups)
                         }
@@ -174,7 +179,7 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle GET Requests for an exercise Log
      - parameters:
@@ -187,28 +192,29 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Log) -> Void
     ) {
-        
+
         // Create the URL
         let logGetEndpoint = "\(apiBaseUrl)/v2/logs/\(logID)"
         guard let url = URL(string: logGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Generate the request with a completion function to parse JSON
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let logJsonDict = jsonDict["log"] ?? [:]
-                    
+
                     let logJson = try JSONSerialization.data(withJSONObject: logJsonDict, options: [])
                     let logJsonString = String(data: logJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let log: Log = Mapper<Log>().map(JSONString: logJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, log.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(log)
                         }
@@ -221,34 +227,37 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle a GET Request for all Logs in the database
      - parameters:
         - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
-    public static func logsGetRequest(fromController controller: UIViewController?, completion: @escaping ([Log]) -> Void) {
-        
+    public static func logsGetRequest(
+        fromController controller: UIViewController?, completion: @escaping ([Log]) -> Void
+    ) {
+
         let logsGetEndpoint = "\(apiBaseUrl)/v2/logs"
         guard let url = URL(string: logsGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let logsJsonDict = jsonDict["log"] ?? [:]
-                    
+
                     let logsJson = try JSONSerialization.data(withJSONObject: logsJsonDict, options: [])
                     let logsJsonString = String(data: logsJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let logs: Array<Log> = Mapper<Log>().mapArray(JSONString: logsJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, logs)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(logs)
                         }
@@ -261,7 +270,7 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle GET Requests for a Group
      - parameters:
@@ -276,27 +285,28 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Group) -> Void
     ) {
-        
+
         // Create the URL
         let groupGetEndpoint = "\(apiBaseUrl)/v2/groups/\(teamname)/\(groupname)"
         guard let url = URL(string: groupGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let groupJsonDict = jsonDict["group"] ?? [:]
-                    
+
                     let groupJson = try JSONSerialization.data(withJSONObject: groupJsonDict, options: [])
                     let groupJsonString = String(data: groupJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let group: Group = Mapper<Group>().map(JSONString: groupJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, group.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(group)
                         }
@@ -309,34 +319,37 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle a GET Request for all the Groups in the database
      - parameters:
         - controller: UI Controller that the API request originates from
         - completion:  Callback function which is invoked once the GET request is fulfilled
      */
-    public static func groupsGetRequest(fromController controller: UIViewController?, completion: @escaping ([Group]) -> Void) {
-        
+    public static func groupsGetRequest(
+        fromController controller: UIViewController?, completion: @escaping ([Group]) -> Void
+    ) {
+
         let groupsGetEndpoint = "\(apiBaseUrl)/v2/groups"
         guard let url = URL(string: groupsGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let groupsJsonDict = jsonDict["groups"] ?? [:]
-                    
+
                     let groupsJson = try JSONSerialization.data(withJSONObject: groupsJsonDict, options: [])
                     let groupsJsonString = String(data: groupsJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let groups: Array<Group> = Mapper<Group>().mapArray(JSONString: groupsJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, groups)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(groups)
                         }
@@ -349,7 +362,7 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle a GET Request for all the members of a group in the database
      - parameters:
@@ -364,32 +377,35 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping ([GroupMember]?) -> Void
     ) {
-        
+
         let groupMembersGetEndpoint = "\(apiBaseUrl)/v2/groups/members/\(teamname)/\(groupname)"
         guard let url = URL(string: groupMembersGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let groupMembersJsonDict = jsonDict["group_members"] ?? [:]
-                    
+
                     let groupMembersJson = try JSONSerialization.data(withJSONObject: groupMembersJsonDict, options: [])
                     let groupMembersJsonString = String(data: groupMembersJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
-                    if let groupMembers: Array<GroupMember> = Mapper<GroupMember>().mapArray(JSONString: groupMembersJsonString) {
+
+                    if let groupMembers: Array<GroupMember> = Mapper<GroupMember>().mapArray(
+                        JSONString: groupMembersJsonString)
+                    {
                         os_log("%@", log: APIClient.logTag, type: .debug, groupMembers)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(groupMembers)
                         }
                     } else {
                         os_log("Group Members Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -397,14 +413,14 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     /**
      Handle a GET Request for leaderboard information about a group in the database
      - parameters:
@@ -425,28 +441,30 @@ class APIClient {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let leaderboardJsonDict = jsonDict["leaderboard"] ?? [:]
-                    
+
                     let leaderboardJson = try JSONSerialization.data(withJSONObject: leaderboardJsonDict, options: [])
                     let leaderboardJsonString = String(data: leaderboardJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let leaderboardItems: Array<LeaderboardItem> =
-                        Mapper<LeaderboardItem>().mapArray(JSONString: leaderboardJsonString) {
-                        
+                        Mapper<LeaderboardItem>().mapArray(JSONString: leaderboardJsonString)
+                    {
+
                         os_log("%@", log: APIClient.logTag, type: .debug, leaderboardItems)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(leaderboardItems)
                         }
                     } else {
                         os_log("Leaderboard Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -454,14 +472,14 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     /**
      Handle GET Requests for a Comment
      - parameters:
@@ -474,33 +492,34 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Comment?) -> Void
     ) {
-        
+
         // Create the URL
         let commentGetEndpoint = "\(apiBaseUrl)/v2/comments/\(commentId)"
         guard let url = URL(string: commentGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let commentJsonDict = jsonDict["comment"] ?? [:]
-                    
+
                     let commentJson = try JSONSerialization.data(withJSONObject: commentJsonDict, options: [])
                     let commentJsonString = String(data: commentJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let comment: Comment = Mapper<Comment>().map(JSONString: commentJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, comment.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(comment)
                         }
                     } else {
                         os_log("Comment Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -508,14 +527,14 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     /**
      Handle a GET Request for all the comments in the database
      - parameters:
@@ -526,32 +545,33 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping ([Comment]?) -> Void
     ) {
-        
+
         let commentsGetEndpoint = "\(apiBaseUrl)/v2/comments/"
         guard let url = URL(string: commentsGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let commentsJsonDict = jsonDict["comments"] ?? [:]
-                    
+
                     let commentsJson = try JSONSerialization.data(withJSONObject: commentsJsonDict, options: [])
                     let commentsJsonString = String(data: commentsJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let comments: Array<Comment> = Mapper<Comment>().mapArray(JSONString: commentsJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, comments)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(comments)
                         }
                     } else {
                         os_log("Comments Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -559,14 +579,14 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     /**
      Handle GET Requests for a Log Feed
      - parameters:
@@ -586,26 +606,27 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping ([Log]) -> Void
     ) {
-        
+
         let logfeedGetEndpoint = "\(apiBaseUrl)/v2/log_feed/\(paramType)/\(sortParam)/\(limit)/\(offset)"
         guard let url = URL(string: logfeedGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let logsJsonDict = jsonDict["logs"] ?? [:]
-                    
+
                     let logsJson = try JSONSerialization.data(withJSONObject: logsJsonDict, options: [])
                     let logsJsonString = String(data: logsJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let logfeed: Array<Log> = Mapper<Log>().mapArray(JSONString: logsJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, logfeed)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(logfeed)
                         }
@@ -618,7 +639,7 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle GET Requests for a Range View
      - parameters:
@@ -641,32 +662,33 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping ([RangeView]) -> Void
     ) {
-        
+
         let rangeviewGetEndpoint = "\(apiBaseUrl)/v2/range_view/\(paramType)/\(sortParam)/\(filter)/\(start)/\(end)"
         guard let url = URL(string: rangeviewGetEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.get(withURL: url, fromController: controller) {
             (json) -> Void in
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
+                {
                     let rangeViewJsonDict = jsonDict["range_view"] ?? [:]
-                    
+
                     let rangeViewJson = try JSONSerialization.data(withJSONObject: rangeViewJsonDict, options: [])
                     let rangeViewJsonString = String(data: rangeViewJson, encoding: String.Encoding.utf8) ?? "[]"
-                    
+
                     if let rangeview: Array<RangeView> = Mapper<RangeView>().mapArray(JSONString: rangeViewJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, rangeview.description)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(rangeview)
                         }
                     } else {
                         os_log("Range View Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion([])
                         }
@@ -674,16 +696,16 @@ class APIClient {
                 }
             } catch {
                 os_log("Range View API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion([])
                 }
             }
         }
     }
-    
+
     // MARK: - POST Requests
-    
+
     /**
      Handle POST Requests for a User
      - parameters:
@@ -698,16 +720,16 @@ class APIClient {
         onError: @escaping (String?) -> Void,
         completion: @escaping (User?) -> Void
     ) {
-        
+
         let usersPostEndpoint = "\(apiBaseUrl)/v2/users/"
         guard let url = URL(string: usersPostEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Convert the User to a JSON string
         let userJSON = Mapper().toJSONString(user, prettyPrint: false)
-        
+
         APIRequest.post(
             withURL: url,
             andJson: userJSON ?? "",
@@ -716,12 +738,12 @@ class APIClient {
             onError: onError
         ) {
             (json) -> Void in
-            
+
             let body = try? JSONSerialization.jsonObject(with: Data((json ?? "").utf8)) as? [String: Any]
             completion(Mapper<User>().map(JSONObject: body?["user"]))
         }
     }
-    
+
     /**
      Handle POST Requests for a Log
      - parameters:
@@ -734,37 +756,39 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Log?) -> Void
     ) {
-        
+
         let logPostEndpoint = "\(apiBaseUrl)/v2/logs/"
         guard let url = URL(string: logPostEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Convert the Log to a JSON string
         let logJSON = Mapper().toJSONString(log, prettyPrint: false)
-        
+
         APIRequest.post(withURL: url, andJson: logJSON ?? "", fromController: controller) {
             (json) -> Void in
-            
+
             let jsonResponse = json ?? ""
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
+                    as? [String: Any]
+                {
                     let logJsonDict = jsonDict["log"] ?? [:]
-                    
+
                     let logJson = try JSONSerialization.data(withJSONObject: logJsonDict, options: [])
                     let logJsonString = String(data: logJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let log: Log = Mapper<Log>().map(JSONString: logJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, log.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(log)
                         }
                     } else {
                         os_log("Log Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -772,14 +796,14 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     /**
      Handle POST Requests for a Comment
      - parameters:
@@ -798,31 +822,33 @@ class APIClient {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Convert the Comment to a JSON string
         let commentJSON = Mapper().toJSONString(comment, prettyPrint: false)
-        
+
         APIRequest.post(withURL: url, andJson: commentJSON ?? "", fromController: controller) {
             (json) -> Void in
-            
+
             let jsonResponse = json ?? ""
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
+                    as? [String: Any]
+                {
                     let commentJsonDict = jsonDict["comment"] ?? [:]
-                    
+
                     let commentJson = try JSONSerialization.data(withJSONObject: commentJsonDict, options: [])
                     let commentJsonString = String(data: commentJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let comment: Comment = Mapper<Comment>().map(JSONString: commentJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, comment.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(comment)
                         }
                     } else {
                         os_log("Comment Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -830,16 +856,16 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     // MARK: - PUT Requests
-    
+
     /**
      Handle PUT Requests for a User
      - parameters:
@@ -854,37 +880,39 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (User?) -> Void
     ) {
-        
+
         let usersPutEndpoint = "\(apiBaseUrl)/v2/users/\(username)"
         guard let url = URL(string: usersPutEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Convert the User to a JSON string
         let userJSON = Mapper().toJSONString(user, prettyPrint: false)
-        
+
         APIRequest.put(withURL: url, andJson: userJSON ?? "", fromController: controller) {
             (json: String?) -> Void in
-            
+
             let jsonResponse = json ?? ""
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
+                    as? [String: Any]
+                {
                     let userJsonDict = jsonDict["user"] ?? [:]
-                    
+
                     let userJson = try JSONSerialization.data(withJSONObject: userJsonDict, options: [])
                     let userJsonString = String(data: userJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let user: User = Mapper<User>().map(JSONString: userJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, user.description)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(user)
                         }
                     } else {
                         os_log("User Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         // If no user exists, return an empty user object
                         OperationQueue.main.addOperation {
                             completion(nil)
@@ -899,7 +927,7 @@ class APIClient {
             }
         }
     }
-    
+
     /**
      Handle PUT Requests for a Log
      - parameters:
@@ -914,37 +942,39 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Log?) -> Void
     ) {
-        
+
         let logPutEndpoint = "\(apiBaseUrl)/v2/logs/\(logID)"
         guard let url = URL(string: logPutEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Convert the User to a JSON string
         let logJSON = Mapper().toJSONString(log, prettyPrint: false)
-        
+
         APIRequest.put(withURL: url, andJson: logJSON ?? "", fromController: controller) {
             (json) -> Void in
-            
+
             let jsonResponse = json ?? ""
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
+                    as? [String: Any]
+                {
                     let logJsonDict = jsonDict["log"] ?? [:]
-                    
+
                     let logJson = try JSONSerialization.data(withJSONObject: logJsonDict, options: [])
                     let logJsonString = String(data: logJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let log: Log = Mapper<Log>().map(JSONString: logJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, log.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(log)
                         }
                     } else {
                         os_log("Log Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -952,14 +982,14 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     /**
      Handle PUT Requests for a Comment
      - parameters:
@@ -974,37 +1004,39 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Comment?) -> Void
     ) {
-        
+
         let commentPutEndpoint = "\(apiBaseUrl)/v2/comments/\(commentId)"
         guard let url = URL(string: commentPutEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         // Convert the User to a JSON string
         let commentJSON = Mapper().toJSONString(comment, prettyPrint: false)
-        
+
         APIRequest.put(withURL: url, andJson: commentJSON ?? "", fromController: controller) {
             (json) -> Void in
-            
+
             let jsonResponse = json ?? ""
-            
+
             do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: []) as? [String: Any] {
+                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
+                    as? [String: Any]
+                {
                     let commentJsonDict = jsonDict["comment"] ?? [:]
-                    
+
                     let commentJson = try JSONSerialization.data(withJSONObject: commentJsonDict, options: [])
                     let commentJsonString = String(data: commentJson, encoding: String.Encoding.utf8) ?? "{}"
-                    
+
                     if let comment: Comment = Mapper<Comment>().map(JSONString: commentJsonString) {
                         os_log("%@", log: APIClient.logTag, type: .debug, comment.toJSONString()!)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(comment)
                         }
                     } else {
                         os_log("Comment Conversion Failed.", log: APIClient.logTag, type: .error)
-                        
+
                         OperationQueue.main.addOperation {
                             completion(nil)
                         }
@@ -1012,16 +1044,16 @@ class APIClient {
                 }
             } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                
+
                 OperationQueue.main.addOperation {
                     completion(nil)
                 }
             }
         }
     }
-    
+
     // MARK: - DELETE Requests
-    
+
     /**
      Handle DELETE Requests for a User
      - parameters:
@@ -1034,24 +1066,24 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
-        
+
         let usersDeleteEndpoint = "\(apiBaseUrl)/v2/users/soft/\(username)"
         guard let url = URL(string: usersDeleteEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.delete(withURL: url, fromController: controller) {
             (success) -> Void in
-            
+
             os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
-            
+
             OperationQueue.main.addOperation {
                 completion(success)
             }
         }
     }
-    
+
     /**
      Handle DELETE Requests for a Log
      - parameters:
@@ -1064,24 +1096,24 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
-        
+
         let logDeleteEndpoint = "\(apiBaseUrl)/v2/logs/soft/\(logID)"
         guard let url = URL(string: logDeleteEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.delete(withURL: url, fromController: controller) {
             (success) -> Void in
-            
+
             os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
-            
+
             OperationQueue.main.addOperation {
                 completion(success)
             }
         }
     }
-    
+
     /**
      Handle DELETE Requests for a Comment
      - parameters:
@@ -1094,22 +1126,22 @@ class APIClient {
         fromController controller: UIViewController?,
         completion: @escaping (Bool) -> Void
     ) {
-        
+
         let commentDeleteEndpoint = "\(apiBaseUrl)/v2/comments/soft/\(commentID)"
         guard let url = URL(string: commentDeleteEndpoint) else {
             os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
             return
         }
-        
+
         APIRequest.delete(withURL: url, fromController: controller) {
             (success) -> Void in
-            
+
             os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
-            
+
             OperationQueue.main.addOperation {
                 completion(success)
             }
         }
     }
-    
+
 }

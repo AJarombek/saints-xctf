@@ -49,12 +49,15 @@ function assertStatus({ url, status }, expected) {
 function assertApp(response) {
     assertStatus(response, 200);
     assert.match(response.headers.get('content-type') ?? '', /^text\/html/);
-    assert.match(response.body, /<div id="react-container">/);
+    assert.match(response.body, /<div id="?react-container"?>/);
     assert.notEqual(getScripts(response).length, 0, `${response.url} has no scripts`);
 }
 
+/**
+ * Get the addresses of the scripts in a page.  Production builds leave out the quotes around attributes.
+ */
 function getScripts({ url, body }) {
-    return [...body.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(([, src]) => new URL(src, url).href);
+    return [...body.matchAll(/<script\b[^>]*?\ssrc="?([^"\s>]+)/g)].map(([, src]) => new URL(src, url).href);
 }
 
 function assertJson(response, status, expected) {

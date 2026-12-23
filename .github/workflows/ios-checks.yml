@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ios-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   # The formatter comes with Xcode, so its version decides how the code is formatted
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
@@ -40,7 +44,7 @@ jobs:
 
   tests:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: ios
@@ -52,10 +56,13 @@ jobs:
       - name: Install Pods
         run: pod install --deployment
 
-      - name: Choose a Simulator
+      # The first start of a simulator takes minutes, so it happens during the build.
+      - name: Start a Simulator
         run: |
-          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl list devices available
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
 
       - name: Build
         run: >
@@ -63,12 +70,18 @@ jobs:
           -destination "id=$SIMULATOR" -derivedDataPath build
           CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
 
+      - name: Wait for the Simulator
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "$SIMULATOR"
+
       # The other UI tests need a running API
       - name: Unit Tests and UI Tests with a Stubbed API
+        timeout-minutes: 20
         run: >
           xcodebuild test-without-building -workspace SaintsXCTF.xcworkspace -scheme SaintsXCTF
           -destination "id=$SIMULATOR" -derivedDataPath build
           -retry-tests-on-failure -test-iterations 2
+          -test-timeouts-enabled YES -maximum-test-execution-time-allowance 180
           -only-testing:SaintsXCTFTests
           -only-testing:SaintsXCTFUITests/HomeUIStubTests
           -only-testing:SaintsXCTFUITests/ProfileUIStubTests

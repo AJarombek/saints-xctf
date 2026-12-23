@@ -325,15 +325,8 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc func showMonthly(_ sender: UIView) {
         os_log("Viewing Profile Monthly", log: logTag, type: .debug)
 
-        let monthlyViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "monthlyViewController") as! MonthlyViewController
-
-        // Pass the user to the edit profile view
-        monthlyViewController.user = user ?? User()
-
-        navigationController?.pushViewController(monthlyViewController, animated: true)
+        let page = MonthlyCalendarView(user: user ?? User())
+        navigationController?.pushViewController(UIHostingController(rootView: page), animated: true)
     }
 
     /**
@@ -357,15 +350,8 @@ class ProfileViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc func showWeekly(_ sender: UIView) {
         os_log("Viewing Profile Weekly", log: logTag, type: .debug)
 
-        let weeklyViewController =
-            storyboard?.instantiateViewController(
-                withIdentifier:
-                    "weeklyViewController") as! WeeklyViewController
-
-        // Pass the user to the edit profile view
-        weeklyViewController.user = user ?? User()
-
-        navigationController?.pushViewController(weeklyViewController, animated: true)
+        let page = WeeklyGraphView(user: user ?? User())
+        navigationController?.pushViewController(UIHostingController(rootView: page), animated: true)
     }
 
     /**

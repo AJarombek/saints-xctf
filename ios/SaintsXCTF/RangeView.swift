@@ -30,6 +30,13 @@ class RangeView: Mappable, CustomStringConvertible {
      */
     required init?(map: Map) {}
 
+    /**
+     The day of the activity.  The API sends it as a timestamp.
+     */
+    var day: Date? {
+        return Dates.timestamp(date)
+    }
+
     // This class uses the CustomStringConvertible protocol.
     // The description will be printed whenever we try to print a Comment object
     var description: String {

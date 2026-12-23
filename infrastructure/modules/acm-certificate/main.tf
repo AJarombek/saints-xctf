@@ -47,7 +47,7 @@ resource "aws_route53_record" "validation-record" {
   type            = each.value.type
   zone_id         = data.aws_route53_zone.zone.id
   records         = [each.value.record]
-  ttl             = 60
+  ttl             = 300
 }
 
 /* Request a DNS validation certificate */

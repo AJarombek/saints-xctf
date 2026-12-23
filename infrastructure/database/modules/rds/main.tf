@@ -112,6 +112,9 @@ resource "aws_db_instance" "saints-xctf-mysql-database" {
   lifecycle {
     # AWS installs minor versions during the maintenance window.
     ignore_changes = [engine_version]
+
+    # Fail instead of replacing the database, for example because of a different username.
+    prevent_destroy = true
   }
 
   tags = {

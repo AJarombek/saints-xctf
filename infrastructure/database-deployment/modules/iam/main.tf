@@ -15,7 +15,8 @@ locals {
 }
 
 resource "aws_iam_role" "github-deploy" {
-  name = local.name
+  name                 = local.name
+  permissions_boundary = var.permissions_boundary_arn
 
   # Only workflow runs on the main branch can deploy to the production database.
   assume_role_policy = jsonencode({

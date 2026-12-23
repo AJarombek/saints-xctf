@@ -390,7 +390,7 @@ export function searchTeams(text: string): AppThunk<Promise<void>, TeamState> {
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
       if (response?.status !== 403) {
-        dispatch(getTeamGroupsFailure(serverError, text));
+        dispatch(searchTeamsFailure(serverError, text));
       }
     }
   };

@@ -264,7 +264,7 @@ export function registerPersonalInfo(
       const { response } = error as ApiError;
       const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-      if (response.status === 400) {
+      if (response?.status === 400) {
         // If a user does not exist with this email, registration should continue to the next stage.
         dispatch(registerPersonalInfoSuccess(email, first, last));
       } else if (response?.status !== 403) {
@@ -290,7 +290,7 @@ async function validateUsername(dispatch: Dispatch, username: string): Promise<b
     const { response } = error as ApiError;
     const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-    if (response.status !== 400 && response.status !== 403) {
+    if (response?.status !== 400 && response?.status !== 403) {
       dispatch(registerCredentialsFailure('INTERNAL ERROR', serverError));
       return false;
     } else {
@@ -339,7 +339,7 @@ export function registerCredentials(
         const { response } = error as ApiError;
         const serverError = response?.data?.error ?? 'An unexpected error occurred.';
 
-        if (response.status === 400 || response.status === 409) {
+        if (response?.status === 400 || response?.status === 409) {
           dispatch(registerCredentialsFailure('VALIDATION ERROR', serverError));
         } else if (response?.status !== 403) {
           dispatch(registerCredentialsFailure('INTERNAL ERROR', serverError));

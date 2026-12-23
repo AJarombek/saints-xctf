@@ -272,7 +272,7 @@ function getGroupMembersRequestReducer(state: GroupState, action: GetGroupMember
   return {
     ...state,
     members: {
-      ...state.group,
+      ...state.members,
       [action.groupId]: {
         ...existingGroupMembersState,
         isFetching: true,
@@ -284,12 +284,12 @@ function getGroupMembersRequestReducer(state: GroupState, action: GetGroupMember
 }
 
 function getGroupMembersSuccessReducer(state: GroupState, action: GetGroupMembersSuccessAction): GroupState {
-  const existingGroupMembersState = state.group[action.groupId] ?? {};
+  const existingGroupMembersState = state.members[action.groupId] ?? {};
 
   return {
     ...state,
     members: {
-      ...state.group,
+      ...state.members,
       [action.groupId]: {
         ...existingGroupMembersState,
         isFetching: false,
@@ -302,12 +302,12 @@ function getGroupMembersSuccessReducer(state: GroupState, action: GetGroupMember
 }
 
 function getGroupMembersFailureReducer(state: GroupState, action: GetGroupMembersFailureAction): GroupState {
-  const existingGroupMembersState = state.group[action.groupId] ?? {};
+  const existingGroupMembersState = state.members[action.groupId] ?? {};
 
   return {
     ...state,
     members: {
-      ...state.group,
+      ...state.members,
       [action.groupId]: {
         ...existingGroupMembersState,
         isFetching: false,

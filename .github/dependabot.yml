@@ -32,6 +32,13 @@ updates:
     directory: "/web"
     schedule:
       interval: "monthly"
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 yet.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # The same major version as Node.js, which is in package.json, the Dockerfiles and the workflows.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]

@@ -15,15 +15,15 @@ describe('Register Mock E2E Tests', () => {
 
   it('can register a new user', () => {
     cy.get('.sxctf-image-input input[name="firstName"]').type('Andy');
-    cy.get('.sxctf-image-input input[name="lastName"]').type('Jarombek');
-    cy.get('.sxctf-image-input input[name="email"]').type('andrew@jarombek.com');
+    cy.get('.sxctf-image-input input[name="lastName"]').type('Rivers');
+    cy.get('.sxctf-image-input input[name="email"]').type('andy@example.com');
     cy.get('.aj-contained-button > button').contains('Continue').click();
 
     cy.wait('@userLookupAndyEmailRoute');
     cy.get('p.errorStatus').should('contain.text', 'A user already exists with this email.');
     cy.getDataCy('image-input-email').find('.status.failure').should('exist');
 
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('saintsxctf@jarombek.com');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('new.user@example.com');
     cy.get('.aj-contained-button > button').contains('Continue').click();
     cy.wait('@userLookupUnusedEmailRoute');
 

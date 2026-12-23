@@ -54,10 +54,10 @@ describe('Register E2E Tests', () => {
     cy.get('.sxctf-image-input input[name="firstName"]').type('Andy');
     cy.get('.aj-contained-button > button').contains('Continue').should('have.attr', 'disabled');
 
-    cy.get('.sxctf-image-input input[name="lastName"]').type('Jarombek');
+    cy.get('.sxctf-image-input input[name="lastName"]').type('Rivers');
     cy.get('.aj-contained-button > button').contains('Continue').should('have.attr', 'disabled');
 
-    cy.get('.sxctf-image-input input[name="email"]').type('andrew@jarombek.com');
+    cy.get('.sxctf-image-input input[name="email"]').type('andy@example.com');
     cy.get('.aj-contained-button > button').contains('Continue').should('not.have.attr', 'disabled');
 
     cy.get('.sxctf-image-input input[name="firstName"]').clear();
@@ -69,28 +69,28 @@ describe('Register E2E Tests', () => {
 
   it('continue button is disabled and warning is shown if an invalid email is entered', () => {
     cy.get('.sxctf-image-input input[name="firstName"]').type('Andy');
-    cy.get('.sxctf-image-input input[name="lastName"]').type('Jarombek');
-    cy.get('.sxctf-image-input input[name="email"]').type('andrew');
+    cy.get('.sxctf-image-input input[name="lastName"]').type('Rivers');
+    cy.get('.sxctf-image-input input[name="email"]').type('andy');
     cy.get('.aj-contained-button > button').contains('Continue').should('have.attr', 'disabled');
     cy.getDataCy('image-input-email').find('.status.warning').should('exist');
 
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('andrew@jarombek');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('andy@example');
     cy.get('.aj-contained-button > button').contains('Continue').should('have.attr', 'disabled');
     cy.getDataCy('image-input-email').find('.status.warning').should('exist');
 
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('andrew@jarombek.');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('andy@example.');
     cy.get('.aj-contained-button > button').contains('Continue').should('have.attr', 'disabled');
     cy.getDataCy('image-input-email').find('.status.warning').should('exist');
 
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('andrew@jarombek.c');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('andy@example.c');
     cy.get('.aj-contained-button > button').contains('Continue').should('have.attr', 'disabled');
     cy.getDataCy('image-input-email').find('.status.warning').should('exist');
 
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('andrew@jarombek.co');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('andy@example.co');
     cy.get('.aj-contained-button > button').contains('Continue').should('not.have.attr', 'disabled');
     cy.getDataCy('image-input-email').find('.status.warning').should('not.exist');
 
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('andrew@jarombek.com');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('andy@example.com');
     cy.get('.aj-contained-button > button').contains('Continue').should('not.have.attr', 'disabled');
     cy.getDataCy('image-input-email').find('.status.warning').should('not.exist');
   });
@@ -102,8 +102,8 @@ describe('Register E2E Tests', () => {
 
     // First, try to use an email that already has an account associated with it.
     cy.get('.sxctf-image-input input[name="firstName"]').type('Andy');
-    cy.get('.sxctf-image-input input[name="lastName"]').type('Jarombek');
-    cy.get('.sxctf-image-input input[name="email"]').type('andrew@jarombek.com');
+    cy.get('.sxctf-image-input input[name="lastName"]').type('Rivers');
+    cy.get('.sxctf-image-input input[name="email"]').type('andy@example.com');
     cy.get('.aj-contained-button > button').contains('Continue').click();
 
     // Prove that an error message is displayed.
@@ -111,7 +111,7 @@ describe('Register E2E Tests', () => {
     cy.getDataCy('image-input-email').find('.status.failure').should('exist');
 
     // Second, change the email to one that has no account associated with it.
-    cy.get('.sxctf-image-input input[name="email"]').clear().type('saintsxctf@jarombek.com');
+    cy.get('.sxctf-image-input input[name="email"]').clear().type('new.user@example.com');
     cy.get('.aj-contained-button > button').contains('Continue').click();
 
     // The registration process should continue on to the credentials screen.

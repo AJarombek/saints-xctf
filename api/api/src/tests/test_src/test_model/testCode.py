@@ -15,7 +15,7 @@ class TestCode(TestSuite):
     code1 = Code(
         {
             "activation_code": "AJAJAJ",
-            "email": "andrew@jarombek.com",
+            "email": "andy@example.com",
             "group_id": 2,
             "expiration_date": datetime.now() + timedelta(weeks=2),
             "deleted": False,
@@ -25,7 +25,7 @@ class TestCode(TestSuite):
     code2 = Code(
         {
             "activation_code": "80UN02",
-            "email": "andrew@jarombek.com",
+            "email": "andy@example.com",
             "group_id": 1,
             "expiration_date": None,
             "deleted": False,
@@ -39,14 +39,14 @@ class TestCode(TestSuite):
 
         self.assertEqual(
             str(self.code2),
-            "Code: [activation_code: 80UN02, email: andrew@jarombek.com, group_id: 1, expiration_date: None, "
+            "Code: [activation_code: 80UN02, email: andy@example.com, group_id: 1, expiration_date: None, "
             "deleted: False]",
         )
 
         # pylint: disable=unnecessary-dunder-call
         self.assertEqual(
             self.code2.__str__(),
-            "Code: [activation_code: 80UN02, email: andrew@jarombek.com, group_id: 1, expiration_date: None, "
+            "Code: [activation_code: 80UN02, email: andy@example.com, group_id: 1, expiration_date: None, "
             "deleted: False]",
         )
 

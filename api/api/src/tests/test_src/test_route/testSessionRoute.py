@@ -44,7 +44,7 @@ class TestSessionRoute(TestSuite):
         Prove that signing in sets a cookie that scripts and other websites can't use, and that the token isn't in the
         response body.
         """
-        for username in ("andy", "andrew@jarombek.com"):
+        for username in ("andy", "andy@example.com"):
             response = self.request(
                 "POST",
                 "/v2/session",

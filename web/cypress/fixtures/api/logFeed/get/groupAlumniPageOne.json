@@ -7,7 +7,7 @@
           "content": "Test Comment",
           "deleted": false,
           "first": "Andy",
-          "last": "Jarombek",
+          "last": "Rivers",
           "log_id": 37831,
           "time": "2021-01-16 20:19:16 GMT",
           "username": "andy"
@@ -36,7 +36,7 @@
       "distance": 4.5,
       "feel": 6,
       "first": "Andy",
-      "last": "Jarombek",
+      "last": "Rivers",
       "location": "New York, NY",
       "log_id": 37830,
       "metric": "miles",
@@ -54,7 +54,7 @@
       "distance": 5,
       "feel": 8,
       "first": "Andy",
-      "last": "Jarombek",
+      "last": "Rivers",
       "location": "New York, NY",
       "log_id": 37829,
       "metric": "miles",
@@ -72,7 +72,7 @@
       "distance": 6,
       "feel": 7,
       "first": "Andy",
-      "last": "Jarombek",
+      "last": "Rivers",
       "location": "New York, NY",
       "log_id": 37828,
       "metric": "miles",
@@ -107,8 +107,8 @@
       "description": "Sample Log",
       "distance": 10,
       "feel": 8,
-      "first": "Ben",
-      "last": "Fishbein",
+      "first": "Sam",
+      "last": "Carter",
       "location": "Amherst, MA",
       "log_id": 37825,
       "metric": "miles",
@@ -117,7 +117,7 @@
       "pace": "0:00:00",
       "time": "0:00:00",
       "type": "run",
-      "username": "Fish"
+      "username": "Sam"
     },
     {
       "comments": [],
@@ -126,7 +126,7 @@
       "distance": 8,
       "feel": 5,
       "first": "Andy",
-      "last": "Jarombek",
+      "last": "Rivers",
       "location": "New York, NY",
       "log_id": 37827,
       "metric": "miles",
@@ -161,8 +161,8 @@
       "description": "Sample Log",
       "distance": 8,
       "feel": 7,
-      "first": "Ben",
-      "last": "Fishbein",
+      "first": "Sam",
+      "last": "Carter",
       "location": "Amherst, MA",
       "log_id": 37823,
       "metric": "miles",
@@ -171,7 +171,7 @@
       "pace": "0:00:00",
       "time": "0:00:00",
       "type": "run",
-      "username": "Fish"
+      "username": "Sam"
     },
     {
       "comments": [],
@@ -179,8 +179,8 @@
       "description": "Sample Log",
       "distance": 14,
       "feel": 9,
-      "first": "Lisa",
-      "last": "Grohn",
+      "first": "Nina",
+      "last": "Parks",
       "location": "AZ",
       "log_id": 37822,
       "metric": "miles",
@@ -189,7 +189,7 @@
       "pace": "0:00:00",
       "time": "0:00:00",
       "type": "run",
-      "username": "lisagee"
+      "username": "nina"
     }
   ],
   "next": "/v2/log_feed/group/1/10/10",

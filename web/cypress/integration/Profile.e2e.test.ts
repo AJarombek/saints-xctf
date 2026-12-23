@@ -120,21 +120,21 @@ describe('Profile E2E Tests', () => {
     cy.profileAPICalls();
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
-    cy.getDataCyContains('exerciseLogUser', 'Andy Jarombek').should('have.length', 10);
+    cy.getDataCyContains('exerciseLogUser', 'Andy Rivers').should('have.length', 10);
 
     cy.intercept('GET', '/api/v2/log_feed/user/andy/10/10').as('logFeedPageTwoAndy');
     cy.get('#paginationBar').contains(2).click();
     cy.wait('@logFeedPageTwoAndy');
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
-    cy.getDataCyContains('exerciseLogUser', 'Andy Jarombek').should('have.length', 10);
+    cy.getDataCyContains('exerciseLogUser', 'Andy Rivers').should('have.length', 10);
 
     cy.intercept('GET', '/api/v2/log_feed/user/andy/10/20').as('logFeedPageTwoAndy');
     cy.get('#paginationBar').contains(3).click();
     cy.wait('@logFeedPageTwoAndy');
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
-    cy.getDataCyContains('exerciseLogUser', 'Andy Jarombek').should('have.length', 10);
+    cy.getDataCyContains('exerciseLogUser', 'Andy Rivers').should('have.length', 10);
   });
 
   /*
@@ -161,7 +161,7 @@ describe('Profile E2E Tests', () => {
     cy.getImageInput('first').type('Andy');
     cy.profileDetailsFormValidation('none', false, 'warning', true, 'warning', true, false);
 
-    cy.getImageInput('last').type('Jarombek');
+    cy.getImageInput('last').type('Rivers');
     cy.profileDetailsFormValidation('none', false, 'none', false, 'warning', true, false);
 
     cy.getImageInput('email').type('andrew');
@@ -170,7 +170,7 @@ describe('Profile E2E Tests', () => {
     cy.getImageInput('email').type('@');
     cy.profileDetailsFormValidation('none', false, 'none', false, 'warning', true, false);
 
-    cy.getImageInput('email').type('jarombek');
+    cy.getImageInput('email').type('rivers');
     cy.profileDetailsFormValidation('none', false, 'none', false, 'warning', true, false);
 
     cy.getImageInput('email').type('.c');
@@ -355,20 +355,20 @@ describe('Profile E2E Tests', () => {
   });
 
   it('able to view other user profiles', () => {
-    cy.visit('/profile/Fish');
+    cy.visit('/profile/Sam');
 
     cy.intercept('GET', '/api/v2/users/groups/andy').as('userGroupsAndy');
 
-    cy.intercept('GET', '/api/v2/users/Fish').as('userFish');
-    cy.intercept('GET', '/api/v2/users/memberships/Fish').as('userMembershipsFish');
-    cy.intercept('GET', '/api/v2/users/flair/Fish').as('userFlairFish');
-    cy.intercept('GET', '/api/v2/log_feed/user/Fish/10/0').as('logFeedPageOneFish');
+    cy.intercept('GET', '/api/v2/users/Sam').as('userSam');
+    cy.intercept('GET', '/api/v2/users/memberships/Sam').as('userMembershipsSam');
+    cy.intercept('GET', '/api/v2/users/flair/Sam').as('userFlairSam');
+    cy.intercept('GET', '/api/v2/log_feed/user/Sam/10/0').as('logFeedPageOneSam');
 
     cy.wait('@userGroupsAndy');
-    cy.wait('@userFish');
-    cy.wait('@userMembershipsFish');
-    cy.wait('@userFlairFish');
-    cy.wait('@logFeedPageOneFish');
+    cy.wait('@userSam');
+    cy.wait('@userMembershipsSam');
+    cy.wait('@userFlairSam');
+    cy.wait('@logFeedPageOneSam');
 
     // Other profiles don't have the "Edit Profile" tab.
     cy.get('.tabs p').contains('Exercise Logs').should('exist');
@@ -380,9 +380,9 @@ describe('Profile E2E Tests', () => {
     cy.get('.tabs p').contains('Monthly Calendar').click();
     cy.get('.tabs p').contains('Weekly Chart').click();
 
-    cy.intercept('GET', '/api/v2/users/statistics/Fish').as('userStatisticsFish');
+    cy.intercept('GET', '/api/v2/users/statistics/Sam').as('userStatisticsSam');
     cy.get('.tabs p').contains('Details').click();
 
-    cy.wait('@userStatisticsFish');
+    cy.wait('@userStatisticsSam');
   });
 });

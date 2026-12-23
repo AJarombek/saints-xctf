@@ -43,7 +43,7 @@ class TestNotifications(TestSuite):
         return {
             "username": "andy",
             "first": "Andy",
-            "last": "Jarombek",
+            "last": "Rivers",
             "name": "Test",
             "date": "2026-12-22",
             "type": "run",
@@ -73,7 +73,7 @@ class TestNotifications(TestSuite):
         description = "With @dotty and @DOTTY, @andy and @nobody."
         log = self._send("POST", "/v2/logs/", self._log(description=description))["log"]
         log_id = log["log_id"]
-        message = "Andy Jarombek mentioned you in an exercise log."
+        message = "Andy Rivers mentioned you in an exercise log."
         self.assertEqual([message], self._messages("dotty", log_id))
         self.assertEqual([], self._messages("andy", log_id))
 
@@ -108,11 +108,11 @@ class TestNotifications(TestSuite):
             },
         )
         self.assertEqual(
-            ["Andy Jarombek commented on your exercise log."],
+            ["Andy Rivers commented on your exercise log."],
             self._messages("dotty", log_id),
         )
         self.assertEqual(
-            ["Andy Jarombek mentioned you in a comment."],
+            ["Andy Rivers mentioned you in a comment."],
             self._messages("grandma", log_id),
         )
         self.assertEqual([], self._messages("andy", log_id))

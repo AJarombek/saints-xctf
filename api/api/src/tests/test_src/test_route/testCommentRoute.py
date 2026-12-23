@@ -118,7 +118,7 @@ class TestCommentRoute(TestSuite):
         with missing required fields results in a 400 error.
         """
         request_body = json.dumps(
-            {"username": "andy", "first": "Andrew", "last": "Jarombek"}
+            {"username": "andy", "first": "Andrew", "last": "Rivers"}
         )
 
         response: Response = self.client.post(
@@ -147,7 +147,7 @@ class TestCommentRoute(TestSuite):
             {
                 "username": "andy2",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "log_id": 1,
                 "time": "2021-03-27 12:00:00",
                 "content": "Hi",
@@ -179,7 +179,7 @@ class TestCommentRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "log_id": 1,
                 "time": "2019-10-20 13:10:50",
                 "content": "Hi",
@@ -353,7 +353,7 @@ class TestCommentRoute(TestSuite):
                 "comment_id": 1,
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "log_id": 1,
                 "time": "2016-12-23 21:32:42",
                 "content": f"First Comment! (Edited {datetime.now()})",
@@ -431,7 +431,7 @@ class TestCommentRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "log_id": 1,
                 "time": "2021-03-27 12:00:00",
                 "content": "I hope you are having a nice weekend.",
@@ -483,7 +483,7 @@ class TestCommentRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "log_id": 1,
                 "time": "2019-10-26 20:00:00",
                 "content": "Comment to be soft deleted",
@@ -532,7 +532,7 @@ class TestCommentRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "log_id": 1,
                 "time": "2021-01-24 13:10:50",
                 "content": "Hi",

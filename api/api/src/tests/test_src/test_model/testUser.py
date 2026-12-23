@@ -13,7 +13,7 @@ class TestUser(TestSuite):
     user1_dict = {
         "username": "andy",
         "first": "Andy",
-        "last": "Jarombek",
+        "last": "Rivers",
         "salt": None,
         "password": "hashed_and_salted_password",
         "profilepic": None,
@@ -24,7 +24,7 @@ class TestUser(TestSuite):
         "location": "Riverside, CT",
         "favorite_event": "8K, 5000m",
         "activation_code": "ABC123",
-        "email": "andrew@jarombek.com",
+        "email": "andy@example.com",
         "subscribed": 1,
         "last_signin": datetime.fromisoformat("2019-12-10"),
         "week_start": "monday",
@@ -34,7 +34,7 @@ class TestUser(TestSuite):
     user2_dict = {
         "username": "andy2",
         "first": "Andrew",
-        "last": "Jarombek",
+        "last": "Rivers",
         "salt": None,
         "password": "hashed_and_salted_password",
         "profilepic": None,
@@ -45,7 +45,7 @@ class TestUser(TestSuite):
         "location": None,
         "favorite_event": None,
         "activation_code": "DEF456",
-        "email": "andrew@jarombek.com",
+        "email": "andy@example.com",
         "subscribed": None,
         "last_signin": datetime.now(),
         "week_start": None,
@@ -61,11 +61,11 @@ class TestUser(TestSuite):
         Prove that the human-readable string representation of a User object is as expected.
         """
         log_str = (
-            "User: [username: andy, first: Andy, last: Jarombek, salt: None, "
+            "User: [username: andy, first: Andy, last: Rivers, salt: None, "
             "password: hashed_and_salted_password, "
             "description: Andy's Profile, member_since: 2016-12-23 00:00:00, class_year: 2017, "
             "location: Riverside, CT, favorite_event: 8K, 5000m, activation_code: ABC123, "
-            "email: andrew@jarombek.com, subscribed: 1, last_signin: 2019-12-10 00:00:00, week_start: monday, "
+            "email: andy@example.com, subscribed: 1, last_signin: 2019-12-10 00:00:00, week_start: monday, "
             "deleted: False]"
         )
 

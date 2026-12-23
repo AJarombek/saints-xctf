@@ -17,16 +17,10 @@ declare namespace Cypress {
         setUserInLocalStorage(): void;
 
         /**
-         * Custom command to put the signed in users JWT token in the browser's localStorage.
-         * @example setTokenInLocalStorage()
+         * Custom command to sign in with a real API.
+         * @example signIn()
          */
-        setTokenInLocalStorage(): void;
-
-        /**
-         * Custom command to put the a fake JWT token without any user information in the browser's localStorage.
-         * @example setTokenInLocalStorage()
-         */
-        setMockTokenInLocalStorage(): void;
+        signIn(): void;
 
         /**
          * Custom command to check for validation icons on an image input component.
@@ -45,7 +39,7 @@ declare namespace Cypress {
          * Chainable function for getting elements with a data-cypress attribute and containing a text value.
          * @param value The value of the data attribute on an HTML element.
          * @param contains The text that the HTML element contains.
-         * @example getDataCyContains('element', 'Andy Jarombek')
+         * @example getDataCyContains('element', 'Andy Rivers')
          */
         getDataCyContains(value: string, contains: string): Chainable<Element>;
 

@@ -1,6 +1,6 @@
 """
 Unit tests for the saintsxctf.com (and dev.saintsxctf.com) AWS infrastructure which exists alongside the websites
-Kubernetes infrastructure.
+ECR repositories.
 Author: Andrew Jarombek
 Date: 11/22/2020
 """
@@ -60,25 +60,5 @@ class TestSXCTF(unittest.TestCase):
         Prove that the saints-xctf-web-nginx ECR repository contains one or more Docker container images.
         """
         images = self.ecr.describe_images(repositoryName="saints-xctf-web-nginx")
-        image_list: List[dict] = images.get("imageDetails")
-        self.assertLessEqual(1, len(image_list))
-
-    @unittest.skip("Development ECR repository not setup.")
-    def test_saints_xctf_web_nginx_dev_ecr_repository(self) -> None:
-        """
-        Ensure that the saints-xctf-web-nginx-dev ECR repository exists.
-        """
-        repos = self.ecr.describe_repositories(
-            repositoryNames=["saints-xctf-web-nginx-dev"]
-        )
-        repositories: List[dict] = repos.get("repositories")
-        self.assertEqual(1, len(repositories))
-
-    @unittest.skip("Development ECR repository not setup.")
-    def test_saints_xctf_web_nginx_dev_ecr_repository_contains_images(self) -> None:
-        """
-        Prove that the saints-xctf-web-nginx-dev ECR repository contains one or more Docker container images.
-        """
-        images = self.ecr.describe_images(repositoryName="saints-xctf-web-nginx-dev")
         image_list: List[dict] = images.get("imageDetails")
         self.assertLessEqual(1, len(image_list))

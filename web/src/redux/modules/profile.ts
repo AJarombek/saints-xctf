@@ -7,11 +7,11 @@
 import { api } from '../../datasources/apiRequest';
 import { fn } from '../../datasources/fnRequest';
 import moment from 'moment';
-import { Dispatch } from 'redux';
-import { Flair, ProfileState, TeamGroupMapping, TeamMembership, User, Stats } from '../types';
-import { AppThunk } from '../store';
-import { AxiosProgressEvent } from 'axios';
-import { ApiError } from '../../datasources/apiRequest';
+import type { Dispatch } from 'redux';
+import type { Flair, ProfileState, TeamGroupMapping, TeamMembership, User, Stats } from '../types';
+import type { AppThunk } from '../store';
+import type { AxiosProgressEvent } from 'axios';
+import type { ApiError } from '../../datasources/apiRequest';
 import { timeout } from '../../utils/timeout';
 import { s3 } from '../../datasources/s3Request';
 

@@ -43,7 +43,7 @@ Cypress.Commands.add('mockActivationCodeAPI', () => {
 });
 
 Cypress.Commands.add('mockForgotPasswordAPI', () => {
-  cy.intercept('POST', '**/api/v2/forgot_password/andrew@jarombek.com', {
+  cy.intercept('POST', '**/api/v2/forgot_password/andy@example.com', {
     fixture: 'api/forgotPassword/post/andy.json'
   }).as('forgotPasswordPostAndyRoute');
 });
@@ -205,7 +205,7 @@ Cypress.Commands.add('mockUserGroupsAPI', () => {
 });
 
 Cypress.Commands.add('mockUserLookupAPI', () => {
-  cy.intercept('GET', '**/api/v2/users/lookup/andrew@jarombek.com', {
+  cy.intercept('GET', '**/api/v2/users/lookup/andy@example.com', {
     fixture: 'api/users/lookup/get/andyEmail.json'
   }).as('userLookupAndyEmailRoute');
 
@@ -213,7 +213,7 @@ Cypress.Commands.add('mockUserLookupAPI', () => {
     'userLookupAndyUserRoute'
   );
 
-  cy.intercept('GET', '**/api/v2/users/lookup/saintsxctf@jarombek.com', {
+  cy.intercept('GET', '**/api/v2/users/lookup/new.user@example.com', {
     statusCode: 400,
     fixture: 'api/users/lookup/get/unusedEmail.json'
   }).as('userLookupUnusedEmailRoute');
@@ -248,14 +248,11 @@ Cypress.Commands.add('mockUserStatisticsAPI', () => {
 });
 
 /**
- * Mock the auth.saintsxctf.com calls made from the UI.
+ * Mock the API calls that sign in, renew the session and sign out.
  */
-Cypress.Commands.add('mockAuthAPI', () => {
-  cy.mockAuthTokenAPI();
-});
-
-Cypress.Commands.add('mockAuthTokenAPI', () => {
-  cy.intercept('POST', '**/auth/token', { fixture: 'auth/token/andy.json' }).as('andyAuthTokenRoute');
+Cypress.Commands.add('mockSessionAPI', () => {
+  cy.intercept('POST', '**/api/v2/session', { statusCode: 201, fixture: 'api/session/post/andy.json' }).as('andySessionRoute');
+  cy.intercept('DELETE', '**/api/v2/session', { statusCode: 204 }).as('signOutRoute');
 });
 
 /**

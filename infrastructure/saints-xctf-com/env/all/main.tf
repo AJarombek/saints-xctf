@@ -1,5 +1,5 @@
 /**
- * Infrastructure for saintsxctf.com on Kubernetes in all environments
+ * Infrastructure for saintsxctf.com in all environments
  * Author: Andrew Jarombek
  * Date: 7/13/2020
  */
@@ -9,10 +9,13 @@ provider "aws" {
 }
 
 terraform {
-  required_version = ">= 0.13"
+  required_version = "~> 1.14.5"
 
   required_providers {
-    aws = ">= 3.7.0"
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
   }
 
   backend "s3" {

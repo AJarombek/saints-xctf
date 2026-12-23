@@ -7,10 +7,9 @@
 describe('Edit Log Mock E2E Tests', () => {
   beforeEach(() => {
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it('displays existing log details in the proper fields', () => {

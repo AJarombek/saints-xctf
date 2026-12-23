@@ -7,7 +7,7 @@
 describe('View Log E2E Tests', () => {
   beforeEach(() => {
     cy.setUserInLocalStorage();
-    cy.setTokenInLocalStorage();
+    cy.signIn();
   });
 
   it("'Profile' header button navigates to the signed in user's profile page", () => {

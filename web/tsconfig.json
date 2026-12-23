@@ -7,6 +7,7 @@
     "noEmit": true,
     "types": ["jest", "node"],
     "esModuleInterop": true,
+    "verbatimModuleSyntax": true,
     "target": "ES2020",
     "jsx": "react"
   },

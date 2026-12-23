@@ -12,10 +12,9 @@ import * as moment from 'moment';
 describe('Group Mock E2E Tests', () => {
   beforeEach(() => {
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it('lists all the members of a group', () => {
@@ -30,11 +29,11 @@ describe('Group Mock E2E Tests', () => {
     cy.getDataCy('groupMember').should('have.length', 4);
     cy.getDataCy('groupMember')
       .eq(0)
-      .should('contain.text', 'Andy Jarombek')
+      .should('contain.text', 'Andy Rivers')
       .should('contain.text', 'Member Since: Dec 23rd, 2016');
     cy.getDataCy('groupMember')
       .eq(1)
-      .should('contain.text', 'Benjamin Fishbein')
+      .should('contain.text', 'Samuel Carter')
       .should('contain.text', 'Member Since: Dec 26th, 2016');
     cy.getDataCy('groupMember')
       .eq(2)
@@ -42,7 +41,7 @@ describe('Group Mock E2E Tests', () => {
       .should('contain.text', 'Member Since: Dec 23rd, 2016');
     cy.getDataCy('groupMember')
       .eq(3)
-      .should('contain.text', 'Lisa Grohn')
+      .should('contain.text', 'Nina Parks')
       .should('contain.text', 'Member Since: Dec 24th, 2016');
   });
 
@@ -55,7 +54,7 @@ describe('Group Mock E2E Tests', () => {
     cy.getDataCy('groupMember').should('have.length', 4);
     cy.getDataCy('groupMember')
       .eq(0)
-      .should('contain.text', 'Andy Jarombek')
+      .should('contain.text', 'Andy Rivers')
       .should('contain.text', 'Member Since: Dec 23rd, 2016');
 
     cy.getDataCy('groupMember').eq(0).click();
@@ -81,61 +80,61 @@ describe('Group Mock E2E Tests', () => {
     cy.get('.leaderboardInterval').contains('All Time').click();
 
     cy.getDataCy('leaderboardItem').should('have.length', 4);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '2737.88');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '621.50');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '175.25');
-    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Nina Parks');
     cy.getDataCy('leaderboardItem').eq(3).findDataCy('leaderboardItemValue').should('contain.text', '5.00');
 
     cy.get('.leaderboardFilterButtons button').contains('Bike').click();
     cy.groupLeaderboardFiltersSelected(true, true, false, false);
 
     cy.getDataCy('leaderboardItem').should('have.length', 4);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '2812.88');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '746.50');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '175.25');
-    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Nina Parks');
     cy.getDataCy('leaderboardItem').eq(3).findDataCy('leaderboardItemValue').should('contain.text', '5.00');
 
     cy.get('.leaderboardFilterButtons button').contains('Swim').click();
     cy.groupLeaderboardFiltersSelected(true, true, true, false);
 
     cy.getDataCy('leaderboardItem').should('have.length', 4);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '2813.13');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '751.00');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '175.25');
-    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Nina Parks');
     cy.getDataCy('leaderboardItem').eq(3).findDataCy('leaderboardItemValue').should('contain.text', '5.00');
 
     cy.get('.leaderboardFilterButtons button').contains('Other').click();
     cy.groupLeaderboardFiltersSelected(true, true, true, true);
 
     cy.getDataCy('leaderboardItem').should('have.length', 4);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '2813.13');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '771.00');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '175.25');
-    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Nina Parks');
     cy.getDataCy('leaderboardItem').eq(3).findDataCy('leaderboardItemValue').should('contain.text', '5.00');
 
     cy.get('.leaderboardFilterButtons button').contains('Run').click();
     cy.groupLeaderboardFiltersSelected(false, true, true, true);
 
     cy.getDataCy('leaderboardItem').should('have.length', 3);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '149.50');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '75.25');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '0.00');
@@ -144,9 +143,9 @@ describe('Group Mock E2E Tests', () => {
     cy.groupLeaderboardFiltersSelected(false, false, true, true);
 
     cy.getDataCy('leaderboardItem').should('have.length', 3);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '24.50');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '0.25');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '0.00');
@@ -156,7 +155,7 @@ describe('Group Mock E2E Tests', () => {
     cy.getDataCy('leaderboardAlert').should('not.exist');
 
     cy.getDataCy('leaderboardItem').should('have.length', 2);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '20.00');
     cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '0.00');
@@ -182,13 +181,13 @@ describe('Group Mock E2E Tests', () => {
     cy.get('.leaderboardInterval').contains('All Time').click();
 
     cy.getDataCy('leaderboardItem').should('have.length', 4);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '2737.88');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '621.50');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '175.25');
-    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Lisa Grohn');
+    cy.getDataCy('leaderboardItem').eq(3).should('contain.text', 'Nina Parks');
     cy.getDataCy('leaderboardItem').eq(3).findDataCy('leaderboardItemValue').should('contain.text', '5.00');
 
     cy.get('.leaderboardInterval').click();
@@ -196,9 +195,9 @@ describe('Group Mock E2E Tests', () => {
     cy.wait('@groupAlumniPastYearLeaderboardRoute');
 
     cy.getDataCy('leaderboardItem').should('have.length', 3);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '592.35');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '200.50');
     cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '105.25');
@@ -210,9 +209,9 @@ describe('Group Mock E2E Tests', () => {
     cy.getDataCy('leaderboardItem').should('have.length', 3);
     cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '64.25');
-    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '56.0');
-    cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Andy Jarombek');
+    cy.getDataCy('leaderboardItem').eq(2).should('contain.text', 'Andy Rivers');
     cy.getDataCy('leaderboardItem').eq(2).findDataCy('leaderboardItemValue').should('contain.text', '14.35');
 
     cy.get('.leaderboardInterval').click();
@@ -220,7 +219,7 @@ describe('Group Mock E2E Tests', () => {
     cy.wait('@groupAlumniPastWeekLeaderboardRoute');
 
     cy.getDataCy('leaderboardItem').should('have.length', 2);
-    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Benjamin Fishbein');
+    cy.getDataCy('leaderboardItem').eq(0).should('contain.text', 'Samuel Carter');
     cy.getDataCy('leaderboardItem').eq(0).findDataCy('leaderboardItemValue').should('contain.text', '24.5');
     cy.getDataCy('leaderboardItem').eq(1).should('contain.text', 'Joseph Smith');
     cy.getDataCy('leaderboardItem').eq(1).findDataCy('leaderboardItemValue').should('contain.text', '14.25');
@@ -289,7 +288,7 @@ describe('Group Mock E2E Tests', () => {
         group_members: [
           {
             first: 'Andy',
-            last: 'Jarombek',
+            last: 'Rivers',
             member_since: 'Fri, 23 Dec 2016 00:00:00 GMT',
             status: 'accepted',
             user: 'user',
@@ -312,7 +311,7 @@ describe('Group Mock E2E Tests', () => {
         group_members: [
           {
             first: 'Andy',
-            last: 'Jarombek',
+            last: 'Rivers',
             member_since: 'Fri, 23 Dec 2016 00:00:00 GMT',
             status: 'accepted',
             user: 'admin',
@@ -335,7 +334,7 @@ describe('Group Mock E2E Tests', () => {
         group_members: [
           {
             first: 'Andy',
-            last: 'Jarombek',
+            last: 'Rivers',
             member_since: 'Fri, 23 Dec 2016 00:00:00 GMT',
             status: 'pending',
             user: 'user',
@@ -358,7 +357,7 @@ describe('Group Mock E2E Tests', () => {
         group_members: [
           {
             first: 'Andy',
-            last: 'Jarombek',
+            last: 'Rivers',
             member_since: 'Fri, 23 Dec 2016 00:00:00 GMT',
             status: 'accepted',
             user: 'user',

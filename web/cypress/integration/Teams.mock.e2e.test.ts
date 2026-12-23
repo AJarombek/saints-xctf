@@ -10,10 +10,9 @@
 describe('Team Mock E2E Tests', () => {
   beforeEach(() => {
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it('shows lists of all the groups in teams that a user is an accepted member of', () => {

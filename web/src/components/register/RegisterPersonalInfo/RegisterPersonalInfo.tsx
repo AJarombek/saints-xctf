@@ -15,7 +15,7 @@ import { useDispatch } from 'react-redux';
 import { registerPersonalInfo } from '../../../redux/modules/registration';
 import ImageInputSet, { ImageInputDirection } from '../../shared/ImageInputSet';
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
-import { RegistrationState } from '../../../redux/types';
+import type { RegistrationState } from '../../../redux/types';
 import emailLogo from '../../../../assets/email.png';
 
 interface Props {

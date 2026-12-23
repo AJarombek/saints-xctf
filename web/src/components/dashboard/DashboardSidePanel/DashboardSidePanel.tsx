@@ -9,7 +9,7 @@ import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import Accordion from '../../shared/Accordion/Accordion';
 import { useNavigate } from 'react-router-dom';
-import { User, NotificationsState, TeamMembership, Notification, Memberships } from '../../../redux/types';
+import type { User, NotificationsState, TeamMembership, Notification, Memberships } from '../../../redux/types';
 import { AJButton, AJNotificationCircle } from 'jarombek-react-components';
 import classNames from 'classnames';
 import moment from 'moment';

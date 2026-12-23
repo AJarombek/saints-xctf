@@ -6,10 +6,10 @@
 
 #set($clientId = $input.json('$.clientId'))
 #set($clientSecret = $input.json('$.clientSecret'))
-#set($type = $input.json('$.type'))
+#set($token = $input.json('$.token'))
 
 {
     "clientId": $clientId,
     "clientSecret": $clientSecret,
-    "type": $type
+    "token": $token
 }

@@ -9,7 +9,7 @@ import React, { useEffect, useMemo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { MemberDetails, MemberDetailsMeta, RootState } from '../../../redux/types';
+import type { MemberDetails, MemberDetailsMeta, RootState } from '../../../redux/types';
 import { getGroupMembers } from '../../../redux/modules/groups';
 import CurrentMember from '../CurrentMember';
 import PendingMember from '../PendingMember';

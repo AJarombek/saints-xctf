@@ -4,8 +4,9 @@
  * @since 5/2/2020
  */
 
-import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { Store } from 'redux';
+import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios from 'axios';
+import type { Store } from 'redux';
 import { SIGNOUT } from '../redux/modules/auth';
 
 // Failed API requests have an error message in their body.
@@ -20,9 +21,12 @@ export const api = axios.create({
 export const interceptor = (store: Store): void => {
   api.interceptors.request.use(
     (req: InternalAxiosRequestConfig) => {
-      const token = localStorage.getItem('token') ?? '';
+      // Only for sessions that aren't in the cookie yet
+      const token = localStorage.getItem('token');
 
-      req.headers.set('Authorization', `Bearer ${token}`);
+      if (token) {
+        req.headers.set('Authorization', `Bearer ${token}`);
+      }
 
       return req;
     },
@@ -32,9 +36,10 @@ export const interceptor = (store: Store): void => {
   api.interceptors.response.use(
     (res: AxiosResponse) => res,
     (error: AxiosError) => {
-      if (error.response?.status === 403) {
+      if ([401, 403].includes(error.response?.status)) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        localStorage.removeItem('sessionRenewed');
         store.dispatch({
           type: SIGNOUT,
         });

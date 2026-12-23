@@ -4,7 +4,8 @@
  * @since 1/14/2021
  */
 
-import React, { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 

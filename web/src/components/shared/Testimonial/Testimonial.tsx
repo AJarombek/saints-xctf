@@ -4,7 +4,8 @@
  * @since 1/22/2020
  */
 
-import React, { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import React from 'react';
 
 interface IProps {
   src: string;

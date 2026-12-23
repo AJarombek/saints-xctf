@@ -4,7 +4,7 @@
  * @since 11/12/2020
  */
 
-import {
+import type {
   ExerciseFilters,
   GroupMember,
   RangeViewExerciseType,
@@ -13,8 +13,9 @@ import {
   RootState,
 } from '../redux/types';
 import { useEffect, useMemo, useState } from 'react';
-import { setUserFromStorage, signOut } from '../redux/modules/auth';
+import { setUserFromStorage } from '../redux/modules/auth';
 import { userAuthenticated } from '../utils/auth';
+import { renewSession } from '../utils/session';
 import { useDispatch, useSelector } from 'react-redux';
 import { useBlocker, useNavigate, useLocation } from 'react-router-dom';
 import { getGroupMemberships } from '../redux/modules/memberships';
@@ -125,22 +126,15 @@ export const useScrollToTop = (): void => {
   }, []);
 };
 
-export const useTokenExpiration = (): void => {
+/**
+ * Keep the user signed in while they visit pages.
+ */
+export const useSessionRenewal = (): void => {
   const location = useLocation();
-  const dispatch = useDispatch();
 
   useEffect(() => {
-    const token = localStorage.getItem('token') ?? '';
-    const payloadString = token.split('.')[1];
-
-    if (payloadString) {
-      const payload = JSON.parse(window.atob(payloadString));
-
-      if (payload.exp < moment().unix()) {
-        dispatch(signOut());
-      }
-    }
-  }, [location, dispatch]);
+    renewSession();
+  }, [location]);
 };
 
 export const useSetTitle = (title: string): void => {

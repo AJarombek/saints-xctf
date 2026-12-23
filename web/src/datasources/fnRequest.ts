@@ -4,7 +4,8 @@
  * @since 12/22/2020
  */
 
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios from 'axios';
 
 export const fn = axios.create({
   baseURL: '/fn/',
@@ -14,9 +15,12 @@ export const fn = axios.create({
 
 fn.interceptors.request.use(
   (req: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('token') ?? '';
+    // Only for sessions that aren't in the cookie yet.  Nginx adds the token of the others.
+    const token = localStorage.getItem('token');
 
-    req.headers.set('Authorization', token);
+    if (token) {
+      req.headers.set('Authorization', token);
+    }
 
     return req;
   },

@@ -4,7 +4,8 @@
  * @since 12/21/2020
  */
 
-import React, { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import UploadFile from '../../shared/UploadFile/UploadFile';
@@ -13,7 +14,7 @@ import LoadingSpinner from '../../shared/LoadingSpinner';
 import classNames from 'classnames';
 import DefaultErrorPopup from '../DefaultErrorPopup';
 import UploadedFile from '../UploadedFile';
-import { Meta, UploadingPicture } from '../../../redux/types';
+import type { Meta, UploadingPicture } from '../../../redux/types';
 import AlertPopup from '../AlertPopup';
 
 interface Props {

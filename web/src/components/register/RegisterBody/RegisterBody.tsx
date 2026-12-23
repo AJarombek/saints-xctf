@@ -7,7 +7,7 @@
 import React from 'react';
 import RegisterPersonalInfo from '../RegisterPersonalInfo/RegisterPersonalInfo';
 import RegisterCredentials from '../RegisterCredentials/RegisterCredentials';
-import { RootState } from '../../../redux/types';
+import type { RootState } from '../../../redux/types';
 import RegisterComplete from '../RegisterComplete';
 import { useSelector } from 'react-redux';
 

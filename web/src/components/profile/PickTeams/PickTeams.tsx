@@ -6,10 +6,11 @@
  * @since 12/4/2020
  */
 
-import React, { ChangeEvent, Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
+import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import {
+import type {
   GroupMember,
   Memberships,
   RootState,

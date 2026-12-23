@@ -4,7 +4,7 @@
  * @since 5/9/2020
  */
 
-import { Users } from '../redux/types';
+import type { Users } from '../redux/types';
 
 /**
  * Determine if is a user is signed in and properly authenticated.

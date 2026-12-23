@@ -118,17 +118,16 @@ const twoMonthsAgoRangeItems = [
 describe('Profile Mock E2E Tests', () => {
   beforeEach(() => {
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it('shows the proper profile information', () => {
     cy.visit('/profile/andy');
     cy.profileMockAPICalls();
 
-    cy.get('aside').findDataCy('pictureTitle').should('contain.text', 'Andy Jarombek');
+    cy.get('aside').findDataCy('pictureTitle').should('contain.text', 'Andy Rivers');
     cy.get('aside').findDataCy('pictureSubTitle').should('contain.text', '@andy');
 
     cy.get('aside').findDataCy('flair').should('have.length', 2);
@@ -147,7 +146,7 @@ describe('Profile Mock E2E Tests', () => {
     cy.profileMockAPICalls();
 
     cy.get('#logFeed .exerciseLog').should('have.length', 10);
-    cy.getDataCyContains('exerciseLogUser', 'Andy Jarombek').should('have.length', 10);
+    cy.getDataCyContains('exerciseLogUser', 'Andy Rivers').should('have.length', 10);
 
     cy.paginationBarPageOne();
 
@@ -439,8 +438,8 @@ describe('Profile Mock E2E Tests', () => {
 
     cy.profileDetailsFormValues(
       'Andy',
-      'Jarombek',
-      'andrew@jarombek.com',
+      'Rivers',
+      'andy@example.com',
       '2017',
       'Riverside, CT',
       'Shakeout',
@@ -459,8 +458,8 @@ describe('Profile Mock E2E Tests', () => {
 
     cy.profileDetailsFormValues(
       'Andy',
-      'Jarombek',
-      'andrew@jarombek.com',
+      'Rivers',
+      'andy@example.com',
       '2017',
       'Riverside, CT',
       'Shakeout',
@@ -475,8 +474,8 @@ describe('Profile Mock E2E Tests', () => {
 
     cy.profileDetailsFormValues(
       'Andy',
-      'Jarombek',
-      'andrew@jarombek.com',
+      'Rivers',
+      'andy@example.com',
       '2017',
       'New York, NY',
       'Shakeout',

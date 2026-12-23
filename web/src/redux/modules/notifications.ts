@@ -5,11 +5,11 @@
  */
 
 import { api } from '../../datasources/apiRequest';
-import { Dispatch } from 'redux';
-import { Notification, NotificationsState } from '../types';
+import type { Dispatch } from 'redux';
+import type { Notification, NotificationsState } from '../types';
 import moment from 'moment';
-import { AppThunk } from '../store';
-import { ApiError } from '../../datasources/apiRequest';
+import type { AppThunk } from '../store';
+import type { ApiError } from '../../datasources/apiRequest';
 
 // Actions
 const GET_USER_NOTIFICATIONS_REQUEST = 'saints-xctf-web/notifications/GET_USER_NOTIFICATIONS_REQUEST';

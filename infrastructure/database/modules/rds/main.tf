@@ -73,11 +73,32 @@ resource "aws_vpc_security_group_ingress_rule" "clients" {
   referenced_security_group_id = data.aws_security_group.clients[each.key].id
 }
 
+/* Refuse connections without TLS.  A database starts to use its parameter group after its next restart. */
+resource "aws_db_parameter_group" "saints-xctf-mysql-database" {
+  name        = "saints-xctf-mysql-${local.env}"
+  family      = "mysql8.4"
+  description = "Settings of the SaintsXCTF ${upper(local.env)} database"
+
+  parameter {
+    name  = "require_secure_transport"
+    value = "1"
+  }
+
+  tags = {
+    Name        = "saints-xctf-mysql-${local.env}"
+    Environment = upper(local.env)
+    Application = "saints-xctf"
+    Terraform   = var.terraform_tag
+  }
+}
+
 resource "aws_db_instance" "saints-xctf-mysql-database" {
   identifier     = local.db_identifier
   instance_class = "db.t3.micro"
   engine         = "mysql"
   engine_version = "8.4.10"
+
+  parameter_group_name = aws_db_parameter_group.saints-xctf-mysql-database.name
 
   allocated_storage       = 5
   backup_retention_period = local.backups_retained_days
@@ -112,6 +133,9 @@ resource "aws_db_instance" "saints-xctf-mysql-database" {
   lifecycle {
     # AWS installs minor versions during the maintenance window.
     ignore_changes = [engine_version]
+
+    # Fail instead of replacing the database, for example because of a different username.
+    prevent_destroy = true
   }
 
   tags = {

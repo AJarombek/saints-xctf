@@ -5,11 +5,13 @@
  * @since 5/1/2020
  */
 
-import { legacy_createStore as createStore, applyMiddleware, Store, Action, Middleware } from 'redux';
+import type { Store, Action, Middleware } from 'redux';
+import { legacy_createStore as createStore, applyMiddleware } from 'redux';
 import { createLogger } from 'redux-logger';
-import { thunk, ThunkAction } from 'redux-thunk';
+import type { ThunkAction } from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import reducer from './modules/reducers';
-import { RootState } from './types';
+import type { RootState } from './types';
 
 export default function configureStore(): Store {
   const middleware: Middleware[] = [thunk];

@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import UploadGroupPicture from '../UploadGroupPicture';
-import { Group, GroupMeta } from '../../../redux/types';
+import type { Group, GroupMeta } from '../../../redux/types';
 import AutoResizeTextArea from '../../shared/AutoResizeTextArea';
 import RadioButton from '../../shared/RadioButton';
 import { AJButton } from 'jarombek-react-components';

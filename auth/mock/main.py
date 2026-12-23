@@ -4,6 +4,7 @@ Author: Andrew Jarombek
 Date: 10/10/2020
 """
 
+import hashlib
 import os
 import re
 import time
@@ -57,7 +58,17 @@ def authenticate():
 @app.route('/token', methods=['POST'])
 def token():
     data: dict = request.get_json()
-    client_id = data.get('clientId')
+    renew_claims = None
+
+    if data.get('token'):
+        try:
+            renew_claims = jwt.decode(
+                jwt=data['token'], key=public_key, algorithms=['RS256'], issuer='auth.saintsxctf.com'
+            )
+        except jwt.InvalidTokenError:
+            return jsonify({'result': ''})
+
+    client_id = renew_claims['sub'] if renew_claims else data.get('clientId')
     client_secret = data.get('clientSecret')
 
     try:
@@ -83,9 +94,11 @@ def token():
     else:
         user = session.query(User).filter_by(username=client_id).first()
 
-    if user is None:
+    password_version = user and hashlib.sha256(user.password.encode('utf-8')).hexdigest()[:16]
+
+    if user is None or (renew_claims and renew_claims.get('password_version') != password_version):
         jwt_token = ''
-    elif bcrypt.checkpw(client_secret.encode('utf-8')[:72], user.password.encode('utf-8')):
+    elif renew_claims or bcrypt.checkpw(client_secret.encode('utf-8')[:72], user.password.encode('utf-8')):
         iat = int(time.time())
         exp = iat + 3600
 
@@ -93,6 +106,7 @@ def token():
             payload={
                 'iat': iat,
                 'exp': exp,
+                'password_version': password_version,
                 'iss': 'auth.saintsxctf.com',
                 'sub': user.username,
                 'email': user.email,

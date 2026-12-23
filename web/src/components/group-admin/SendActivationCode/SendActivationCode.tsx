@@ -4,17 +4,19 @@
  * @since 1/19/2021
  */
 
-import React, { ChangeEvent, useMemo, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import { AJButton } from 'jarombek-react-components';
 import CheckBox from '../../shared/CheckBox';
-import { GroupMeta, RootState, TeamMeta } from '../../../redux/types';
+import type { GroupMeta, RootState, TeamMeta } from '../../../redux/types';
 import LoadingSpinner from '../../shared/LoadingSpinner';
 import classNames from 'classnames';
-import { createActivationCode, CreateActivationCodeResult } from '../../../redux/modules/auth';
+import type { CreateActivationCodeResult } from '../../../redux/modules/auth';
+import { createActivationCode } from '../../../redux/modules/auth';
 import DefaultErrorPopup from '../../shared/DefaultErrorPopup';
 import AlertPopup from '../../shared/AlertPopup';
 

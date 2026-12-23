@@ -4,10 +4,11 @@
  * @since 12/5/2020
  */
 
-import React, { Dispatch, SetStateAction, useMemo } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import React, { useMemo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { TeamMembership } from '../../../redux/types';
+import type { TeamMembership } from '../../../redux/types';
 import PickGroups from '../PickGroups';
 import { AJTag } from 'jarombek-react-components';
 

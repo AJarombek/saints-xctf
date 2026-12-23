@@ -6,7 +6,7 @@
 
 import { api } from '../../datasources/apiRequest';
 import moment from 'moment';
-import {
+import type {
   Group,
   GroupMeta,
   GroupState,
@@ -16,11 +16,11 @@ import {
   Stats,
   Team,
 } from '../types';
-import { Dispatch } from 'redux';
+import type { Dispatch } from 'redux';
 import { fn } from '../../datasources/fnRequest';
-import { AppThunk } from '../store';
-import { AxiosProgressEvent } from 'axios';
-import { ApiError } from '../../datasources/apiRequest';
+import type { AppThunk } from '../store';
+import type { AxiosProgressEvent } from 'axios';
+import type { ApiError } from '../../datasources/apiRequest';
 import { timeout } from '../../utils/timeout';
 import { s3 } from '../../datasources/s3Request';
 

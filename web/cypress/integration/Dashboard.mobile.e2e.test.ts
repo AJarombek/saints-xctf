@@ -8,7 +8,7 @@ describe('Dashboard Mobile E2E Tests', () => {
   beforeEach(() => {
     cy.viewport(400, 800);
     cy.setUserInLocalStorage();
-    cy.setTokenInLocalStorage();
+    cy.signIn();
   });
 
   it("'Profile' navbar dropdown link navigates to the signed in users profile page", () => {

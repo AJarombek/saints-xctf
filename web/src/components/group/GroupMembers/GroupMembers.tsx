@@ -7,7 +7,7 @@
 import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { MemberDetails } from '../../../redux/types';
+import type { MemberDetails } from '../../../redux/types';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 

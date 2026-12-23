@@ -4,10 +4,10 @@
  * @since 1/9/2021
  */
 
-import { Stat } from '../components/shared/StatisticSection/StatisticSection';
+import type { Stat } from '../components/shared/StatisticSection/StatisticSection';
 import moment from 'moment';
 import { useMemo } from 'react';
-import { StatsMeta } from '../redux/types';
+import type { StatsMeta } from '../redux/types';
 
 export const useStatsExercises = (stats: StatsMeta): Stat[] => {
   return useMemo(() => {

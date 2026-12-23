@@ -7,7 +7,7 @@
 import React, { memo } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { RangeViewItem } from '../../../redux/types';
+import type { RangeViewItem } from '../../../redux/types';
 
 interface Props {
   rangeViewItems?: RangeViewItem[];

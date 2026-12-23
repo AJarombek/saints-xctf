@@ -15,7 +15,7 @@ struct LogFeedStubs {
                     {
                         "comments": [],
                         "date": "2021-05-26",
-                        "description": "Running is hard.  What I hope the most is that you are doing what makes you happy.  Missing you & all your kindness.",
+                        "description": "Running is hard.  Taking it one mile at a time.",
                         "distance": 5.35,
                         "feel": 5,
                         "first": "Andrew",

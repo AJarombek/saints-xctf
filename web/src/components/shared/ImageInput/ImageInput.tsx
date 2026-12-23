@@ -4,8 +4,10 @@
  * @since 5/2/2020
  */
 
-import React, { ChangeEvent, KeyboardEvent, useRef } from 'react';
-import classNames, { Argument } from 'classnames';
+import type { ChangeEvent, KeyboardEvent } from 'react';
+import React, { useRef } from 'react';
+import type { Argument } from 'classnames';
+import classNames from 'classnames';
 
 enum ImageInputStatus {
   NONE,

@@ -1,23 +1,10 @@
 ### Overview
 
-Creates Kubernetes, ALB, and ECR infrastructure for the SaintsXCTF web application (V2).
-
-### Commands
-
-**Debugging the Kubernetes infrastructure**
-
-```bash
-kubectl get po -n saints-xctf-dev
-kubectl describe po -n saints-xctf-dev
-
-kubectl get po -n saints-xctf
-kubectl logs -f <pod-name> -n saints-xctf
-kubectl exec --stdin --tty <pod-name> -n saints-xctf -- /bin/bash
-```
+Creates the ECR repositories for the images of the SaintsXCTF web application.  The `ecs` directory runs them.
 
 ### Directories
 
 | Directory Name    | Description                                                                                     |
 |-------------------|-------------------------------------------------------------------------------------------------|
-| `env`             | Terraform configuration to build infrastructure for *DEV*, *PROD*, and global environments.     |
-| `modules`         | Modules for building Kubernetes, ALB, and ECR infrastructure.                                   |
+| `env`             | Terraform configuration to build the ECR repositories.                                          |
+| `modules`         | Module for building ECR repositories.                                                           |

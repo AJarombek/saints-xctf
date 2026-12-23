@@ -4,10 +4,11 @@
  * @since 10/18/2020
  */
 
-import React, { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { RootState, User, UserDetails, UserMeta, Users } from '../../../redux/types';
+import type { RootState, User, UserDetails, UserMeta, Users } from '../../../redux/types';
 import ImageInput, { ImageInputStatus } from '../../shared/ImageInput';
 import classNames from 'classnames';
 import AutoResizeTextArea from '../../shared/AutoResizeTextArea';

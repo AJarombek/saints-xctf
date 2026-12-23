@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import {
+import type {
   ExerciseFilters,
   GroupMeta,
   LeaderboardInterval,

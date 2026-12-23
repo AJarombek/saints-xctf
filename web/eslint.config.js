@@ -20,6 +20,8 @@ module.exports = tseslint.config(
       'max-len': ['error', { code: 120 }],
       quotes: ['error', 'single', { avoidEscape: true }],
       '@typescript-eslint/no-explicit-any': 'warn',
+      // Babel only removes the imports of types that say so.
+      '@typescript-eslint/consistent-type-imports': 'error',
       // Components without props use '{}'.
       '@typescript-eslint/no-empty-object-type': 'off',
       'react/prop-types': 'off',

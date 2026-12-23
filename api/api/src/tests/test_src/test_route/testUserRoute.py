@@ -185,9 +185,9 @@ class TestUserRoute(TestSuite):
         request_body = json.dumps(
             {
                 "username": "andy",
-                "email": "andrew@jarombek.com",
+                "email": "andy@example.com",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "member_since": "2019-12-12",
                 "activation_code": "ABC123",
                 "last_signin": str(datetime.now()),
@@ -223,9 +223,9 @@ class TestUserRoute(TestSuite):
         request_body = json.dumps(
             {
                 "username": "andy1",
-                "email": "andrew@jarombek.com",
+                "email": "andy@example.com",
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "password": "B0unDTw0",
                 "description": "It doesn't matter how you tell them, the fact you told them is what will be "
                 "beautiful and perfect to them.",
@@ -284,7 +284,7 @@ class TestUserRoute(TestSuite):
                 "username": username,
                 "email": email,
                 "first": "Andrew",
-                "last": "Jarombek",
+                "last": "Rivers",
                 "password": "B0unDTw0",
                 "description": "If it's me, you know that just saying hi to me makes me happy.  Please don't be hard on "
                 "yourself if you can't or aren't ready yet.  It's okay, I'm still always here for you.",
@@ -341,7 +341,7 @@ class TestUserRoute(TestSuite):
             "username": f"andy{random_code()}",
             "email": f"{random_code()}@example.com",
             "first": "Andrew",
-            "last": "Jarombek",
+            "last": "Rivers",
             "password": "B0unDTw0",
             **fields,
         }
@@ -628,8 +628,8 @@ class TestUserRoute(TestSuite):
             {
                 "username": "andy",
                 "first": "Andy",
-                "last": "Jarombek",
-                "email": "andrew@jarombek.com",
+                "last": "Rivers",
+                "email": "andy@example.com",
                 "profilepic": None,
                 "profilepic_name": None,
                 "description": "I sometimes like to run.",
@@ -658,7 +658,7 @@ class TestUserRoute(TestSuite):
         self.assertIn("favorite_event", response_json.get("user"))
         self.assertEqual(response_json.get("user").get("favorite_event"), "5000m, 8K")
         self.assertIn("email", response_json.get("user"))
-        self.assertEqual(response_json.get("user").get("email"), "andrew@jarombek.com")
+        self.assertEqual(response_json.get("user").get("email"), "andy@example.com")
 
     def test_user_by_username_put_route_forbidden(self) -> None:
         """
@@ -736,10 +736,10 @@ class TestUserRoute(TestSuite):
             "User andy is not authorized to soft delete user NewmanZone.",
         )
 
-    def test_user_by_username_soft_delete_route_400_already_deleted(self) -> None:
+    def test_user_by_username_soft_delete_route_403_already_deleted(self) -> None:
         """
         Test performing an HTTP DELETE request on the '/v2/users/soft/<username>' route.  This test
-        proves that if the user was already soft deleted, a 400 error is returned.
+        proves that the session of a user ends when the user is deleted.
         """
         random_username = create_test_user(self)
 
@@ -762,11 +762,7 @@ class TestUserRoute(TestSuite):
             f"/v2/users/soft/{random_username}",
             headers={"Authorization": f"Bearer {self.jwts.get(random_username)}"},
         )
-        response_json: dict = response.get_json()
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(
-            "there is no existing user with this username", response_json.get("error")
-        )
+        self.assertEqual(response.status_code, 403)
 
     def test_user_by_username_soft_delete_route_204(self) -> None:
         """
@@ -905,7 +901,7 @@ class TestUserRoute(TestSuite):
         self.assertIn("statistics", user)
         self.assertIsInstance(user.get("statistics"), dict)
 
-        # I just finished knitting a blanket for my Mom.  I knitted one for Lisa's wedding as well.  If I'm lucky
+        # I just finished knitting a blanket for my Mom.  I knitted one for Nina's wedding as well.  If I'm lucky
         # one day I'll get to ask you if you want one as well.
         statistics = user.get("statistics")
         self.assertIn("miles_all_time", statistics)

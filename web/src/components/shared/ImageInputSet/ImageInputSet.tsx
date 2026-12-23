@@ -4,7 +4,8 @@
  * @since 5/6/2020
  */
 
-import React, { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import React from 'react';
 import classnames from 'classnames';
 
 enum ImageInputDirection {

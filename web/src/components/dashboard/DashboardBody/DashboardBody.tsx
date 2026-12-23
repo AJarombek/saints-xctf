@@ -10,7 +10,7 @@ import styles from './styles';
 import DashboardSidePanel from '../DashboardSidePanel/DashboardSidePanel';
 import LogFeed from '../../shared/LogFeed/LogFeed';
 import PaginationBar from '../../shared/PaginationBar/PaginationBar';
-import { LogFeeds, Memberships, RootState, TeamMembership, User, Users } from '../../../redux/types';
+import type { LogFeeds, Memberships, RootState, TeamMembership, User, Users } from '../../../redux/types';
 import { useDispatch, useSelector } from 'react-redux';
 import { logFeed } from '../../../redux/modules/logs';
 import { getUserNotifications } from '../../../redux/modules/notifications';

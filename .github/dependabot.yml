@@ -32,6 +32,16 @@ updates:
     directory: "/web"
     schedule:
       interval: "monthly"
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 yet.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # eslint-plugin-react doesn't support ESLint 10 yet.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      # The same major version as Node.js, which is in package.json, the Dockerfiles and the workflows.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]
@@ -108,16 +118,14 @@ updates:
       - "/infrastructure/database/env/prod"
       - "/infrastructure/ecs"
       - "/infrastructure/iam-github-terraform"
-      - "/infrastructure/saints-xctf-com-api/env/dev"
-      - "/infrastructure/saints-xctf-com-api/env/prod"
+      - "/infrastructure/route53/records"
+      - "/infrastructure/saints-xctf-com-api/env/all"
       - "/infrastructure/saints-xctf-com-asset"
+      - "/infrastructure/saints-xctf-com-auth/env/all"
       - "/infrastructure/saints-xctf-com-auth/env/prod"
       - "/infrastructure/saints-xctf-com-fn/env/prod"
-      - "/infrastructure/saints-xctf-com-ingress/env/dev"
-      - "/infrastructure/saints-xctf-com-ingress/env/prod"
       - "/infrastructure/saints-xctf-com-uasset"
-      - "/infrastructure/saints-xctf-com/env/dev"
-      - "/infrastructure/saints-xctf-com/env/prod"
+      - "/infrastructure/saints-xctf-com/env/all"
       - "/infrastructure/synthetic-monitoring/env/all"
       - "/infrastructure/synthetic-monitoring/env/prod"
     schedule:

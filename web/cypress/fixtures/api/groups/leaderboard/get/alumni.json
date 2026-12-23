@@ -1,18 +1,18 @@
 {
   "leaderboard": [
     {
-      "first": "Benjamin",
-      "last": "Fishbein",
+      "first": "Samuel",
+      "last": "Carter",
       "miles": 771.0,
       "miles_biked": 125.0,
       "miles_other": 20.0,
       "miles_run": 621.5,
       "miles_swam": 4.5,
-      "username": "Fish"
+      "username": "Sam"
     },
     {
       "first": "Andy",
-      "last": "Jarombek",
+      "last": "Rivers",
       "miles": 2813.13,
       "miles_biked": 75.0,
       "miles_other": 0.0,
@@ -31,14 +31,14 @@
       "username": "Joe"
     },
     {
-      "first": "Lisa",
-      "last": "Grohn",
+      "first": "Nina",
+      "last": "Parks",
       "miles": 5.0,
       "miles_biked": 0.0,
       "miles_other": 0.0,
       "miles_run": 5.0,
       "miles_swam": 0.0,
-      "username": "lisagee"
+      "username": "nina"
     }
   ],
   "self": "/v2/groups/leaderboard/1"

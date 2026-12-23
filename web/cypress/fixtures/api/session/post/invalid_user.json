@@ -1,0 +1,6 @@
+{
+  "self": "/v2/session",
+  "signed_in": false,
+  "username": null,
+  "error": "Invalid username and password combination."
+}

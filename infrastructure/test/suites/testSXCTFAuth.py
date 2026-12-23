@@ -426,13 +426,17 @@ class TestSXCTFAuth(unittest.TestCase):
             function_name = "SaintsXCTFTokenDEV"
             env = "dev"
 
+        database = boto3.client("rds", region_name="us-east-1").describe_db_instances(
+            DBInstanceIdentifier=f"saints-xctf-mysql-database-{env}"
+        )["DBInstances"][0]
+
         Lambda.lambda_function_as_expected(
             test_case=self,
             function_name=function_name,
             handler="function.lambda_handler",
             runtime="python3.14",
             memory_size=1792,
-            env_vars={"ENV": env},
+            env_vars={"ENV": env, "DATABASE_HOST": database["Endpoint"]["Address"]},
         )
 
     @unittest.skipIf(

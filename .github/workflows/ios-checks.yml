@@ -56,23 +56,20 @@ jobs:
       - name: Install Pods
         run: pod install --deployment
 
-      # The first start of a simulator takes minutes, so it happens during the build.
-      - name: Start a Simulator
-        run: |
-          xcrun simctl list devices available
-          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
-          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
-          xcrun simctl boot "$id"
-
       - name: Build
         run: >
           xcodebuild build-for-testing -quiet -workspace SaintsXCTF.xcworkspace -scheme SaintsXCTF
-          -destination "id=$SIMULATOR" -derivedDataPath build
+          -destination "generic/platform=iOS Simulator" ARCHS=arm64 -derivedDataPath build
           CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
 
-      - name: Wait for the Simulator
+      # The first start of a simulator takes minutes.  Building at the same time is too much for the runner.
+      - name: Start a Simulator
         timeout-minutes: 10
-        run: xcrun simctl bootstatus "$SIMULATOR"
+        run: |
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
 
       # The other UI tests need a running API
       - name: Unit Tests and UI Tests with a Stubbed API

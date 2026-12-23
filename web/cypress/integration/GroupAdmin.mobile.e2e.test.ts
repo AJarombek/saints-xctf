@@ -9,9 +9,8 @@ describe('Group Admin Mobile E2E Tests', () => {
   beforeEach(() => {
     cy.viewport(400, 800);
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it("'Dashboard' header button navigates to the dashboard page", () => {

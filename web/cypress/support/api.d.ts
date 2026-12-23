@@ -157,18 +157,11 @@ declare namespace Cypress {
         mockUserStatisticsAPI(): void;
 
         /**
-         * Instead of calling the SaintsXCTF Authentication API, return static JSON files defined in the fixtures
-         * directory when an API call is made.
-         * @example mockAuthAPI()
+         * Return static JSON files defined in the fixtures directory when an API call is made to the '/v2/session'
+         * endpoint, which signs in, renews the session and signs out.
+         * @example mockSessionAPI()
          */
-        mockAuthAPI(): void;
-
-        /**
-         * Return static JSON files defined in the fixtures directory when a Authentication API call is made to a
-         * '/token' endpoint.
-         * @example mockAuthTokenAPI()
-         */
-        mockAuthTokenAPI(): void;
+        mockSessionAPI(): void;
 
         /**
          * Instead of calling the SaintsXCTF Function API, return static JSON files defined in the fixtures

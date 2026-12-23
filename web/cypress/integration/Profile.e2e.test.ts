@@ -14,7 +14,7 @@ import * as moment from 'moment';
 describe('Profile E2E Tests', () => {
   beforeEach(() => {
     cy.setUserInLocalStorage();
-    cy.setTokenInLocalStorage();
+    cy.signIn();
   });
 
   it("'Dashboard' header button navigates to the dashboard page", () => {

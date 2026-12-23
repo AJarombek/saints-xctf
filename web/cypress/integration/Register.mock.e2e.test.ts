@@ -9,7 +9,7 @@ describe('Register Mock E2E Tests', () => {
     cy.visit('/register');
     cy.clearLocalStorage(/user|token/);
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
   });
 

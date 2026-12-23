@@ -7,6 +7,6 @@
 describe('Admin E2E Tests', () => {
   beforeEach(() => {
     cy.setUserInLocalStorage();
-    cy.setTokenInLocalStorage();
+    cy.signIn();
   });
 });

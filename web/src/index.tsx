@@ -27,13 +27,13 @@ import Admin from './containers/Admin';
 import GroupAdmin from './containers/GroupAdmin';
 import ForgotPasswordReset from './containers/ForgotPasswordReset';
 import Log from './containers/Log';
-import { useTokenExpiration } from './hooks/shared';
+import { useSessionRenewal } from './hooks/shared';
 
 const store = configureStore();
 interceptor(store);
 
 const App = (): React.JSX.Element => {
-  useTokenExpiration();
+  useSessionRenewal();
 
   return <Outlet />;
 };

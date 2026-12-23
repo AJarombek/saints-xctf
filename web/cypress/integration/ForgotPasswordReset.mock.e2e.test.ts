@@ -9,7 +9,7 @@ describe('Forgot Password Reset Mock E2E Tests', () => {
     cy.visit('/forgotpassword/reset');
     cy.clearLocalStorage(/user|token/);
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.mockFnAPI();
   });
 

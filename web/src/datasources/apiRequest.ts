@@ -20,9 +20,12 @@ export const api = axios.create({
 export const interceptor = (store: Store): void => {
   api.interceptors.request.use(
     (req: InternalAxiosRequestConfig) => {
-      const token = localStorage.getItem('token') ?? '';
+      // Only for sessions that aren't in the cookie yet
+      const token = localStorage.getItem('token');
 
-      req.headers.set('Authorization', `Bearer ${token}`);
+      if (token) {
+        req.headers.set('Authorization', `Bearer ${token}`);
+      }
 
       return req;
     },
@@ -32,9 +35,10 @@ export const interceptor = (store: Store): void => {
   api.interceptors.response.use(
     (res: AxiosResponse) => res,
     (error: AxiosError) => {
-      if (error.response?.status === 403) {
+      if ([401, 403].includes(error.response?.status)) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        localStorage.removeItem('sessionRenewed');
         store.dispatch({
           type: SIGNOUT,
         });

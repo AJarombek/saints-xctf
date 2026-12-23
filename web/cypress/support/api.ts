@@ -248,14 +248,11 @@ Cypress.Commands.add('mockUserStatisticsAPI', () => {
 });
 
 /**
- * Mock the auth.saintsxctf.com calls made from the UI.
+ * Mock the API calls that sign in, renew the session and sign out.
  */
-Cypress.Commands.add('mockAuthAPI', () => {
-  cy.mockAuthTokenAPI();
-});
-
-Cypress.Commands.add('mockAuthTokenAPI', () => {
-  cy.intercept('POST', '**/auth/token', { fixture: 'auth/token/andy.json' }).as('andyAuthTokenRoute');
+Cypress.Commands.add('mockSessionAPI', () => {
+  cy.intercept('POST', '**/api/v2/session', { statusCode: 201, fixture: 'api/session/post/andy.json' }).as('andySessionRoute');
+  cy.intercept('DELETE', '**/api/v2/session', { statusCode: 204 }).as('signOutRoute');
 });
 
 /**

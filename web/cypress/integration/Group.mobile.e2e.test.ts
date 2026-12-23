@@ -8,7 +8,7 @@ describe('Group Mobile E2E Tests', () => {
   beforeEach(() => {
     cy.viewport(400, 800);
     cy.setUserInLocalStorage();
-    cy.setTokenInLocalStorage();
+    cy.signIn();
 
     cy.visit('/group/1');
     cy.groupRouteAliases();

@@ -10,9 +10,8 @@
 describe('Admin Mock E2E Tests', () => {
   beforeEach(() => {
     cy.mockAPI();
-    cy.mockAuthAPI();
+    cy.mockSessionAPI();
     cy.setUserInLocalStorage();
-    cy.setMockTokenInLocalStorage();
   });
 
   it("'Dashboard' header button navigates to the dashboard page", () => {

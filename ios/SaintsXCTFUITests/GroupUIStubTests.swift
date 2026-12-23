@@ -24,8 +24,9 @@ class GroupUIStubTests: XCTestCase {
         apiStubs.stubRequest(path: "/v2/log_feed/group/5/25/0", jsonData: LogFeedStubs().pageOneData)
         stub("/v2/groups/saintsxctf/alumni", ["group": group])
         stub("/v2/groups/members/saintsxctf/alumni", ["group_members": members])
+        stub("/v2/groups/leaderboard/5", ["leaderboard": []])
         stub(
-            "/v2/groups/leaderboard/5",
+            "/v2/groups/leaderboard/5/month",
             ["leaderboard": [miles("andy", "Andy", run: 9.5), miles("sam", "Sam", run: 80)]])
         stub("/v2/groups/leaderboard/5/week", ["leaderboard": [miles("andy", "Andy", run: 3, bike: 20.25)]])
     }
@@ -53,6 +54,10 @@ class GroupUIStubTests: XCTestCase {
         app.buttons["Leaderboard"].tap()
         XCTAssert(app.staticTexts["1, Sam Parks, 80.00 miles"].waitForExistence(timeout: slowTimeout))
         XCTAssert(app.staticTexts["2, Andy Parks, 9.50 miles"].exists)
+        XCTAssert(app.buttons["Past Month"].isSelected)
+
+        app.buttons["All Time"].tap()
+        XCTAssert(app.staticTexts["No exercises in this time"].waitForExistence(timeout: slowTimeout))
 
         app.buttons["Past Week"].tap()
         XCTAssert(app.staticTexts["1, Andy Parks, 3.00 miles"].waitForExistence(timeout: slowTimeout))

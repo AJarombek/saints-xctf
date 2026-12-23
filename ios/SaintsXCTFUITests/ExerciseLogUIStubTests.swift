@@ -80,6 +80,30 @@ class ExerciseLogUIStubTests: XCTestCase {
         XCTAssertEqual(descriptionField.value as? String, "")
     }
 
+    func testCancelGoesBackToHome() throws {
+        app.launch()
+        signIn(app: app, username: "andy", password: "password")
+
+        let tabBar = app.tabBars["Tab Bar"]
+        tabBar.buttons["New Log"].tap()
+        app.textFields["Name Field"].tap()
+        app.textFields["Name Field"].typeText("Central Park\n")
+
+        let alert = app.alerts["Are you sure you want to cancel your changes?"]
+        app.buttons["Cancel"].tap()
+        alert.buttons["No"].tap()
+        XCTAssert(tabBar.buttons["New Log"].isSelected)
+        XCTAssertEqual(app.textFields["Name Field"].value as? String, "Central Park")
+
+        app.buttons["Cancel"].tap()
+        alert.buttons["Yes"].tap()
+        XCTAssert(app.navigationBars["Home"].waitForExistence(timeout: slowTimeout))
+        XCTAssert(tabBar.buttons["Home"].isSelected)
+
+        tabBar.buttons["New Log"].tap()
+        XCTAssertEqual(app.textFields["Name Field"].value as? String, "")
+    }
+
     func testCreateLogFailure() throws {
         apiStubs.stubRequest(path: "/v2/logs/", jsonData: LogStubs().createdData, verb: .post, status: .badRequest)
         app.launch()

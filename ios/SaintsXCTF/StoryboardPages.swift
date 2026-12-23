@@ -35,3 +35,15 @@ class ProfilePage: UIHostingController<ProfileView> {
         navigationController?.navigationBar.backgroundColor = UIColor(0x990000, a: 0.9)
     }
 }
+
+class GroupListPage: UIHostingController<GroupListView> {
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder, rootView: GroupListView())
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        navigationController?.navigationBar.backgroundColor = UIColor(0x990000, a: 0.9)
+    }
+}

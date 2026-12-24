@@ -12,7 +12,6 @@ class ExerciseLogForm: ObservableObject {
     @Published var isEditingName = false
     @Published var nameStatus = InputStatus.initial
     @Published var isEditingLocation = false
-    @Published var isEditingDate = false
     @Published var distanceStatus = InputStatus.initial
     @Published var isEditingDistance = false
     @Published var displayedTime = ""

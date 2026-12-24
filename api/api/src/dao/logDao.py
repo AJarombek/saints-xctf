@@ -56,29 +56,6 @@ class LogDao:
         return result.mappings().first()
 
     @staticmethod
-    def get_user_miles_by_type(
-        username: str, exercise_type: str
-    ) -> Optional[RowMapping]:
-        """
-        Get the total miles of a certain exercise for a user
-        :param username: Unique identifier for a user
-        :param exercise_type: A certain type of exercise
-        :return: The total number of miles exercised of a certain type
-        """
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT SUM(miles) AS total 
-            FROM logs 
-            WHERE username=:username
-            AND type=:exercise_type
-            AND deleted IS FALSE
-            """),
-            {"username": username, "exercise_type": exercise_type},
-        )
-        return result.mappings().first()
-
-    @staticmethod
     def get_user_miles_interval(
         username: str, interval: str = None, week_start: WeekStart = "monday"
     ) -> Optional[RowMapping]:

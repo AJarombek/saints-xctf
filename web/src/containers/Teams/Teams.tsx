@@ -4,15 +4,11 @@
  * @since 1/6/2021
  */
 
-import React, { useRef } from 'react';
-import { useSelector } from 'react-redux';
+import React from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
-import { userAuthenticated } from '../../utils/auth';
-import NavBar from '../../components/shared/NavBar';
-import type { RootState } from '../../redux/types';
-import HomeFooter from '../../components/home/HomeFooter/HomeFooter';
-import { useAdminCheck, useHeaders, useScrollToTop, useSetTitle, useSignInCheck } from '../../hooks/shared';
+import SignedInPage from '../../components/shared/SignedInPage';
+import { useScrollToTop, useSetTitle } from '../../hooks/shared';
 import TeamsBody from '../../components/teams/TeamsBody/TeamsBody';
 
 type Props = {};
@@ -28,26 +24,11 @@ const Teams: React.FunctionComponent<Props> = () => {
 
   const classes = useStyles();
 
-  const auth = useSelector((state: RootState) => state.auth.auth);
-  const users = useSelector((state: RootState) => state.auth.user);
-
-  const ref = useRef(null);
-
-  useSignInCheck();
-  const isAdmin = useAdminCheck(false);
-  const headers = useHeaders(defaultHeaders, isAdmin);
-
-  if (userAuthenticated(users, auth.signedInUser)) {
-    return (
-      <div className={classes.teams} ref={ref}>
-        <NavBar includeHeaders={headers} user={users[auth.signedInUser]?.user} bodyRef={ref} />
-        <TeamsBody user={users[auth.signedInUser]?.user} />
-        <HomeFooter showContactUs={false} />
-      </div>
-    );
-  } else {
-    return null;
-  }
+  return (
+    <SignedInPage className={classes.teams} headers={defaultHeaders}>
+      {(user) => <TeamsBody user={user} />}
+    </SignedInPage>
+  );
 };
 
 export default Teams;

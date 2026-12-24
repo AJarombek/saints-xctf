@@ -11,6 +11,7 @@ from flask import Flask, jsonify
 from flask_sqlalchemy.extension import current_app
 from flask_sqlalchemy.record_queries import get_recorded_queries
 from flasgger import Swagger
+from werkzeug.exceptions import HTTPException
 from flaskBcrypt import flask_bcrypt
 
 from commands import test
@@ -32,6 +33,38 @@ from route.notificationRoute import notification_route
 from route.sessionRoute import session_route
 from route.teamRoute import team_route
 from route.typeRoute import type_route
+
+CONTACT = "andrew@jarombek.com"
+
+# What the API's response says about each HTTP error.
+ERRORS = {
+    400: {"error_description": "Bad Request", "contact": CONTACT},
+    401: {"error_description": "Unauthorized", "contact": CONTACT},
+    403: {"error_description": "Forbidden", "contact": CONTACT},
+    404: {"error_description": "Page Not Found", "contact": CONTACT},
+    409: {
+        "error_description": "Conflict",
+        "message": "You do not have permission to make this request.",
+    },
+    424: {
+        "error_description": "Failed Dependency",
+        "contact": CONTACT,
+        "message": "An internal API call failed.",
+    },
+    500: {"error_description": "Internal Server Error", "contact": CONTACT},
+}
+
+
+def describe_error(ex: HTTPException):
+    """
+    Error handler for every HTTP code in ERRORS. Flask passes unhandled exceptions as a 500 error.
+    :param ex: The HTTP error that occurred.
+    :return: JSON describing the error.
+    """
+    return (
+        jsonify({**ERRORS[ex.code], "exception": str(ex), "api_index": "/versions"}),
+        ex.code,
+    )
 
 
 def create_app(config_name) -> Flask:
@@ -78,140 +111,8 @@ def create_app(config_name) -> Flask:
 
     application.cli.add_command(test)
 
-    # Custom Error Handling
-    @application.errorhandler(400)
-    def error_400(ex):
-        """
-        Custom error handler for when 400 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Bad Request",
-                    "exception": str(ex),
-                    "contact": "andrew@jarombek.com",
-                    "api_index": "/versions",
-                }
-            ),
-            400,
-        )
-
-    @application.errorhandler(401)
-    def error_401(ex):
-        """
-        Custom error handler for when 401 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Unauthorized",
-                    "exception": str(ex),
-                    "contact": "andrew@jarombek.com",
-                    "api_index": "/versions",
-                }
-            ),
-            401,
-        )
-
-    @application.errorhandler(403)
-    def error_403(ex):
-        """
-        Custom error handler for when 403 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Forbidden",
-                    "exception": str(ex),
-                    "contact": "andrew@jarombek.com",
-                    "api_index": "/versions",
-                }
-            ),
-            403,
-        )
-
-    @application.errorhandler(404)
-    def error_404(ex):
-        """
-        Custom error handler for when 404 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Page Not Found",
-                    "exception": str(ex),
-                    "contact": "andrew@jarombek.com",
-                    "api_index": "/versions",
-                }
-            ),
-            404,
-        )
-
-    @application.errorhandler(409)
-    def error_409(ex):
-        """
-        Custom error handler for when 409 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Conflict",
-                    "exception": str(ex),
-                    "message": "You do not have permission to make this request.",
-                    "api_index": "/versions",
-                }
-            ),
-            409,
-        )
-
-    @application.errorhandler(424)
-    def error_424(ex):
-        """
-        Custom error handler for when 424 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Failed Dependency",
-                    "exception": str(ex),
-                    "contact": "andrew@jarombek.com",
-                    "message": "An internal API call failed.",
-                    "api_index": "/versions",
-                }
-            ),
-            424,
-        )
-
-    @application.errorhandler(500)
-    def error_500(ex):
-        """
-        Custom error handler for when 500 HTTP codes occur.
-        :param ex: String representing the error that occurred.
-        :return: JSON describing the error.
-        """
-        return (
-            jsonify(
-                {
-                    "error_description": "Internal Server Error",
-                    "exception": str(ex),
-                    "contact": "andrew@jarombek.com",
-                    "api_index": "/versions",
-                }
-            ),
-            500,
-        )
+    for code in ERRORS:
+        application.register_error_handler(code, describe_error)
 
     return application
 

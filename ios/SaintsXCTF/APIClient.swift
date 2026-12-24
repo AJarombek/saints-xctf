@@ -91,48 +91,6 @@ class APIClient {
     }
 
     /**
-     Handle a GET request for all Users in the database
-     - parameters:
-        - completion:  Callback function which is invoked once the GET request is fulfilled
-     */
-    public static func usersGetRequest(
-        completion: @escaping ([User]) -> Void
-    ) {
-
-        let usersGetEndpoint = "\(apiBaseUrl)/v2/users"
-        guard let url = URL(string: usersGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let usersJsonDict = jsonDict["users"] ?? [:]
-
-                    let usersJson = try JSONSerialization.data(withJSONObject: usersJsonDict, options: [])
-                    let usersJsonString = String(data: usersJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let users: Array<User> = Mapper<User>().mapArray(JSONString: usersJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, users)
-
-                        OperationQueue.main.addOperation {
-                            completion(users)
-                        }
-                    } else {
-                        os_log("Users Conversion Failed.", log: APIClient.logTag, type: .error)
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-            }
-        }
-    }
-
-    /**
      Handle a GET request for the group memberships of a user
      - parameters:
         - username: Unique identifier for a user of the application
@@ -239,94 +197,6 @@ class APIClient {
             if let response = try? JSONDecoder().decode(Response.self, from: Data(json.utf8)) {
                 completion(response)
             } else {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-            }
-        }
-    }
-
-    /**
-     Handle GET Requests for an exercise Log
-     - parameters:
-        - logID: a unique identifier for an exercise log
-        - completion:  Callback function which is invoked once the GET request is fulfilled
-     */
-    public static func logGetRequest(
-        withLogID logID: Int,
-        completion: @escaping (Log) -> Void
-    ) {
-
-        // Create the URL
-        let logGetEndpoint = "\(apiBaseUrl)/v2/logs/\(logID)"
-        guard let url = URL(string: logGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        // Generate the request with a completion function to parse JSON
-        APIRequest.get(withURL: url) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let logJsonDict = jsonDict["log"] ?? [:]
-
-                    let logJson = try JSONSerialization.data(withJSONObject: logJsonDict, options: [])
-                    let logJsonString = String(data: logJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let log: Log = Mapper<Log>().map(JSONString: logJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, log.toJSONString()!)
-
-                        OperationQueue.main.addOperation {
-                            completion(log)
-                        }
-                    } else {
-                        os_log("Log Conversion Failed.", log: APIClient.logTag, type: .error)
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-            }
-        }
-    }
-
-    /**
-     Handle a GET Request for all Logs in the database
-     - parameters:
-        - completion:  Callback function which is invoked once the GET request is fulfilled
-     */
-    public static func logsGetRequest(
-        completion: @escaping ([Log]) -> Void
-    ) {
-
-        let logsGetEndpoint = "\(apiBaseUrl)/v2/logs"
-        guard let url = URL(string: logsGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let logsJsonDict = jsonDict["log"] ?? [:]
-
-                    let logsJson = try JSONSerialization.data(withJSONObject: logsJsonDict, options: [])
-                    let logsJsonString = String(data: logsJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let logs: Array<Log> = Mapper<Log>().mapArray(JSONString: logsJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, logs)
-
-                        OperationQueue.main.addOperation {
-                            completion(logs)
-                        }
-                    } else {
-                        os_log("Logs Conversion Failed.", log: APIClient.logTag, type: .error)
-                    }
-                }
-            } catch {
                 os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
             }
         }
@@ -1124,34 +994,6 @@ class APIClient {
     }
 
     // MARK: - DELETE Requests
-
-    /**
-     Handle DELETE Requests for a User
-     - parameters:
-         - username: the username of an existing user on the server
-         - completion:  Callback function which is invoked once the DELETE request is fulfilled
-     */
-    public static func userDeleteRequest(
-        withUsername username: String,
-        completion: @escaping (Bool) -> Void
-    ) {
-
-        let usersDeleteEndpoint = "\(apiBaseUrl)/v2/users/soft/\(username)"
-        guard let url = URL(string: usersDeleteEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.delete(withURL: url) {
-            (success) -> Void in
-
-            os_log("Delete Result: %@", log: APIClient.logTag, type: .debug, String(success))
-
-            OperationQueue.main.addOperation {
-                completion(success)
-            }
-        }
-    }
 
     /**
      Handle DELETE Requests for a Log

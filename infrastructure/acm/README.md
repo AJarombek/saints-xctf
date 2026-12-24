@@ -9,7 +9,6 @@ Modules which create HTTPS certificates for `saintsxctf.com`, `asset.saintsxctf.
 
 | Directory Name        | Description                                                   |
 |-----------------------|---------------------------------------------------------------|
-| `api-saints-xctf`     | ACM certificates for `*.api.saintsxctf.com`.                  |
 | `auth-saints-xctf`    | *`INACTIVE`* ACM certificates for `*.auth.saintsxctf.com`.    |
 | `dev-api-saints-xctf` | *`INACTIVE`* ACM certificates for `*.dev.api.saintsxctf.com`. |
 | `dev-saints-xctf`     | *`INACTIVE`* ACM certificates for `*.dev.saintsxctf.com`.     |

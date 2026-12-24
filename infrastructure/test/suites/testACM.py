@@ -19,18 +19,6 @@ class TestACM(unittest.TestCase):
             CertificateStatuses=["ISSUED"]
         )
 
-    @unittest.skip("*.api.saintsxctf.com certificate inactive.")
-    def test_acm_api_wildcard_cert_issued(self) -> None:
-        """
-        Test that the api wildcard ACM certificate exists
-        """
-        for cert in self.acm_certificates.get("CertificateSummaryList"):
-            if cert.get("DomainName") == "*.api.saintsxctf.com":
-                self.assertTrue(True)
-                return
-
-        self.assertTrue(False)
-
     @unittest.skip("*.dev.api.saintsxctf.com certificate inactive.")
     def test_acm_dev_api_wildcard_cert_issued(self) -> None:
         """

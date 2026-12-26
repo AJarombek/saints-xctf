@@ -19,6 +19,8 @@ try:
 except KeyError:
     prod_env = True
 
+BUCKET_NAMES = ["asset.saintsxctf.com", "uasset.saintsxctf.com"]
+
 
 class TestSXCTFAsset(unittest.TestCase):
     def setUp(self) -> None:
@@ -28,31 +30,36 @@ class TestSXCTFAsset(unittest.TestCase):
         self.s3: S3Client = boto3.client("s3")
         self.cloudfront: CloudFrontClient = boto3.client("cloudfront")
         self.prod_env = prod_env
-        self.bucket_name = "asset.saintsxctf.com"
 
-    def test_asset_saintsxctf_s3_bucket_exists(self) -> None:
+    def test_s3_bucket_exists(self) -> None:
         """
-        Test if an asset.saintsxctf.com S3 bucket exists
+        Test if the asset.saintsxctf.com and uasset.saintsxctf.com S3 buckets exist
         """
-        s3_bucket = self.s3.list_objects(Bucket=self.bucket_name)
-        self.assertTrue(s3_bucket.get("Name") == self.bucket_name)
+        for bucket_name in BUCKET_NAMES:
+            with self.subTest(bucket_name):
+                s3_bucket = self.s3.list_objects(Bucket=bucket_name)
+                self.assertEqual(bucket_name, s3_bucket.get("Name"))
 
-    def test_asset_saintsxctf_s3_bucket_public_access(self) -> None:
+    def test_s3_bucket_public_access(self) -> None:
         """
-        Test whether the public access configuration for a asset.saintsxctf.com S3 bucket is correct
+        Test whether the public access configuration for each S3 bucket is correct
         """
-        public_access_block = self.s3.get_public_access_block(Bucket=self.bucket_name)
-        config = public_access_block.get("PublicAccessBlockConfiguration")
-        self.assertTrue(config.get("BlockPublicAcls"))
-        self.assertTrue(config.get("IgnorePublicAcls"))
-        self.assertTrue(config.get("BlockPublicPolicy"))
-        self.assertTrue(config.get("RestrictPublicBuckets"))
+        for bucket_name in BUCKET_NAMES:
+            with self.subTest(bucket_name):
+                public_access_block = self.s3.get_public_access_block(
+                    Bucket=bucket_name
+                )
+                config = public_access_block.get("PublicAccessBlockConfiguration")
+                self.assertTrue(config.get("BlockPublicAcls"))
+                self.assertTrue(config.get("IgnorePublicAcls"))
+                self.assertTrue(config.get("BlockPublicPolicy"))
+                self.assertTrue(config.get("RestrictPublicBuckets"))
 
     def test_s3_bucket_objects_correct(self) -> None:
         """
         Test if the S3 bucket for asset.saintsxctf.com contains the proper objects
         """
-        contents = self.s3.list_objects(Bucket=self.bucket_name).get("Contents")
+        contents = self.s3.list_objects(Bucket="asset.saintsxctf.com").get("Contents")
         self.assertTrue(
             all(
                 [
@@ -74,66 +81,35 @@ class TestSXCTFAsset(unittest.TestCase):
 
     def test_s3_bucket_cloudfront_distributed(self) -> None:
         """
-        Ensure that the asset.saintsxctf.com S3 bucket is distributed with CloudFront as expected
+        Ensure that each S3 bucket is distributed with CloudFront as expected
         """
         distributions = self.cloudfront.list_distributions()
         dist_list = distributions.get("DistributionList").get("Items")
-        dists = [
-            item
-            for item in dist_list
-            if item.get("Aliases").get("Items")[0] in ["asset.saintsxctf.com"]
-        ]
 
-        self.assertEqual(1, len(dists))
+        for bucket_name in BUCKET_NAMES:
+            with self.subTest(bucket_name):
+                dists = [
+                    item
+                    for item in dist_list
+                    if item.get("Aliases").get("Items")[0] == bucket_name
+                ]
+                self.assertEqual(1, len(dists))
+                dist = dists[0]
 
-        for dist in dists:
-            self.assertTrue(
-                all(
-                    [
-                        dist.get("Status") == "Deployed",
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("Quantity")
-                        == 3,
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("Items")[0]
-                        == "HEAD",
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("Items")[1]
-                        == "GET",
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("Items")[2]
-                        == "OPTIONS",
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("CachedMethods")
-                        .get("Quantity")
-                        == 3,
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("CachedMethods")
-                        .get("Items")[0]
-                        == "HEAD",
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("CachedMethods")
-                        .get("Items")[1]
-                        == "GET",
-                        dist.get("DefaultCacheBehavior")
-                        .get("AllowedMethods")
-                        .get("CachedMethods")
-                        .get("Items")[2]
-                        == "OPTIONS",
-                        dist.get("Restrictions")
-                        .get("GeoRestriction")
-                        .get("RestrictionType")
-                        == "none",
-                        dist.get("HttpVersion") == "HTTP2",
-                        dist.get("ViewerCertificate").get("MinimumProtocolVersion")
-                        == "TLSv1.2_2021",
-                    ]
+                self.assertEqual("Deployed", dist["Status"])
+
+                methods = dist["DefaultCacheBehavior"]["AllowedMethods"]
+                self.assertEqual(3, methods["Quantity"])
+                self.assertEqual(["HEAD", "GET", "OPTIONS"], methods["Items"])
+                self.assertEqual(3, methods["CachedMethods"]["Quantity"])
+                self.assertEqual(
+                    ["HEAD", "GET", "OPTIONS"], methods["CachedMethods"]["Items"]
                 )
-            )
+
+                self.assertEqual(
+                    "none", dist["Restrictions"]["GeoRestriction"]["RestrictionType"]
+                )
+                self.assertEqual("HTTP2", dist["HttpVersion"])
+                self.assertEqual(
+                    "TLSv1.2_2021", dist["ViewerCertificate"]["MinimumProtocolVersion"]
+                )

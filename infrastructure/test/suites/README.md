@@ -17,8 +17,7 @@ Python `unittest` test suites for SaintsXCTF AWS Infrastructure.
 | `testSecretsManager.py`      | Test suite for the Secrets Manager service.                                         |
 | `testSXCTF.py`               | Test suite for the `saintsxctf.com` AWS infrastructure.                             |
 | `testSXCTFApi.py`            | Test suite for the `api.saintsxctf.com` AWS infrastructure.                         |
-| `testSXCTFAsset.py`          | Test suite for the `asset.saintsxctf.com` S3 bucket.                                |
+| `testSXCTFAsset.py`          | Test suite for the `asset.saintsxctf.com` and `uasset.saintsxctf.com` S3 buckets.   |
 | `testSXCTFAuth.py`           | Test suite for the `auth.saintsxctf.com` API Gateway REST API and Lambda functions. |
 | `testSXCTFFn.py`             | Test suite for the `fn.saintsxctf.com` API Gateway REST API and Lambda functions.   |
-| `testSXCTFUasset.py`         | Test suite for the `uasset.saintsxctf.com` S3 bucket.                               |
 | `testSyntheticMonitoring.py` | Test suite for the web application's synthetic monitoring codebase.                 |

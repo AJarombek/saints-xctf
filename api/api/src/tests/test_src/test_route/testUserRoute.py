@@ -11,11 +11,14 @@ from unittest.mock import patch
 import asyncio
 
 from flask import Response
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from dao.activationCodeDao import ActivationCodeDao
+from dao.groupMemberDao import GroupMemberDao
 from dao.teamMemberDao import TeamMemberDao
 from dao.userDao import UserDao
+from database import db
 from model.Code import Code
 from model.ForgotPassword import ForgotPassword
 from tests.TestSuite import TestSuite
@@ -26,6 +29,7 @@ from tests.test_src.test_route.utils import (
     random_code,
     create_andy2_test_user,
     create_test_user,
+    remove_test_user,
 )
 
 
@@ -1889,3 +1893,169 @@ class TestUserRoute(TestSuite):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/users/links")
         self.assertEqual(len(response_json.get("endpoints")), 17)
+
+
+class TestNewUser(TestSuite):
+    """
+    Test deleting a user and joining groups with a user who is new for each test.  The new user is an accepted member of
+    the team 'saintsxctf' and its group 'alumni', of which the user 'andy' is an admin.
+    """
+
+    def setUp(self) -> None:
+        """
+        Create the new user and sign in as them.
+        """
+        super().setUp()
+        self.username = create_test_user(self)
+        asyncio.run(
+            get_jwt_token(
+                test_suite=self,
+                auth_url=self.auth_url,
+                client_id=self.username,
+                client_secret="password",
+            )
+        )
+        self.jwts["andy"] = self.jwt
+
+    def tearDown(self) -> None:
+        """
+        Remove the new user, even if the test failed.
+        """
+        remove_test_user(self.username)
+        super().tearDown()
+
+    def send(
+        self, signed_in: str, verb: str, url: str, body: dict | None = None
+    ) -> Response:
+        """
+        Make a request as a certain user.
+        :param signed_in: The username of the user who makes the request.
+        :param verb: The HTTP verb of the request.
+        :param url: The path of the request.
+        :param body: The JSON body of the request, if it has one.
+        :return: The response of the API.
+        """
+        return self.client.open(
+            url,
+            method=verb,
+            json=body,
+            headers={"Authorization": f"Bearer {self.jwts[signed_in]}"},
+        )
+
+    def get_usernames(self) -> set:
+        """
+        Get the users in the API's list.
+        :return: Their usernames.
+        """
+        response = self.send("andy", "GET", "/v2/users/")
+        self.assertEqual(200, response.status_code)
+        return {user["username"] for user in response.get_json()["users"]}
+
+    def test_another_user_cannot_delete_a_user(self) -> None:
+        """
+        Prove that users can't delete each other, even if one is an admin of the other's group, and that both users stay.
+        """
+        self.assertTrue(GroupMemberDao.is_admin(1, "andy"))
+        self.assertIsNotNone(GroupMemberDao.get_group_member(1, self.username))
+
+        for signed_in, other in (("andy", self.username), (self.username, "andy")):
+            with self.subTest(f"{signed_in} deletes {other}"):
+                response = self.send(signed_in, "DELETE", f"/v2/users/soft/{other}")
+                self.assertEqual(400, response.status_code)
+                self.assertFalse(response.get_json()["deleted"])
+                self.assertEqual(
+                    f"User {signed_in} is not authorized to soft delete user {other}.",
+                    response.get_json()["error"],
+                )
+                self.assertEqual(
+                    200,
+                    self.send(other, "GET", f"/v2/users/{other}").status_code,
+                )
+
+    def test_nobody_can_hard_delete_a_user(self) -> None:
+        """
+        Prove that the route which removes a user from the database is off for everyone, and that the user stays.
+        """
+        for signed_in in ("andy", self.username):
+            with self.subTest(signed_in):
+                response = self.send(signed_in, "DELETE", f"/v2/users/{self.username}")
+                self.assertEqual(403, response.status_code)
+                self.assertIn(self.username, self.get_usernames())
+
+    def test_user_can_delete_themselves(self) -> None:
+        """
+        Prove that users can delete their own account, which hides it from others, ends their session, and changes no
+        other user.
+        """
+        usernames = self.get_usernames()
+        self.assertIn(self.username, usernames)
+
+        url = f"/v2/users/soft/{self.username}"
+        self.assertEqual(204, self.send(self.username, "DELETE", url).status_code)
+
+        self.assertEqual(usernames - {self.username}, self.get_usernames())
+        self.assertEqual(
+            400, self.send("andy", "GET", f"/v2/users/{self.username}").status_code
+        )
+        self.assertEqual(
+            403, self.send(self.username, "GET", "/v2/users/andy").status_code
+        )
+
+    def test_hard_delete_removes_user_and_team_memberships(self) -> None:
+        """
+        Prove that the hard delete, which no route can reach while it's off, removes a user and their team memberships
+        from the database, and nobody else's.
+        """
+
+        def get_rows() -> tuple:
+            # pylint: disable=no-member
+            db.session.rollback()
+            return tuple(
+                db.session.execute(text(query)).scalars().all()
+                for query in (
+                    "SELECT username FROM users ORDER BY username",
+                    "SELECT username FROM teammembers ORDER BY username",
+                )
+            )
+
+        usernames, members = get_rows()
+        self.assertIn(self.username, usernames)
+        self.assertIn(self.username, members)
+
+        self.assertTrue(UserDao.delete_user(self.username))
+
+        self.assertEqual(
+            (
+                [name for name in usernames if name != self.username],
+                [name for name in members if name != self.username],
+            ),
+            get_rows(),
+        )
+
+    def test_joining_group_requires_its_team(self) -> None:
+        """
+        Prove that a request to join a group makes no membership if the user isn't in the group's team, and makes a
+        pending one if they join the team too.
+        """
+        for teams_joined, status in (([], None), (["saintsxctf_alumni"], "pending")):
+            with self.subTest(teams_joined=teams_joined):
+                response = self.send(
+                    self.username,
+                    "PUT",
+                    f"/v2/users/memberships/{self.username}",
+                    {
+                        "teams_joined": teams_joined,
+                        "teams_left": [],
+                        "groups_joined": [
+                            {
+                                "team_name": "saintsxctf_alumni",
+                                "group_name": "xc_alumni",
+                            }
+                        ],
+                        "groups_left": [],
+                    },
+                )
+                self.assertEqual(201, response.status_code)
+
+                member = GroupMemberDao.get_group_member(8, self.username)
+                self.assertEqual(status, member.status if member else None)

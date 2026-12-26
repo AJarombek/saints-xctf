@@ -5,11 +5,11 @@ Date: 11/10/2019
 """
 
 import json
-from datetime import datetime
+from datetime import date, datetime
 
 import asyncio
 from flask import Response
-from sqlalchemy import MetaData, Table
+from sqlalchemy import MetaData, Table, text
 
 from tests.TestSuite import TestSuite
 from tests.test_src.test_route.utils import (
@@ -18,10 +18,15 @@ from tests.test_src.test_route.utils import (
     create_test_user,
     destroy_test_user,
     get_jwt_token,
+    random_code,
 )
 from dao.groupMemberDao import GroupMemberDao
+from dao.logDao import LogDao
 from database import db
+from model.Group import Group
 from model.GroupMember import GroupMember
+from model.Log import Log
+from model.User import User
 
 
 class TestGroupRoute(TestSuite):
@@ -1463,3 +1468,220 @@ class TestGroupAdminRoutes(TestSuite):
                 # pylint: disable=no-member
                 db.session.delete(member)
                 db.session.commit()
+
+
+class TestGroupStatistics(TestSuite):
+    """
+    Prove that the statistics of a group are the sum and average of its accepted members' logs.  Each test has its own
+    group, users and logs, so that the expected values don't depend on the other rows in the database.
+    """
+
+    TODAY = date.today()
+    TWO_YEARS_AGO = date(TODAY.year - 2, 1, 1)
+
+    # The memberships in the group.  The outsider is only a member of another group.
+    MEMBERS = {
+        "first": {"status": "accepted", "deleted": False},
+        "second": {"status": "accepted", "deleted": False},
+        "pending": {"status": "pending", "deleted": False},
+        "removed": {"status": "accepted", "deleted": True},
+    }
+
+    # The logs which count.  Their miles are exact as floating point numbers, so the totals can be compared exactly.
+    COUNTED_LOGS = (
+        {"who": "first", "date": TODAY, "type": "run", "miles": 5.5, "feel": 7},
+        {
+            "who": "first",
+            "date": TWO_YEARS_AGO,
+            "type": "bike",
+            "miles": 20.25,
+            "feel": 4,
+        },
+        {
+            "who": "second",
+            "date": TWO_YEARS_AGO,
+            "type": "run",
+            "miles": 3.25,
+            "feel": 9,
+        },
+        {"who": "second", "date": TODAY, "type": "core", "miles": None, "feel": 2},
+    )
+
+    # Each of these logs has other miles, so a wrong total shows which log was counted.
+    OTHER_LOGS = (
+        {
+            "who": "first",
+            "date": TODAY,
+            "type": "run",
+            "miles": 100,
+            "feel": 10,
+            "deleted": True,
+        },
+        {"who": "pending", "date": TODAY, "type": "run", "miles": 200, "feel": 10},
+        {"who": "removed", "date": TODAY, "type": "run", "miles": 400, "feel": 10},
+        {"who": "outsider", "date": TODAY, "type": "run", "miles": 800, "feel": 10},
+    )
+
+    def setUp(self) -> None:
+        """
+        Add two groups, their members, and the members' logs.
+        """
+        super().setUp()
+        suffix = random_code()
+        self.group_name = f"stats{suffix}"
+        self.other_group_name = f"other{suffix}"
+        self.usernames = {who: f"{who}{suffix}" for who in (*self.MEMBERS, "outsider")}
+
+        # pylint: disable=no-member
+        for group_name in (self.group_name, self.other_group_name):
+            db.session.execute(
+                text("""
+                INSERT INTO `groups` (group_name, week_start, deleted)
+                VALUES (:group_name, 'monday', FALSE)
+                """),
+                {"group_name": group_name},
+            )
+
+        db.session.add_all(
+            User(
+                {
+                    "username": username,
+                    "first": "Test",
+                    "last": "Member",
+                    "password": "",
+                    "member_since": self.TODAY,
+                    "activation_code": "",
+                    "last_signin": datetime.now(),
+                    "deleted": False,
+                }
+            )
+            for username in self.usernames.values()
+        )
+        db.session.commit()
+        group = Group.query.filter_by(group_name=self.group_name).one()
+        other_group = Group.query.filter_by(group_name=self.other_group_name).one()
+        self.group_id = group.id
+
+        def add_member(member_of: Group, who: str, status: str, deleted: bool) -> None:
+            db.session.add(
+                GroupMember(
+                    {
+                        "group_id": member_of.id,
+                        "group_name": member_of.group_name,
+                        "username": self.usernames[who],
+                        "status": status,
+                        "user": "user",
+                        "deleted": deleted,
+                    }
+                )
+            )
+
+        for member, membership in self.MEMBERS.items():
+            add_member(group, member, **membership)
+
+        add_member(other_group, "outsider", "accepted", False)
+
+        db.session.add_all(
+            Log(
+                {
+                    "deleted": False,
+                    **log,
+                    "username": self.usernames[log["who"]],
+                    "first": "Test",
+                    "last": "Member",
+                    "time_created": datetime.now(),
+                }
+            )
+            for log in (*self.COUNTED_LOGS, *self.OTHER_LOGS)
+        )
+        db.session.commit()
+
+    def tearDown(self) -> None:
+        """
+        Remove the rows that setUp() added.
+        """
+        usernames = list(self.usernames.values())
+        group_names = [self.group_name, self.other_group_name]
+
+        # pylint: disable=no-member
+        db.session.rollback()
+        Log.query.filter(Log.username.in_(usernames)).delete()
+        GroupMember.query.filter(GroupMember.username.in_(usernames)).delete()
+        User.query.filter(User.username.in_(usernames)).delete()
+        Group.query.filter(Group.group_name.in_(group_names)).delete()
+        db.session.commit()
+        super().tearDown()
+
+    @staticmethod
+    def total(logs: list) -> float:
+        """
+        Add up the miles of logs.
+        :param logs: Items of COUNTED_LOGS.
+        :return: The number of miles.
+        """
+        return sum(log["miles"] or 0 for log in logs)
+
+    @staticmethod
+    def average_feel(logs: list) -> float:
+        """
+        Calculate how the members felt on average.  Logs without miles count too.
+        :param logs: Items of COUNTED_LOGS.
+        :return: The average feel.
+        """
+        return sum(log["feel"] for log in logs) / len(logs)
+
+    def get_statistics(self) -> dict:
+        """
+        Get the statistics of the test's group from the API.
+        :return: A dictionary of statistics.
+        """
+        response: Response = self.client.get(
+            f"/v2/groups/statistics/{self.group_id}",
+            headers={"Authorization": f"Bearer {self.jwt}"},
+        )
+        self.assertEqual(200, response.status_code)
+        return response.get_json().get("stats")
+
+    def test_all_time_statistics(self) -> None:
+        """
+        Prove that the all-time statistics count every log of the accepted members, but no deleted logs, and no logs of
+        pending members, removed members, or members of other groups.
+        """
+        statistics = self.get_statistics()
+        runs = [log for log in self.COUNTED_LOGS if log["type"] == "run"]
+
+        self.assertEqual(29, self.total(self.COUNTED_LOGS))
+        self.assertEqual(29, statistics["miles_all_time"])
+        self.assertEqual(self.total(runs), statistics["run_miles_all_time"])
+        self.assertEqual(
+            self.average_feel(self.COUNTED_LOGS), statistics["feel_all_time"]
+        )
+
+    def test_interval_statistics(self) -> None:
+        """
+        Prove that the statistics of the past year, month and week leave out older logs, besides the logs which the
+        all-time statistics leave out.
+        """
+        statistics = self.get_statistics()
+        logs = [log for log in self.COUNTED_LOGS if log["date"] == self.TODAY]
+        runs = [log for log in logs if log["type"] == "run"]
+
+        for interval in ("year", "month", "week"):
+            with self.subTest(interval):
+                self.assertEqual(self.total(logs), statistics[f"miles_past_{interval}"])
+                self.assertEqual(
+                    self.total(runs), statistics[f"run_miles_past_{interval}"]
+                )
+                self.assertEqual(
+                    self.average_feel(logs), statistics[f"feel_past_{interval}"]
+                )
+
+    def test_statistics_without_interval(self) -> None:
+        """
+        Prove that the queries for an interval count the logs of all time if they get no interval.
+        """
+        miles = LogDao.get_group_miles_interval(self.group_name)
+        feel = LogDao.get_group_avg_feel_interval(self.group_name)
+
+        self.assertEqual(self.total(self.COUNTED_LOGS), miles["total"])
+        self.assertEqual(self.average_feel(self.COUNTED_LOGS), feel["average"])

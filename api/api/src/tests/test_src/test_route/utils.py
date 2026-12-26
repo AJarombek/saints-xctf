@@ -15,6 +15,9 @@ from datetime import datetime
 import aiohttp
 from flask import Response
 from flask.testing import FlaskClient
+from sqlalchemy import text
+
+from database import db
 
 
 class AuthVariant(Enum):
@@ -152,6 +155,27 @@ def destroy_test_user(case: TestCase, username: str) -> None:
         headers={"Authorization": f"Bearer {case.jwts.get(username)}"},
     )
     case.assertEqual(response.status_code, 204)
+
+
+def remove_test_user(username: str) -> None:
+    """
+    Remove every row that create_test_user() and the membership routes add for a user, even if the user is deleted.
+    :param username: Username of the temporary user to remove.
+    """
+    # pylint: disable=no-member
+    db.session.rollback()
+
+    for table in ("groupmembers", "teammembers", "users"):
+        db.session.execute(
+            text(f"DELETE FROM {table} WHERE username=:username"),
+            {"username": username},
+        )
+
+    db.session.execute(
+        text("DELETE FROM codes WHERE email=:email"),
+        {"email": f"{username}@example.com"},
+    )
+    db.session.commit()
 
 
 def create_andy2_test_user(case: TestCase) -> None:

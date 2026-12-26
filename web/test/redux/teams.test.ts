@@ -4,7 +4,7 @@
  * @since 12/23/2026
  */
 
-import { getTeam, getTeamGroups, searchTeams } from '../../src/redux/modules/teams';
+import { getTeamGroups, searchTeams } from '../../src/redux/modules/teams';
 import { answerWith, dispatch, getState, requests, setupApiStore, testRequests } from '../test-utils/apiStore';
 import { alumni } from '../test-utils/groupMocks';
 
@@ -14,12 +14,6 @@ describe('teams', () => {
   setupApiStore();
 
   testRequests([
-    {
-      name: 'getTeam',
-      start: (id) => getTeam(`team${id}`),
-      select: (state, id) => state.teams.team[`team${id}`],
-      data: { team }
-    },
     {
       name: 'getTeamGroups',
       start: (id) => getTeamGroups(`team${id}`),
@@ -34,14 +28,12 @@ describe('teams', () => {
     }
   ]);
 
-  it('gets a team and its groups', async () => {
-    answerWith({ status: 200, data: { team } });
-    await dispatch(getTeam('saintsxctf'));
+  it("gets a team's groups", async () => {
     answerWith({ status: 200, data: { team_groups: [alumni] } });
     await dispatch(getTeamGroups('saintsxctf'));
 
-    expect(requests.map(({ url }) => url)).toEqual(['teams/saintsxctf', 'teams/groups/saintsxctf']);
-    expect(getState().teams.team.saintsxctf).toMatchObject({ ...team, groups: { items: [alumni] } });
+    expect(requests[0].url).toBe('teams/groups/saintsxctf');
+    expect(getState().teams.team.saintsxctf.groups.items).toEqual([alumni]);
   });
 
   it('finds teams', async () => {

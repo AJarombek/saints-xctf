@@ -7,11 +7,12 @@ Date: 6/22/2019
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 from model.Metric import Metric
 from model.Type import Type
 
 
-class Log(db.Model):
+class Log(AuditColumns, db.Model):
     def __init__(self, log: dict):
         """
         Initialize a Log by passing in a dictionary.
@@ -34,15 +35,7 @@ class Log(db.Model):
         self.description = log.get("description")
         self.time_created = log.get("time_created")
         self.deleted = log.get("deleted")
-        self.created_date = log.get("created_date")
-        self.created_user = log.get("created_user")
-        self.created_app = log.get("created_app")
-        self.modified_date = log.get("modified_date")
-        self.modified_user = log.get("modified_user")
-        self.modified_app = log.get("modified_app")
-        self.deleted_date = log.get("deleted_date")
-        self.deleted_user = log.get("deleted_user")
-        self.deleted_app = log.get("deleted_app")
+        self.set_audit_columns(log)
 
     __tablename__ = "logs"
 
@@ -66,17 +59,6 @@ class Log(db.Model):
     description = Column(db.VARCHAR(1000))
     time_created = Column(db.DATETIME, nullable=False)
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     comment = db.relationship("Comment", backref="log_comment")
 

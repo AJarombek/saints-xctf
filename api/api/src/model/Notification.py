@@ -7,9 +7,10 @@ Date: 6/22/2019
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class Notification(db.Model):
+class Notification(AuditColumns, db.Model):
     def __init__(self, notification: dict):
         """
         Initialize a Notification by passing in a dictionary.
@@ -22,15 +23,7 @@ class Notification(db.Model):
         self.viewed = notification.get("viewed")
         self.description = notification.get("description")
         self.deleted = notification.get("deleted")
-        self.created_date = notification.get("created_date")
-        self.created_user = notification.get("created_user")
-        self.created_app = notification.get("created_app")
-        self.modified_date = notification.get("modified_date")
-        self.modified_user = notification.get("modified_user")
-        self.modified_app = notification.get("modified_app")
-        self.deleted_date = notification.get("deleted_date")
-        self.deleted_user = notification.get("deleted_user")
-        self.deleted_app = notification.get("deleted_app")
+        self.set_audit_columns(notification)
 
     __tablename__ = "notifications"
 
@@ -44,17 +37,6 @@ class Notification(db.Model):
     viewed = Column(db.CHAR(1), nullable=False)
     description = Column(db.VARCHAR(127))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

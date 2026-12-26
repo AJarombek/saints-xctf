@@ -7,9 +7,10 @@ Date: 6/22/2019
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class Comment(db.Model):
+class Comment(AuditColumns, db.Model):
     def __init__(self, comment: dict):
         """
         Initialize a Comment by passing in a dictionary.
@@ -23,15 +24,7 @@ class Comment(db.Model):
         self.time = comment.get("time")
         self.content = comment.get("content")
         self.deleted = comment.get("deleted")
-        self.created_date = comment.get("created_date")
-        self.created_user = comment.get("created_user")
-        self.created_app = comment.get("created_app")
-        self.modified_date = comment.get("modified_date")
-        self.modified_user = comment.get("modified_user")
-        self.modified_app = comment.get("modified_app")
-        self.deleted_date = comment.get("deleted_date")
-        self.deleted_user = comment.get("deleted_user")
-        self.deleted_app = comment.get("deleted_app")
+        self.set_audit_columns(comment)
 
     __tablename__ = "comments"
 
@@ -44,17 +37,6 @@ class Comment(db.Model):
     time = Column(db.DATETIME, nullable=False)
     content = Column(db.VARCHAR(1000))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

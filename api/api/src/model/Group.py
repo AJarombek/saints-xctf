@@ -8,9 +8,10 @@ from sqlalchemy import Column
 from sqlalchemy.dialects.mysql import LONGBLOB
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class Group(db.Model):
+class Group(AuditColumns, db.Model):
     def __init__(self, group: dict):
         """
         Initialize a Group object by passing in a dictionary.
@@ -24,15 +25,7 @@ class Group(db.Model):
         self.week_start = group.get("week_start")
         self.description = group.get("description")
         self.deleted = group.get("deleted")
-        self.created_date = group.get("created_date")
-        self.created_user = group.get("created_user")
-        self.created_app = group.get("created_app")
-        self.modified_date = group.get("modified_date")
-        self.modified_user = group.get("modified_user")
-        self.modified_app = group.get("modified_app")
-        self.deleted_date = group.get("deleted_date")
-        self.deleted_user = group.get("deleted_user")
-        self.deleted_app = group.get("deleted_app")
+        self.set_audit_columns(group)
 
     __tablename__ = "groups"
 
@@ -45,17 +38,6 @@ class Group(db.Model):
     week_start = Column(db.VARCHAR(15), db.ForeignKey("weekstart.week_start"))
     description = Column(db.VARCHAR(255))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

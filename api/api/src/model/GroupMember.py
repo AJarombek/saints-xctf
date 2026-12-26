@@ -7,9 +7,10 @@ Date: 6/22/2019
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class GroupMember(db.Model):
+class GroupMember(AuditColumns, db.Model):
     def __init__(self, group_member: dict):
         """
         Initialize a GroupMember object by passing in a dictionary.
@@ -22,15 +23,7 @@ class GroupMember(db.Model):
         self.status = group_member.get("status")
         self.user = group_member.get("user")
         self.deleted = group_member.get("deleted")
-        self.created_date = group_member.get("created_date")
-        self.created_user = group_member.get("created_user")
-        self.created_app = group_member.get("created_app")
-        self.modified_date = group_member.get("modified_date")
-        self.modified_user = group_member.get("modified_user")
-        self.modified_app = group_member.get("modified_app")
-        self.deleted_date = group_member.get("deleted_date")
-        self.deleted_user = group_member.get("deleted_user")
-        self.deleted_app = group_member.get("deleted_app")
+        self.set_audit_columns(group_member)
 
     __tablename__ = "groupmembers"
 
@@ -42,17 +35,6 @@ class GroupMember(db.Model):
     status = Column(db.VARCHAR(10))
     user = Column(db.VARCHAR(10))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

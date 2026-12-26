@@ -9,9 +9,10 @@ from sqlalchemy.orm import deferred
 from sqlalchemy.dialects.mysql import LONGBLOB
 
 from database import db
+from model.AuditColumns import AuditColumns
 
 
-class User(db.Model):
+class User(AuditColumns, db.Model):
     def __init__(self, user: dict):
         """
         Initialize a User by passing in a dictionary.
@@ -35,15 +36,7 @@ class User(db.Model):
         self.last_signin = user.get("last_signin")
         self.week_start = user.get("week_start", "monday")
         self.deleted = user.get("deleted")
-        self.created_date = user.get("created_date")
-        self.created_user = user.get("created_user")
-        self.created_app = user.get("created_app")
-        self.modified_date = user.get("modified_date")
-        self.modified_user = user.get("modified_user")
-        self.modified_app = user.get("modified_app")
-        self.deleted_date = user.get("deleted_date")
-        self.deleted_user = user.get("deleted_user")
-        self.deleted_app = user.get("deleted_app")
+        self.set_audit_columns(user)
 
     __tablename__ = "users"
 
@@ -66,17 +59,6 @@ class User(db.Model):
     last_signin = Column(db.DATETIME, nullable=False)
     week_start = Column(db.VARCHAR(15))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     flair = db.relationship("Flair", backref="user_flair")
     notification = db.relationship("Notification", backref="notification")

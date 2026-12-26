@@ -7,9 +7,10 @@ Date: 6/21/2019
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class Flair(db.Model):
+class Flair(AuditColumns, db.Model):
     def __init__(self, flair: dict) -> None:
         """
         Initialize a Flair object by passing in a dictionary.
@@ -19,15 +20,7 @@ class Flair(db.Model):
         self.username = flair.get("username")
         self.flair = flair.get("flair")
         self.deleted = flair.get("deleted")
-        self.created_date = flair.get("created_date")
-        self.created_user = flair.get("created_user")
-        self.created_app = flair.get("created_app")
-        self.modified_date = flair.get("modified_date")
-        self.modified_user = flair.get("modified_user")
-        self.modified_app = flair.get("modified_app")
-        self.deleted_date = flair.get("deleted_date")
-        self.deleted_user = flair.get("deleted_user")
-        self.deleted_app = flair.get("deleted_app")
+        self.set_audit_columns(flair)
 
     __tablename__ = "flair"
 
@@ -36,17 +29,6 @@ class Flair(db.Model):
     username = Column(db.VARCHAR(20), db.ForeignKey("users.username"))
     flair = Column(db.VARCHAR(50))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

@@ -7,9 +7,10 @@ Date: 6/22/2019
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class ForgotPassword(db.Model):
+class ForgotPassword(AuditColumns, db.Model):
     def __init__(self, forgot_password: dict):
         """
         Initialize a ForgotPassword object by passing in a dictionary.
@@ -19,15 +20,7 @@ class ForgotPassword(db.Model):
         self.username = forgot_password.get("username")
         self.expires = forgot_password.get("expires")
         self.deleted = forgot_password.get("deleted")
-        self.created_date = forgot_password.get("created_date")
-        self.created_user = forgot_password.get("created_user")
-        self.created_app = forgot_password.get("created_app")
-        self.modified_date = forgot_password.get("modified_date")
-        self.modified_user = forgot_password.get("modified_user")
-        self.modified_app = forgot_password.get("modified_app")
-        self.deleted_date = forgot_password.get("deleted_date")
-        self.deleted_user = forgot_password.get("deleted_user")
-        self.deleted_app = forgot_password.get("deleted_app")
+        self.set_audit_columns(forgot_password)
 
     __tablename__ = "forgotpassword"
 
@@ -38,17 +31,6 @@ class ForgotPassword(db.Model):
     )
     expires = Column(db.DATETIME, nullable=False)
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

@@ -7,9 +7,10 @@ Date: 11/28/2020
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class Team(db.Model):
+class Team(AuditColumns, db.Model):
     def __init__(self, team: dict):
         """
         Initialize a Team object by passing in a dictionary.
@@ -21,15 +22,7 @@ class Team(db.Model):
         self.week_start = team.get("week_start")
         self.description = team.get("description")
         self.deleted = team.get("deleted")
-        self.created_date = team.get("created_date")
-        self.created_user = team.get("created_user")
-        self.created_app = team.get("created_app")
-        self.modified_date = team.get("modified_date")
-        self.modified_user = team.get("modified_user")
-        self.modified_app = team.get("modified_app")
-        self.deleted_date = team.get("deleted_date")
-        self.deleted_user = team.get("deleted_user")
-        self.deleted_app = team.get("deleted_app")
+        self.set_audit_columns(team)
 
     __tablename__ = "teams"
 
@@ -40,17 +33,6 @@ class Team(db.Model):
     week_start = Column(db.VARCHAR(15), db.ForeignKey("weekstart.week_start"))
     description = Column(db.VARCHAR(255))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

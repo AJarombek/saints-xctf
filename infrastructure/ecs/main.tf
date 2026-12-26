@@ -33,7 +33,7 @@ locals {
   domain_cert          = "saintsxctf.com"
   wildcard_domain_cert = "*.saintsxctf.com"
   ui_version           = "2.1.6"
-  api_version          = "2.1.5"
+  api_version          = "2.1.6"
   api_nginx_version    = "2.0.8"
 }
 

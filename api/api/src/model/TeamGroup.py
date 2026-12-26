@@ -7,9 +7,10 @@ Date: 11/29/2020
 from sqlalchemy import Column
 
 from app import db
+from model.AuditColumns import AuditColumns
 
 
-class TeamGroup(db.Model):
+class TeamGroup(AuditColumns, db.Model):
     def __init__(self, team: dict):
         """
         Initialize a TeamGroup object by passing in a dictionary.
@@ -20,15 +21,7 @@ class TeamGroup(db.Model):
         self.group_id = team.get("group_id")
         self.group_name = team.get("group_name")
         self.deleted = team.get("deleted")
-        self.created_date = team.get("created_date")
-        self.created_user = team.get("created_user")
-        self.created_app = team.get("created_app")
-        self.modified_date = team.get("modified_date")
-        self.modified_user = team.get("modified_user")
-        self.modified_app = team.get("modified_app")
-        self.deleted_date = team.get("deleted_date")
-        self.deleted_user = team.get("deleted_user")
-        self.deleted_app = team.get("deleted_app")
+        self.set_audit_columns(team)
 
     __tablename__ = "teamgroups"
 
@@ -38,17 +31,6 @@ class TeamGroup(db.Model):
     group_id = Column(db.INTEGER, db.ForeignKey("groups.id"))
     group_name = Column(db.INTEGER, db.ForeignKey("groups.name"))
     deleted = Column(db.BOOLEAN)
-
-    # Audit Columns
-    created_date = Column(db.DATETIME)
-    created_user = Column(db.VARCHAR(31))
-    created_app = Column(db.VARCHAR(31))
-    modified_date = Column(db.DATETIME)
-    modified_user = Column(db.VARCHAR(31))
-    modified_app = Column(db.VARCHAR(31))
-    deleted_date = Column(db.DATETIME)
-    deleted_user = Column(db.VARCHAR(31))
-    deleted_app = Column(db.VARCHAR(31))
 
     def __str__(self):
         """

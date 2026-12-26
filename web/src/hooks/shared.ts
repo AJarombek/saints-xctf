@@ -40,6 +40,27 @@ export const useExerciseFilter = (selectedFilters: ExerciseFilters): RangeViewEx
 };
 
 /**
+ * Send a user who is already signed in to the dashboard, from a page for signed out users.
+ * @return Whether a user is signed in.
+ */
+export const useDashboardRedirect = (): boolean => {
+  const navigate = useNavigate();
+
+  const auth = useSelector((state: RootState) => state.auth.auth);
+  const users = useSelector((state: RootState) => state.auth.user);
+
+  const signedIn = userAuthenticated(users, auth.signedInUser);
+
+  useEffect(() => {
+    if (signedIn) {
+      navigate('/dashboard');
+    }
+  }, [signedIn, navigate]);
+
+  return signedIn;
+};
+
+/**
  * Perform a check to see if there is a user signed in.
  */
 export const useSignInCheck = (redirect = true): boolean => {

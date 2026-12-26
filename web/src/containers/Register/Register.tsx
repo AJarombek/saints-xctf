@@ -6,24 +6,20 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
-import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
 import RegisterBody from '../../components/register/RegisterBody/RegisterBody';
 import type { RootState } from '../../redux/types';
-import { useSetTitle } from '../../hooks/shared';
+import { useDashboardRedirect, useSetTitle } from '../../hooks/shared';
 
 type Props = {};
 
 const Register: React.FunctionComponent<Props> = () => {
   useSetTitle('SaintsXCTF');
 
-  const navigate = useNavigate();
   const location = useLocation();
 
-  const auth = useSelector((state: RootState) => state.auth.auth);
-  const users = useSelector((state: RootState) => state.auth.user);
   const registration = useSelector((state: RootState) => state.registration);
 
   const [stage, setStage] = useState(registration.stage || 0);
@@ -39,11 +35,7 @@ const Register: React.FunctionComponent<Props> = () => {
     }
   }
 
-  useEffect(() => {
-    if (userAuthenticated(users, auth.signedInUser)) {
-      navigate('/dashboard');
-    }
-  }, [users, auth.signedInUser, navigate]);
+  useDashboardRedirect();
 
   useEffect(() => {
     setStage(registration.stage);

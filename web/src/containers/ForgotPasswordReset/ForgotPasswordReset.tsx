@@ -7,33 +7,20 @@
  * @since 5/18/2020
  */
 
-import React, { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useRef } from 'react';
 
-import { userAuthenticated } from '../../utils/auth';
 import NavBar from '../../components/shared/NavBar';
 import ForgotPasswordResetBody from '../../components/forgot-password/ForgotPasswordResetBody';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../redux/types';
-import { useSetTitle } from '../../hooks/shared';
+import { useDashboardRedirect, useSetTitle } from '../../hooks/shared';
 
 type Props = {};
 
 const ForgotPasswordReset: React.FunctionComponent<Props> = () => {
   useSetTitle('SaintsXCTF');
 
-  const navigate = useNavigate();
-
-  const auth = useSelector((state: RootState) => state.auth.auth);
-  const users = useSelector((state: RootState) => state.auth.user);
+  useDashboardRedirect();
 
   const ref = useRef(null);
-
-  useEffect(() => {
-    if (userAuthenticated(users, auth.signedInUser)) {
-      navigate('/dashboard');
-    }
-  }, [users, auth.signedInUser, navigate]);
 
   return (
     <div className="sxctf-forgot-password-reset" ref={ref}>

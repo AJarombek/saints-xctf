@@ -595,6 +595,7 @@ class LogDao:
             INNER JOIN groupmembers 
             ON logs.username=groupmembers.username 
             WHERE group_id=:group_id
+            AND status='accepted'
             AND logs.deleted IS FALSE
             AND groupmembers.deleted IS FALSE
             AND date >= :start 

@@ -51,12 +51,10 @@ def get_first_day_of_week(week_start: WeekStart = "monday") -> date:
     :param week_start: Either 'monday' or 'sunday'
     :return: A date object representing the first day of the past week
     """
-    sunday_week_start = 0
-    if week_start == "sunday":
-        sunday_week_start = 1
-
+    # Monday is 0.  A week that starts on Sunday starts today on a Sunday, not a week ago.
     todays_weekday = datetime.now().date().weekday()
-    first_day_of_week = datetime.today() - timedelta(
-        days=todays_weekday + sunday_week_start
+    days_since_start = (
+        (todays_weekday + 1) % 7 if week_start == "sunday" else todays_weekday
     )
+    first_day_of_week = datetime.today() - timedelta(days=days_since_start)
     return first_day_of_week.date()

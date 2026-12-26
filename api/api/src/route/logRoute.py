@@ -236,7 +236,8 @@ def logs_post() -> Response:
     # Compute pace and miles based on time, metric, and distance
     if log_to_add.distance and log_to_add.metric:
         log_to_add.miles = to_miles(log_to_add.metric, log_to_add.distance)
-        log_to_add.pace = calculate_mile_pace(log_to_add.miles, log_to_add.time)
+        if log_to_add.time:
+            log_to_add.pace = calculate_mile_pace(log_to_add.miles, log_to_add.time)
 
     log_to_add.time_created = datetime.now()
     log_to_add.created_date = datetime.now()
@@ -377,7 +378,9 @@ def log_by_id_put(log_id) -> Response:
 
     if new_log.distance and new_log.metric:
         new_log.miles = to_miles(new_log.metric, new_log.distance)
-        new_log.pace = calculate_mile_pace(new_log.miles, new_log.time)
+        new_log.pace = (
+            calculate_mile_pace(new_log.miles, new_log.time) if new_log.time else None
+        )
 
     old_description = old_log.description
 

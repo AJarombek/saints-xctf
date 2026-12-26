@@ -8,6 +8,7 @@ import json
 from datetime import date, datetime
 
 import asyncio
+from unittest.mock import patch
 from flask import Response
 from sqlalchemy import MetaData, Table, text
 
@@ -1641,6 +1642,59 @@ class TestGroupStatistics(TestSuite):
         )
         self.assertEqual(200, response.status_code)
         return response.get_json().get("stats")
+
+    def test_statistics_of_group_without_logs(self) -> None:
+        """
+        Prove that a group whose members have no logs has 0 miles, instead of an error.
+        """
+        # pylint: disable=no-member
+        Log.query.filter(Log.username.in_(list(self.usernames.values()))).delete()
+        db.session.commit()
+        self.assertEqual(0, self.get_statistics()["miles_all_time"])
+
+    def test_week_starting_on_sunday(self) -> None:
+        """
+        Prove that every weekly statistic of a group whose week starts on Sunday covers the same seven days.
+        """
+
+        class Now(datetime):
+            pass
+
+        # pylint: disable=no-member
+        Log.query.filter_by(username=self.usernames["first"], deleted=False).update(
+            {"date": date(2026, 12, 20), "type": "run"}
+        )
+        db.session.execute(
+            text("UPDATE `groups` SET week_start='sunday' WHERE id=:id"),
+            {"id": self.group_id},
+        )
+        db.session.commit()
+
+        with patch("utils.dates.datetime", Now):
+            # A Wednesday. The 25.75 miles on Sunday, December 20th are runs in this week.
+            Now.now = Now.today = lambda: datetime(2026, 12, 23)
+            statistics = self.get_statistics()
+            with self.subTest("runs"):
+                self.assertEqual(25.75, statistics["miles_past_week"])
+                self.assertEqual(25.75, statistics["run_miles_past_week"])
+
+            # The next Sunday, when a new week starts
+            Now.now = Now.today = lambda: datetime(2026, 12, 27)
+            with self.subTest("Sunday"):
+                self.assertEqual(0, self.get_statistics()["miles_past_week"])
+
+    def test_calendar_leaves_out_pending_members(self) -> None:
+        """
+        Prove that the calendar of a group counts only its accepted members' logs.
+        """
+        response: Response = self.client.get(
+            f"/v2/range_view/group/{self.group_id}/r/{self.TODAY}/{self.TODAY}",
+            headers={"Authorization": f"Bearer {self.jwt}"},
+        )
+        # Only the run of the accepted member, not the 200 miles of the pending member
+        self.assertEqual(
+            [5.5], [day["miles"] for day in response.get_json()["range_view"]]
+        )
 
     def test_all_time_statistics(self) -> None:
         """

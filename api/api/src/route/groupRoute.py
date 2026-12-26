@@ -1137,7 +1137,7 @@ def compile_group_statistics(group_object: Group):
         LogDao.get_group_miles_interval_by_type(group_name, "run", "month")
     )
     run_miles_past_week: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
-        group_name, "run", "week"
+        group_name, "run", "week", week_start=group_object.week_start
     )
     all_time_feel: Optional[RowMapping] = LogDao.get_group_avg_feel(group_name)
     year_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
@@ -1151,7 +1151,7 @@ def compile_group_statistics(group_object: Group):
     )
 
     return {
-        "miles_all_time": float(miles["total"]),
+        "miles_all_time": float(0 if miles["total"] is None else miles["total"]),
         "miles_past_year": float(
             0 if miles_past_year["total"] is None else miles_past_year["total"]
         ),

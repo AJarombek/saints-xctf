@@ -27,3 +27,6 @@ to. Push and pull request workflows only run when files in their directory chang
 
 The smoke tests check the live website and API every day. Start the Smoke Tests workflow by hand after a deploy, or run
 them locally with `node --test` in the [`smoke`](smoke) directory.
+
+The API Soak Test workflow gives the API half an hour of traffic every week, in containers on the GitHub runner. See
+[`api/soak`](api/soak).

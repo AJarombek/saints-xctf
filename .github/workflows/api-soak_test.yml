@@ -1,0 +1,26 @@
+# GitHub Action for finding memory leaks, connection leaks and slow requests in the API, with half an hour of traffic
+# Author: Andrew Jarombek
+# Date: 12/26/2026
+
+name: API Soak Test
+
+on:
+  schedule:
+    - cron: "0 6 * * 5"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The API, its database and the mocked Auth API all run on this server, never in production.
+      - name: Run the soak test
+        run: ./api/soak/run.sh

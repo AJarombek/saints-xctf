@@ -1,0 +1,74 @@
+# Docker Compose configuration for the soak test of the API.  It runs the images that production uses, with a test
+# database and the mocked Auth API.
+# Author: Andrew Jarombek
+# Date: 12/26/2026
+
+name: saints-xctf-soak
+
+services:
+  db:
+    image: mysql:8.4
+    # Two foreign keys refer to a column that isn't unique, which MySQL 8.4 doesn't allow by default.
+    command: ["--restrict-fk-on-non-standard-key=OFF"]
+    environment:
+      MYSQL_ROOT_PASSWORD: saintsxctf
+      MYSQL_DATABASE: saintsxctf
+      MYSQL_USER: saintsxctflocal
+      MYSQL_PASSWORD: saintsxctf
+    volumes:
+      - ../api/src/test-db-init.sql:/docker-entrypoint-initdb.d/1-init.sql:ro
+      - ../api/src/test-db-update.sql:/docker-entrypoint-initdb.d/2-update.sql:ro
+    healthcheck:
+      # MySQL only accepts TCP connections once the scripts above are done.
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 5s
+      retries: 30
+
+  auth:
+    build: ../../auth/mock
+
+  # The hosts of the database and the mocked Auth API are in the "cicdtest" configuration (api/api/src/config.py).
+  api:
+    build:
+      context: ../api/src
+      dockerfile: api.flask.dockerfile
+    environment:
+      FLASK_ENV: cicdtest
+      ENV: cicdtest
+    depends_on:
+      auth:
+        condition: service_started
+      db:
+        condition: service_healthy
+
+  # In production, Nginx and the API are in one ECS task, so they also share a network interface here.
+  nginx:
+    build:
+      context: ../api/src
+      dockerfile: api.nginx.dockerfile
+    network_mode: service:api
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost/versions"]
+      interval: 5s
+      retries: 12
+    depends_on:
+      - api
+
+  # Only runs when run.sh starts it.
+  locust:
+    image: locustio/locust:2.48.0
+    profiles: ["load"]
+    command: ["--locustfile=/soak/locustfile.py", "--host=http://api", "--headless", "--only-summary"]
+    environment:
+      LOCUST_USERS:
+      LOCUST_SPAWN_RATE:
+      LOCUST_RUN_TIME:
+      MAX_ERROR_RATE:
+      MAX_P95_MILLISECONDS:
+    volumes:
+      - ./locustfile.py:/soak/locustfile.py:ro
+
+networks:
+  default:
+    # Without access to the internet, the test can't reach production, AWS or anyone's inbox.
+    internal: true

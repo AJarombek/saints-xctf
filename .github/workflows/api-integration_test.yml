@@ -47,6 +47,10 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Test the checks of the soak test
+        working-directory: ./api/soak
+        run: python -m unittest
+
       - name: Install MySQL Client & Pipenv
         run: |
           apt-get update

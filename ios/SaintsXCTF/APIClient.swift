@@ -43,50 +43,9 @@ class APIClient {
         onError: (() -> Void)? = nil,
         completion: @escaping (User) -> Void
     ) {
-
-        // Create the URL
-        let userGetEndpoint = "\(apiBaseUrl)/v2/users/\(username)"
-        guard let url = URL(string: userGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            OperationQueue.main.addOperation {
-                completion(User())
-            }
-            return
-        }
-
-        // Generate the request with a completion function to parse JSON
-        APIRequest.get(withURL: url, onError: onError) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let userJsonDict = jsonDict["user"] ?? [:]
-
-                    let userJson = try JSONSerialization.data(withJSONObject: userJsonDict, options: [])
-                    let userJsonString = String(data: userJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let user: User = Mapper<User>().map(JSONString: userJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, user.description)
-
-                        OperationQueue.main.addOperation {
-                            completion(user)
-                        }
-                    } else {
-                        os_log("User Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        // If no user exists, return an empty user object
-                        OperationQueue.main.addOperation {
-                            completion(User())
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                OperationQueue.main.addOperation {
-                    completion(User())
-                }
-            }
+        mappedGetRequest(path: "/v2/users/\(username)", key: "user", onError: onError) { json in
+            // If no user exists, return an empty user object
+            completion(json.flatMap { Mapper<User>().map(JSONString: $0) } ?? User())
         }
     }
 
@@ -100,36 +59,9 @@ class APIClient {
         withUsername username: String,
         completion: @escaping ([GroupInfo]) -> Void
     ) {
-        // Create the URL
-        let userGroupsGetEndpoint = "\(apiBaseUrl)/v2/users/groups/\(username)"
-        guard let url = URL(string: userGroupsGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let groupsJsonDict = jsonDict["groups"] ?? [:]
-
-                    let groupsJson = try JSONSerialization.data(withJSONObject: groupsJsonDict, options: [])
-                    let groupsJsonString = String(data: groupsJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let groups: Array<GroupInfo> = Mapper<GroupInfo>().mapArray(JSONString: groupsJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, groups)
-
-                        OperationQueue.main.addOperation {
-                            completion(groups)
-                        }
-                    } else {
-                        os_log("Group Memberships Conversion Failed.", log: APIClient.logTag, type: .error)
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
+        mappedGetRequest(path: "/v2/users/groups/\(username)", key: "groups") { json in
+            if let groups = json.flatMap({ Mapper<GroupInfo>().mapArray(JSONString: $0) }) {
+                completion(groups)
             }
         }
     }
@@ -179,6 +111,45 @@ class APIClient {
     }
 
     /**
+     Handle a GET request whose response ObjectMapper parses
+     - parameters:
+        - path: Path of the API endpoint
+        - key: Key of the response's JSON that holds the result.  A response without it gives an empty JSON object.
+        - onError: Callback function which is invoked instead of `completion` if the request fails
+        - completion:  Callback function which is invoked on the main queue with the JSON under `key`, or with nil if
+        the URL or the response can't be parsed
+     */
+    private static func mappedGetRequest(
+        path: String,
+        key: String,
+        onError: (() -> Void)? = nil,
+        completion: @escaping (String?) -> Void
+    ) {
+        guard let url = URL(string: apiBaseUrl + path) else {
+            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
+            OperationQueue.main.addOperation { completion(nil) }
+            return
+        }
+
+        APIRequest.get(withURL: url, onError: onError) { json in
+            var result: String?
+            if let jsonDict = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] {
+                let value = jsonDict[key] ?? [String: Any]()
+                if JSONSerialization.isValidJSONObject(value),
+                    let data = try? JSONSerialization.data(withJSONObject: value)
+                {
+                    result = String(data: data, encoding: .utf8)
+                }
+            }
+
+            if result == nil {
+                os_log("API Response JSON Parse Failed: %@", log: APIClient.logTag, type: .error, key)
+            }
+            OperationQueue.main.addOperation { completion(result) }
+        }
+    }
+
+    /**
      Handle a GET request, and decode the response
      - parameters:
         - path: Path of the API endpoint
@@ -216,39 +187,11 @@ class APIClient {
         onError: (() -> Void)? = nil,
         completion: @escaping (Group) -> Void
     ) {
-
-        // Create the URL
-        let groupGetEndpoint = "\(apiBaseUrl)/v2/groups/\(teamname)/\(groupname)"
-        guard let url = URL(string: groupGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url, onError: onError) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let groupJsonDict = jsonDict["group"] ?? [:]
-
-                    let groupJson = try JSONSerialization.data(withJSONObject: groupJsonDict, options: [])
-                    let groupJsonString = String(data: groupJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let group: Group = Mapper<Group>().map(JSONString: groupJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, group.toJSONString()!)
-
-                        OperationQueue.main.addOperation {
-                            completion(group)
-                        }
-                    } else {
-                        os_log("Group Conversion Failed.", log: APIClient.logTag, type: .error)
-                        OperationQueue.main.addOperation { onError?() }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                OperationQueue.main.addOperation { onError?() }
+        mappedGetRequest(path: "/v2/groups/\(teamname)/\(groupname)", key: "group", onError: onError) { json in
+            if let group = json.flatMap({ Mapper<Group>().map(JSONString: $0) }) {
+                completion(group)
+            } else {
+                onError?()
             }
         }
     }
@@ -267,47 +210,9 @@ class APIClient {
         onError: (() -> Void)? = nil,
         completion: @escaping ([GroupMember]?) -> Void
     ) {
-
-        let groupMembersGetEndpoint = "\(apiBaseUrl)/v2/groups/members/\(teamname)/\(groupname)"
-        guard let url = URL(string: groupMembersGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url, onError: onError) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let groupMembersJsonDict = jsonDict["group_members"] ?? [:]
-
-                    let groupMembersJson = try JSONSerialization.data(withJSONObject: groupMembersJsonDict, options: [])
-                    let groupMembersJsonString = String(data: groupMembersJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let groupMembers: Array<GroupMember> = Mapper<GroupMember>().mapArray(
-                        JSONString: groupMembersJsonString)
-                    {
-                        os_log("%@", log: APIClient.logTag, type: .debug, groupMembers)
-
-                        OperationQueue.main.addOperation {
-                            completion(groupMembers)
-                        }
-                    } else {
-                        os_log("Group Members Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        OperationQueue.main.addOperation {
-                            completion(nil)
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+        mappedGetRequest(path: "/v2/groups/members/\(teamname)/\(groupname)", key: "group_members", onError: onError) {
+            json in
+            completion(json.flatMap { Mapper<GroupMember>().mapArray(JSONString: $0) })
         }
     }
 
@@ -326,47 +231,11 @@ class APIClient {
         completion: @escaping ([LeaderboardItem]?) -> Void
     ) {
         let intervalString: String = (interval != nil) ? "/\(interval ?? "")" : ""
-        let groupLeaderboardGetEndpoint = "\(apiBaseUrl)/v2/groups/leaderboard/\(groupId)\(intervalString)"
-        guard let url = URL(string: groupLeaderboardGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url, onError: onError) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let leaderboardJsonDict = jsonDict["leaderboard"] ?? [:]
-
-                    let leaderboardJson = try JSONSerialization.data(withJSONObject: leaderboardJsonDict, options: [])
-                    let leaderboardJsonString = String(data: leaderboardJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let leaderboardItems: Array<LeaderboardItem> =
-                        Mapper<LeaderboardItem>().mapArray(JSONString: leaderboardJsonString)
-                    {
-
-                        os_log("%@", log: APIClient.logTag, type: .debug, leaderboardItems)
-
-                        OperationQueue.main.addOperation {
-                            completion(leaderboardItems)
-                        }
-                    } else {
-                        os_log("Leaderboard Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        OperationQueue.main.addOperation {
-                            completion(nil)
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+        mappedGetRequest(
+            path: "/v2/groups/leaderboard/\(groupId)\(intervalString)", key: "leaderboard", onError: onError
+        ) {
+            json in
+            completion(json.flatMap { Mapper<LeaderboardItem>().mapArray(JSONString: $0) })
         }
     }
 
@@ -389,37 +258,12 @@ class APIClient {
         onError: @escaping () -> Void,
         completion: @escaping ([Log]) -> Void
     ) {
-
-        let logfeedGetEndpoint = "\(apiBaseUrl)/v2/log_feed/\(paramType)/\(sortParam)/\(limit)/\(offset)"
-        guard let url = URL(string: logfeedGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url, onError: onError) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let logsJsonDict = jsonDict["logs"] ?? [:]
-
-                    let logsJson = try JSONSerialization.data(withJSONObject: logsJsonDict, options: [])
-                    let logsJsonString = String(data: logsJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let logfeed: Array<Log> = Mapper<Log>().mapArray(JSONString: logsJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, logfeed)
-
-                        OperationQueue.main.addOperation {
-                            completion(logfeed)
-                        }
-                    } else {
-                        os_log("Log Feed Conversion Failed.", log: APIClient.logTag, type: .error)
-                        onError()
-                    }
-                }
-            } catch {
-                os_log("Log Feed API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
+        mappedGetRequest(
+            path: "/v2/log_feed/\(paramType)/\(sortParam)/\(limit)/\(offset)", key: "logs", onError: onError
+        ) { json in
+            if let logfeed = json.flatMap({ Mapper<Log>().mapArray(JSONString: $0) }) {
+                completion(logfeed)
+            } else {
                 onError()
             }
         }
@@ -445,45 +289,10 @@ class APIClient {
         end: String,
         completion: @escaping ([RangeView]) -> Void
     ) {
-
-        let rangeviewGetEndpoint = "\(apiBaseUrl)/v2/range_view/\(paramType)/\(sortParam)/\(filter)/\(start)/\(end)"
-        guard let url = URL(string: rangeviewGetEndpoint) else {
-            os_log("Error, Cannot create URL.", log: APIClient.logTag, type: .error)
-            return
-        }
-
-        APIRequest.get(withURL: url) {
-            (json) -> Void in
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(json.utf8), options: []) as? [String: Any]
-                {
-                    let rangeViewJsonDict = jsonDict["range_view"] ?? [:]
-
-                    let rangeViewJson = try JSONSerialization.data(withJSONObject: rangeViewJsonDict, options: [])
-                    let rangeViewJsonString = String(data: rangeViewJson, encoding: String.Encoding.utf8) ?? "[]"
-
-                    if let rangeview: Array<RangeView> = Mapper<RangeView>().mapArray(JSONString: rangeViewJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, rangeview.description)
-
-                        OperationQueue.main.addOperation {
-                            completion(rangeview)
-                        }
-                    } else {
-                        os_log("Range View Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        OperationQueue.main.addOperation {
-                            completion([])
-                        }
-                    }
-                }
-            } catch {
-                os_log("Range View API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-
-                OperationQueue.main.addOperation {
-                    completion([])
-                }
-            }
+        mappedGetRequest(path: "/v2/range_view/\(paramType)/\(sortParam)/\(filter)/\(start)/\(end)", key: "range_view")
+        {
+            json in
+            completion(json.flatMap { Mapper<RangeView>().mapArray(JSONString: $0) } ?? [])
         }
     }
 

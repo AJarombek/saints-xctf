@@ -9,9 +9,13 @@ import unittest
 from datetime import datetime
 
 from flask import Response
+from sqlalchemy import text
 
 from tests.TestSuite import TestSuite
 from tests.test_src.test_route.utils import test_route_auth, AuthVariant
+from database import db
+from model.Comment import Comment
+from model.Log import Log
 
 
 class TestLogRoute(TestSuite):
@@ -631,3 +635,225 @@ class TestLogRoute(TestSuite):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response_json.get("self"), "/v2/logs/links")
         self.assertEqual(len(response_json.get("endpoints")), 6)
+
+
+class TestLogValues(TestSuite):
+    """
+    Prove which logs, comments and calculated values the API returns.  The logs that these tests add belong to the user
+    'andy', and are removed after each test.
+    """
+
+    BODY = {
+        "username": "andy",
+        "first": "Andy",
+        "last": "Rivers",
+        "date": "2020-02-29",
+        "type": "run",
+        "feel": 6,
+    }
+
+    def setUp(self) -> None:
+        """
+        Keep track of the logs that a test adds.
+        """
+        super().setUp()
+        self.log_ids = []
+
+    def tearDown(self) -> None:
+        """
+        Remove the logs that the test added and their comments, even if the test failed.
+        """
+        # pylint: disable=no-member
+        db.session.rollback()
+        Comment.query.filter(Comment.log_id.in_(self.log_ids)).delete()
+        Log.query.filter(Log.log_id.in_(self.log_ids)).delete()
+        db.session.commit()
+        super().tearDown()
+
+    def send(self, verb: str, url: str, body: dict | None = None) -> dict:
+        """
+        Make a successful request as the user 'andy'.
+        :param verb: The HTTP verb of the request.
+        :param url: The path of the request.
+        :param body: The JSON body of the request, if it has one.
+        :return: The JSON body of the response.
+        """
+        response: Response = self.client.open(
+            url,
+            method=verb,
+            json=body,
+            headers={"Authorization": f"Bearer {self.jwt}"},
+        )
+        self.assertEqual(200, response.status_code)
+        return response.get_json()
+
+    def add_log(self, **fields) -> int:
+        """
+        Add a log with the API.
+        :param fields: The fields of the log besides the required ones.
+        :return: The id of the log.
+        """
+        log_id = self.send("POST", "/v2/logs/", {**self.BODY, **fields})["log"][
+            "log_id"
+        ]
+        self.log_ids.append(log_id)
+        return log_id
+
+    def add_comment(self, log_id: int, content: str, deleted: bool = False) -> None:
+        """
+        Add a comment to the database.
+        :param log_id: The id of the log that the comment is on.
+        :param content: The text of the comment.
+        :param deleted: Whether the comment is soft deleted.
+        """
+        # pylint: disable=no-member
+        db.session.add(
+            Comment(
+                {
+                    "username": "dotty",
+                    "first": "Dotty",
+                    "last": "J",
+                    "log_id": log_id,
+                    "time": datetime.now(),
+                    "content": content,
+                    "deleted": deleted,
+                }
+            )
+        )
+        db.session.commit()
+
+    def assert_saved(self, log_id: int, expected: dict) -> None:
+        """
+        Prove that a log was saved with certain values.
+        :param log_id: The id of the log.
+        :param expected: The names and values of the fields to check.
+        """
+        log = self.send("GET", f"/v2/logs/{log_id}")["log"]
+        self.assertEqual(expected, {field: log[field] for field in expected})
+
+    def test_all_logs_with_their_comments(self) -> None:
+        """
+        Prove that '/v2/logs/' returns every log that isn't deleted, by date, each with its own comments that aren't
+        deleted.  Unlike the skipped test_log_get_all_route_200(), it's meant for the few logs of the test database: the
+        route makes a query for the comments of each log.
+        """
+        two_comments = self.add_log(
+            name="Two comments", distance=5, metric="miles", time="00:40:00"
+        )
+        one_comment = self.add_log(name="One comment")
+        no_comments = self.add_log(name="No comments")
+        deleted_log = self.add_log(name="Deleted")
+
+        self.add_comment(two_comments, "First")
+        self.add_comment(two_comments, "Second")
+        self.add_comment(two_comments, "Deleted", deleted=True)
+        self.add_comment(one_comment, "Third")
+        self.add_comment(no_comments, "Deleted", deleted=True)
+
+        response: Response = self.client.delete(
+            f"/v2/logs/soft/{deleted_log}",
+            headers={"Authorization": f"Bearer {self.jwt}"},
+        )
+        self.assertEqual(204, response.status_code)
+
+        response_json = self.send("GET", "/v2/logs/")
+        self.assertEqual("/v2/logs", response_json["self"])
+
+        # Read the rows without the API's query, and choose the ones that aren't deleted here.
+        # pylint: disable=no-member
+        db.session.rollback()
+        rows = db.session.execute(text("SELECT log_id, deleted FROM logs")).all()
+        log_ids = [log["log_id"] for log in response_json["logs"]]
+        self.assertCountEqual([row.log_id for row in rows if not row.deleted], log_ids)
+        self.assertNotIn(deleted_log, log_ids)
+
+        dates = [log["date"] for log in response_json["logs"]]
+        self.assertEqual(sorted(dates), dates)
+
+        logs = {log["log_id"]: log for log in response_json["logs"]}
+        for log_id, expected in {
+            two_comments: ["First", "Second"],
+            one_comment: ["Third"],
+            no_comments: [],
+        }.items():
+            comments = logs[log_id]["comments"]
+            self.assertCountEqual(expected, [item["content"] for item in comments])
+            self.assertEqual(
+                {log_id} if expected else set(), {item["log_id"] for item in comments}
+            )
+
+        log = logs[two_comments]
+        self.assertEqual("Two comments", log["name"])
+        self.assertEqual("2020-02-29", log["date"])
+        self.assertEqual("00:40:00", log["time"])
+        self.assertEqual("00:08:00", log["pace"])
+
+    def test_miles_and_pace_are_calculated(self) -> None:
+        """
+        Prove that a log with a distance and time is saved with its miles and pace, whatever the request says they are.
+        """
+        for fields, miles, pace in (
+            ({"distance": 5, "metric": "miles", "time": "00:40:00"}, 5, "00:08:00"),
+            # 5,000 meters are 3.10686 miles, and 1,500 seconds divided by that are 482 seconds.
+            (
+                {"distance": 5000, "metric": "meters", "time": "00:25:00"},
+                3.10686,
+                "00:08:02",
+            ),
+        ):
+            with self.subTest(fields["metric"]):
+                log_id = self.add_log(**fields, miles=1, pace="00:01:00")
+                self.assert_saved(log_id, {"time": fields["time"], "pace": pace})
+                log = self.send("GET", f"/v2/logs/{log_id}")["log"]
+                self.assertAlmostEqual(miles, log["miles"], places=4)
+
+    def test_log_without_distance_has_no_pace(self) -> None:
+        """
+        Prove that a log is saved without miles or a pace if it has no distance.  The website sends 0 when the distance
+        is empty.
+        """
+        for name, fields in {
+            "missing": {},
+            "null": {"distance": None, "metric": "miles"},
+            "zero": {"distance": 0, "metric": "miles"},
+        }.items():
+            with self.subTest(name):
+                log_id = self.add_log(time="00:30:00", **fields)
+                self.assert_saved(
+                    log_id, {"time": "00:30:00", "miles": None, "pace": None}
+                )
+
+    def test_log_without_time_has_zero_pace(self) -> None:
+        """
+        Prove that a log is saved with its miles but with a zero pace if it has no time.  The website and app send
+        '00:00:00' when the time is empty.
+        """
+        log_id = self.add_log(distance=5, metric="miles", time="00:00:00")
+        self.assert_saved(log_id, {"distance": 5, "miles": 5, "pace": "00:00:00"})
+
+    def test_log_without_distance_or_time(self) -> None:
+        """
+        Prove that a log with only the required fields is saved without a distance, time or pace.
+        """
+        log_id = self.add_log()
+        self.assert_saved(
+            log_id,
+            {
+                "distance": None,
+                "metric": None,
+                "miles": None,
+                "time": None,
+                "pace": None,
+            },
+        )
+
+    def test_removing_distance_removes_pace(self) -> None:
+        """
+        Prove that a log loses its miles and pace when it's updated without a distance.
+        """
+        log_id = self.add_log(distance=5, metric="miles", time="00:40:00")
+        self.assert_saved(log_id, {"miles": 5, "pace": "00:08:00"})
+
+        body = {**self.BODY, "distance": 0, "metric": "miles", "time": "00:40:00"}
+        self.assertTrue(self.send("PUT", f"/v2/logs/{log_id}", body)["updated"])
+        self.assert_saved(log_id, {"time": "00:40:00", "miles": None, "pace": None})

@@ -731,6 +731,22 @@ class TestLogValues(TestSuite):
         log = self.send("GET", f"/v2/logs/{log_id}")["log"]
         self.assertEqual(expected, {field: log[field] for field in expected})
 
+    def test_log_with_distance_but_no_time(self) -> None:
+        """
+        Prove that a log with a distance but no time is saved without a pace.
+        """
+        log_id = self.add_log(distance=5, metric="miles")
+        self.assert_saved(
+            log_id, {"distance": 5, "miles": 5, "time": None, "pace": None}
+        )
+
+        self.send(
+            "PUT", f"/v2/logs/{log_id}", {**self.BODY, "distance": 6, "metric": "miles"}
+        )
+        self.assert_saved(
+            log_id, {"distance": 6, "miles": 6, "time": None, "pace": None}
+        )
+
     def test_all_logs_with_their_comments(self) -> None:
         """
         Prove that '/v2/logs/' returns every log that isn't deleted, by date, each with its own comments that aren't

@@ -1951,6 +1951,17 @@ class TestNewUser(TestSuite):
         self.assertEqual(200, response.status_code)
         return {user["username"] for user in response.get_json()["users"]}
 
+    def test_statistics_of_user_without_logs(self) -> None:
+        """
+        Prove that a new user, who has no logs, has statistics instead of an error.
+        """
+        for route in ("statistics", "snapshot"):
+            with self.subTest(route):
+                response = self.send(
+                    "andy", "GET", f"/v2/users/{route}/{self.username}"
+                )
+                self.assertEqual(200, response.status_code)
+
     def test_another_user_cannot_delete_a_user(self) -> None:
         """
         Prove that users can't delete each other, even if one is an admin of the other's group, and that both users stay.

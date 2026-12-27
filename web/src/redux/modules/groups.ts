@@ -214,190 +214,99 @@ const initialState: GroupState = {
   updating: {},
 };
 
-function getGroupRequestReducer(state: GroupState, action: GetGroupRequestAction): GroupState {
-  const existingGroupState = state.group[action.groupId] ?? {};
+/**
+ * Replace one group's entry in a part of the state, and keep all others as they are.
+ * @param state The state before the action.
+ * @param key The part of the state to update.
+ * @param groupId The ID of the group that the entry belongs to.
+ * @param entry The new entry. To keep fields of the previous entry, spread it into the new one.
+ * @return The state after the action.
+ */
+function replaceEntry<K extends keyof GroupState>(
+  state: GroupState,
+  key: K,
+  groupId: number,
+  entry: GroupState[K][string],
+): GroupState {
+  return { ...state, [key]: { ...state[key], [groupId]: entry } };
+}
 
-  return {
-    ...state,
-    group: {
-      ...state.group,
-      [action.groupId]: {
-        ...existingGroupState,
+export default function reducer(state = initialState, action: GroupActionTypes): GroupState {
+  switch (action.type) {
+    case GET_GROUP_REQUEST:
+      return replaceEntry(state, 'group', action.groupId, {
+        ...state.group[action.groupId],
         isFetching: true,
         lastUpdated: moment().unix(),
         serverError: null,
-      },
-    },
-  };
-}
-
-function getGroupSuccessReducer(state: GroupState, action: GetGroupSuccessAction): GroupState {
-  const existingGroupState = state.group[action.groupId] ?? {};
-
-  return {
-    ...state,
-    group: {
-      ...state.group,
-      [action.groupId]: {
-        ...existingGroupState,
+      });
+    case GET_GROUP_SUCCESS:
+      return replaceEntry(state, 'group', action.groupId, {
+        ...state.group[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: null,
         ...action.group,
-      },
-    },
-  };
-}
-
-function getGroupFailureReducer(state: GroupState, action: GetGroupFailureAction): GroupState {
-  const existingGroupState = state.group[action.groupId] ?? {};
-
-  return {
-    ...state,
-    group: {
-      ...state.group,
-      [action.groupId]: {
-        ...existingGroupState,
+      });
+    case GET_GROUP_FAILURE:
+      return replaceEntry(state, 'group', action.groupId, {
+        ...state.group[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function getGroupMembersRequestReducer(state: GroupState, action: GetGroupMembersRequestAction): GroupState {
-  const existingGroupMembersState = state.members[action.groupId] ?? {};
-
-  return {
-    ...state,
-    members: {
-      ...state.members,
-      [action.groupId]: {
-        ...existingGroupMembersState,
+      });
+    case GET_GROUP_MEMBERS_REQUEST:
+      return replaceEntry(state, 'members', action.groupId, {
+        ...state.members[action.groupId],
         isFetching: true,
         lastUpdated: moment().unix(),
         serverError: null,
-      },
-    },
-  };
-}
-
-function getGroupMembersSuccessReducer(state: GroupState, action: GetGroupMembersSuccessAction): GroupState {
-  const existingGroupMembersState = state.members[action.groupId] ?? {};
-
-  return {
-    ...state,
-    members: {
-      ...state.members,
-      [action.groupId]: {
-        ...existingGroupMembersState,
+      });
+    case GET_GROUP_MEMBERS_SUCCESS:
+      return replaceEntry(state, 'members', action.groupId, {
+        ...state.members[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: null,
         items: action.members,
-      },
-    },
-  };
-}
-
-function getGroupMembersFailureReducer(state: GroupState, action: GetGroupMembersFailureAction): GroupState {
-  const existingGroupMembersState = state.members[action.groupId] ?? {};
-
-  return {
-    ...state,
-    members: {
-      ...state.members,
-      [action.groupId]: {
-        ...existingGroupMembersState,
+      });
+    case GET_GROUP_MEMBERS_FAILURE:
+      return replaceEntry(state, 'members', action.groupId, {
+        ...state.members[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function getGroupStatsRequestReducer(state: GroupState, action: GetGroupStatsRequestAction): GroupState {
-  const existingGroupStatsState = state.stats[action.groupId] ?? {};
-
-  return {
-    ...state,
-    stats: {
-      ...state.stats,
-      [action.groupId]: {
-        ...existingGroupStatsState,
+      });
+    case GET_GROUP_STATS_REQUEST:
+      return replaceEntry(state, 'stats', action.groupId, {
+        ...state.stats[action.groupId],
         isFetching: true,
         lastUpdated: moment().unix(),
         serverError: null,
-      },
-    },
-  };
-}
-
-function getGroupStatsSuccessReducer(state: GroupState, action: GetGroupStatsSuccessAction): GroupState {
-  const existingGroupStatsState = state.stats[action.groupId] ?? {};
-
-  return {
-    ...state,
-    stats: {
-      ...state.stats,
-      [action.groupId]: {
-        ...existingGroupStatsState,
+      });
+    case GET_GROUP_STATS_SUCCESS:
+      return replaceEntry(state, 'stats', action.groupId, {
+        ...state.stats[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: null,
         ...action.stats,
-      },
-    },
-  };
-}
-
-function getGroupStatsFailureReducer(state: GroupState, action: GetGroupStatsFailureAction): GroupState {
-  const existingGroupStatsState = state.stats[action.groupId] ?? {};
-
-  return {
-    ...state,
-    stats: {
-      ...state.stats,
-      [action.groupId]: {
-        ...existingGroupStatsState,
+      });
+    case GET_GROUP_STATS_FAILURE:
+      return replaceEntry(state, 'stats', action.groupId, {
+        ...state.stats[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function getGroupLeaderboardRequestReducer(state: GroupState, action: GetGroupLeaderboardRequestAction): GroupState {
-  const existingLeaderboardStatsState = state.leaderboards[action.groupId] ?? {};
-
-  return {
-    ...state,
-    leaderboards: {
-      ...state.leaderboards,
-      [action.groupId]: {
-        ...existingLeaderboardStatsState,
-        [action.interval]: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-          serverError: null,
-        },
-      },
-    },
-  };
-}
-
-function getGroupLeaderboardSuccessReducer(state: GroupState, action: GetGroupLeaderboardSuccessAction): GroupState {
-  const existingGroupLeaderboardState = state.leaderboards[action.groupId] ?? {};
-
-  return {
-    ...state,
-    leaderboards: {
-      ...state.leaderboards,
-      [action.groupId]: {
-        ...existingGroupLeaderboardState,
+      });
+    case GET_GROUP_LEADERBOARD_REQUEST:
+      return replaceEntry(state, 'leaderboards', action.groupId, {
+        ...state.leaderboards[action.groupId],
+        [action.interval]: { isFetching: true, lastUpdated: moment().unix(), serverError: null },
+      });
+    case GET_GROUP_LEADERBOARD_SUCCESS:
+      return replaceEntry(state, 'leaderboards', action.groupId, {
+        ...state.leaderboards[action.groupId],
         [action.interval]: {
           isFetching: false,
           lastUpdated: moment().unix(),
@@ -405,237 +314,85 @@ function getGroupLeaderboardSuccessReducer(state: GroupState, action: GetGroupLe
           serverWarning: action.serverWarning,
           items: action.leaderboardItems,
         },
-      },
-    },
-  };
-}
-
-function getGroupLeaderboardFailureReducer(state: GroupState, action: GetGroupLeaderboardFailureAction): GroupState {
-  const existingGroupLeaderboardState = state.leaderboards[action.groupId] ?? {};
-
-  return {
-    ...state,
-    leaderboards: {
-      ...state.leaderboards,
-      [action.groupId]: {
-        ...existingGroupLeaderboardState,
-        [action.interval]: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function getGroupTeamRequestReducer(state: GroupState, action: GetGroupTeamRequestAction): GroupState {
-  const existingGroupTeamState = state.team[action.groupId] ?? {};
-
-  return {
-    ...state,
-    team: {
-      ...state.team,
-      [action.groupId]: {
-        ...existingGroupTeamState,
+      });
+    case GET_GROUP_LEADERBOARD_FAILURE:
+      return replaceEntry(state, 'leaderboards', action.groupId, {
+        ...state.leaderboards[action.groupId],
+        [action.interval]: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
+    case GET_GROUP_TEAM_REQUEST:
+      return replaceEntry(state, 'team', action.groupId, {
+        ...state.team[action.groupId],
         isFetching: true,
         lastUpdated: moment().unix(),
         serverError: null,
-      },
-    },
-  };
-}
-
-function getGroupTeamSuccessReducer(state: GroupState, action: GetGroupTeamSuccessAction): GroupState {
-  const existingGroupTeamState = state.team[action.groupId] ?? {};
-
-  return {
-    ...state,
-    team: {
-      ...state.team,
-      [action.groupId]: {
-        ...existingGroupTeamState,
+      });
+    case GET_GROUP_TEAM_SUCCESS:
+      return replaceEntry(state, 'team', action.groupId, {
+        ...state.team[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: null,
         ...action.team,
-      },
-    },
-  };
-}
-
-function getGroupTeamFailureReducer(state: GroupState, action: GetGroupTeamFailureAction): GroupState {
-  const existingGroupTeamState = state.team[action.groupId] ?? {};
-
-  return {
-    ...state,
-    team: {
-      ...state.team,
-      [action.groupId]: {
-        ...existingGroupTeamState,
+      });
+    case GET_GROUP_TEAM_FAILURE:
+      return replaceEntry(state, 'team', action.groupId, {
+        ...state.team[action.groupId],
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function postGroupPictureRequestReducer(state: GroupState, action: PostGroupPictureRequestAction): GroupState {
-  return {
-    ...state,
-    uploadingGroupPicture: {
-      ...state.uploadingGroupPicture,
-      [action.groupId]: {
+      });
+    case POST_GROUP_PICTURE_REQUEST:
+      return replaceEntry(state, 'uploadingGroupPicture', action.groupId, {
         isFetching: true,
         lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-function postGroupPictureProgressReducer(state: GroupState, action: PostGroupPictureProgressAction): GroupState {
-  return {
-    ...state,
-    uploadingGroupPicture: {
-      ...state.uploadingGroupPicture,
-      [action.groupId]: {
+      });
+    case POST_GROUP_PICTURE_PROGRESS:
+      return replaceEntry(state, 'uploadingGroupPicture', action.groupId, {
         isFetching: true,
         lastUpdated: moment().unix(),
         uploadedSize: action.uploadedSize,
         totalSize: action.totalSize,
-      },
-    },
-  };
-}
-
-function postGroupPictureSuccessReducer(state: GroupState, action: PostGroupPictureSuccessAction): GroupState {
-  return {
-    ...state,
-    uploadingGroupPicture: {
-      ...state.uploadingGroupPicture,
-      [action.groupId]: {
+      });
+    case POST_GROUP_PICTURE_SUCCESS:
+      return replaceEntry(state, 'uploadingGroupPicture', action.groupId, {
         isFetching: false,
         lastUpdated: moment().unix(),
         uploaded: true,
-      },
-    },
-  };
-}
-
-function postGroupPictureFailureReducer(state: GroupState, action: PostGroupPictureFailureAction): GroupState {
-  return {
-    ...state,
-    uploadingGroupPicture: {
-      ...state.uploadingGroupPicture,
-      [action.groupId]: {
+      });
+    case POST_GROUP_PICTURE_FAILURE:
+      return replaceEntry(state, 'uploadingGroupPicture', action.groupId, {
         isFetching: false,
         lastUpdated: moment().unix(),
         uploaded: false,
         serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function putGroupRequestReducer(state: GroupState, action: PutGroupRequestAction): GroupState {
-  return {
-    ...state,
-    updating: {
-      ...state.updating,
-      [action.groupId]: {
+      });
+    case PUT_GROUP_REQUEST:
+      return replaceEntry(state, 'updating', action.groupId, {
         isFetching: true,
         lastUpdated: moment().unix(),
         serverError: null,
-      },
-    },
-  };
-}
-
-function putGroupSuccessReducer(state: GroupState, action: PutGroupSuccessAction): GroupState {
-  return {
-    ...state,
-    updating: {
-      ...state.updating,
-      [action.groupId]: {
+      });
+    case PUT_GROUP_SUCCESS: {
+      const updated = replaceEntry(state, 'updating', action.groupId, {
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: null,
         updated: true,
-      },
-    },
-    group: {
-      ...state.group,
-      [action.groupId]: {
+      });
+      return replaceEntry(updated, 'group', action.groupId, {
         isFetching: false,
         lastUpdated: moment().unix(),
         ...action.group,
-      },
-    },
-  };
-}
-
-function putGroupFailureReducer(state: GroupState, action: PutGroupFailureAction): GroupState {
-  return {
-    ...state,
-    updating: {
-      ...state.updating,
-      [action.groupId]: {
+      });
+    }
+    case PUT_GROUP_FAILURE:
+      return replaceEntry(state, 'updating', action.groupId, {
         isFetching: false,
         lastUpdated: moment().unix(),
         serverError: action.serverError,
         updated: false,
-      },
-    },
-  };
-}
-
-export default function reducer(state = initialState, action: GroupActionTypes): GroupState {
-  switch (action.type) {
-    case GET_GROUP_REQUEST:
-      return getGroupRequestReducer(state, action);
-    case GET_GROUP_SUCCESS:
-      return getGroupSuccessReducer(state, action);
-    case GET_GROUP_FAILURE:
-      return getGroupFailureReducer(state, action);
-    case GET_GROUP_MEMBERS_REQUEST:
-      return getGroupMembersRequestReducer(state, action);
-    case GET_GROUP_MEMBERS_SUCCESS:
-      return getGroupMembersSuccessReducer(state, action);
-    case GET_GROUP_MEMBERS_FAILURE:
-      return getGroupMembersFailureReducer(state, action);
-    case GET_GROUP_STATS_REQUEST:
-      return getGroupStatsRequestReducer(state, action);
-    case GET_GROUP_STATS_SUCCESS:
-      return getGroupStatsSuccessReducer(state, action);
-    case GET_GROUP_STATS_FAILURE:
-      return getGroupStatsFailureReducer(state, action);
-    case GET_GROUP_LEADERBOARD_REQUEST:
-      return getGroupLeaderboardRequestReducer(state, action);
-    case GET_GROUP_LEADERBOARD_SUCCESS:
-      return getGroupLeaderboardSuccessReducer(state, action);
-    case GET_GROUP_LEADERBOARD_FAILURE:
-      return getGroupLeaderboardFailureReducer(state, action);
-    case GET_GROUP_TEAM_REQUEST:
-      return getGroupTeamRequestReducer(state, action);
-    case GET_GROUP_TEAM_SUCCESS:
-      return getGroupTeamSuccessReducer(state, action);
-    case GET_GROUP_TEAM_FAILURE:
-      return getGroupTeamFailureReducer(state, action);
-    case POST_GROUP_PICTURE_REQUEST:
-      return postGroupPictureRequestReducer(state, action);
-    case POST_GROUP_PICTURE_PROGRESS:
-      return postGroupPictureProgressReducer(state, action);
-    case POST_GROUP_PICTURE_SUCCESS:
-      return postGroupPictureSuccessReducer(state, action);
-    case POST_GROUP_PICTURE_FAILURE:
-      return postGroupPictureFailureReducer(state, action);
-    case PUT_GROUP_REQUEST:
-      return putGroupRequestReducer(state, action);
-    case PUT_GROUP_SUCCESS:
-      return putGroupSuccessReducer(state, action);
-    case PUT_GROUP_FAILURE:
-      return putGroupFailureReducer(state, action);
+      });
     default:
       return state;
   }

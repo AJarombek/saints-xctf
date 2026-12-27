@@ -30,6 +30,16 @@ from model.Log import Log
 from model.User import User
 
 
+def group_7_week() -> dict:
+    """
+    Group 7's weekly statistics in the test database.  Its week starts on Sunday, and two of its logs are from
+    yesterday, so on a Sunday they belong to last week.
+    """
+    if date.today().weekday() == 6:
+        return {"miles_past_week": 5, "run_miles_past_week": 1, "feel_past_week": 9.0}
+    return {"miles_past_week": 7, "run_miles_past_week": 2, "feel_past_week": 8.1429}
+
+
 class TestGroupRoute(TestSuite):
     def test_group_get_route_redirect(self) -> None:
         """
@@ -952,14 +962,17 @@ class TestGroupRoute(TestSuite):
         self.assertIsNotNone(response_json.get("stats"))
 
         statistics = response_json.get("stats")
+        week = group_7_week()
         self.assertEqual(25, statistics.get("miles_all_time"))
-        self.assertEqual(7, statistics.get("miles_past_week"))
+        self.assertEqual(week["miles_past_week"], statistics.get("miles_past_week"))
 
         self.assertEqual(3, statistics.get("run_miles_all_time"))
-        self.assertEqual(2, statistics.get("run_miles_past_week"))
+        self.assertEqual(
+            week["run_miles_past_week"], statistics.get("run_miles_past_week")
+        )
 
         self.assertEqual(8.7931, statistics.get("feel_all_time"))
-        self.assertEqual(8.1429, statistics.get("feel_past_week"))
+        self.assertEqual(week["feel_past_week"], statistics.get("feel_past_week"))
 
     def test_group_statistics_by_id_get_route_forbidden(self) -> None:
         """
@@ -1250,9 +1263,10 @@ class TestGroupRoute(TestSuite):
         self.assertEqual(3, statistics["run_miles_all_time"])
         self.assertEqual(8.7931, statistics["feel_all_time"])
 
-        self.assertEqual(7, statistics["miles_past_week"])
-        self.assertEqual(2, statistics["run_miles_past_week"])
-        self.assertEqual(8.1429, statistics["feel_past_week"])
+        week = group_7_week()
+        self.assertEqual(week["miles_past_week"], statistics["miles_past_week"])
+        self.assertEqual(week["run_miles_past_week"], statistics["run_miles_past_week"])
+        self.assertEqual(week["feel_past_week"], statistics["feel_past_week"])
 
     def test_group_snapshot_by_group_name_get_route_forbidden(self) -> None:
         """

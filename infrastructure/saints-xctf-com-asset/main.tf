@@ -248,6 +248,14 @@ resource "aws_s3_bucket_object" "lisa-g-jpg" {
   content_type = "image/jpeg"
 }
 
+resource "aws_s3_bucket_object" "mens-background-jpg" {
+  bucket       = aws_s3_bucket.asset-saintsxctf.id
+  key          = "mens-background.jpg"
+  source       = "asset/mens-background.jpg"
+  etag         = filemd5("${path.cwd}/asset/mens-background.jpg")
+  content_type = "image/jpeg"
+}
+
 resource "aws_s3_bucket_object" "saintsxctf-png" {
   bucket       = aws_s3_bucket.asset-saintsxctf.id
   key          = "saintsxctf.png"
@@ -277,5 +285,13 @@ resource "aws_s3_bucket_object" "trevor-b-jpg" {
   key          = "trevor-b.jpg"
   source       = "asset/trevor-b.jpg"
   etag         = filemd5("${path.cwd}/asset/trevor-b.jpg")
+  content_type = "image/jpeg"
+}
+
+resource "aws_s3_bucket_object" "womens-background-jpg" {
+  bucket       = aws_s3_bucket.asset-saintsxctf.id
+  key          = "womens-background.jpg"
+  source       = "asset/womens-background.jpg"
+  etag         = filemd5("${path.cwd}/asset/womens-background.jpg")
   content_type = "image/jpeg"
 }

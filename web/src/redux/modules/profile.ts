@@ -8,7 +8,7 @@ import { api } from '../../datasources/apiRequest';
 import { fn } from '../../datasources/fnRequest';
 import moment from 'moment';
 import type { Dispatch } from 'redux';
-import type { Flair, ProfileState, TeamGroupMapping, TeamMembership, User, Stats } from '../types';
+import type { Flair, ProfileState, TeamGroupMapping, TeamMembership, User, UserDetails, Stats } from '../types';
 import type { AppThunk } from '../store';
 import type { AxiosProgressEvent } from 'axios';
 import type { ApiError } from '../../datasources/apiRequest';
@@ -203,290 +203,84 @@ const initialState: ProfileState = {
   users: {},
 };
 
-function getUserRequestReducer(state: ProfileState, action: GetUserRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        user: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
+/**
+ * Replace some of the details of one user, and keep the user's other details and all other users as they are.
+ * @param state The state before the action.
+ * @param username The username of the user to update.
+ * @param changes The details to replace.
+ * @return The state after the action.
+ */
+function updateUser(state: ProfileState, username: string, changes: UserDetails): ProfileState {
+  return { ...state, users: { ...state.users, [username]: { ...state.users[username], ...changes } } };
 }
 
-function getUserSuccessReducer(state: ProfileState, action: GetUserSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        user: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          ...action.user,
-        },
-      },
-    },
-  };
-}
-
-function getUserFailureReducer(state: ProfileState, action: GetUserFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        user: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function putUserRequestReducer(state: ProfileState, action: PutUserRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        updating: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function putUserSuccessReducer(state: ProfileState, action: PutUserSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        updating: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          updated: true,
-        },
-        user: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          ...action.user,
-        },
-      },
-    },
-  };
-}
-
-function putUserFailureReducer(state: ProfileState, action: PutUserFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        updating: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function setUserReducer(state: ProfileState, action: SetUserAction): ProfileState {
-  const user = state.users[action.user.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.user.username]: {
-        ...user,
-        user: {
-          ...action.user,
-          isFetching: false,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function getUserFlairRequestReducer(state: ProfileState, action: GetUserFlairRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        flair: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function getUserFlairSuccessReducer(state: ProfileState, action: GetUserFlairSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        flair: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          items: action.flair,
-        },
-      },
-    },
-  };
-}
-
-function getUserFlairFailureReducer(state: ProfileState, action: GetUserFlairFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        flair: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function getUserStatsRequestReducer(state: ProfileState, action: GetUserStatsRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        stats: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function getUserStatsSuccessReducer(state: ProfileState, action: GetUserStatsSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        stats: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          ...action.stats,
-        },
-      },
-    },
-  };
-}
-
-function getUserStatsFailureReducer(state: ProfileState, action: GetUserStatsFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        stats: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function postProfilePictureRequestReducer(state: ProfileState, action: PostProfilePictureRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
+export default function reducer(state = initialState, action: ProfileActionTypes): ProfileState {
+  switch (action.type) {
+    case GET_USER_REQUEST:
+      return updateUser(state, action.username, { user: { isFetching: true, lastUpdated: moment().unix() } });
+    case GET_USER_SUCCESS:
+      return updateUser(state, action.username, {
+        user: { isFetching: false, lastUpdated: moment().unix(), ...action.user },
+      });
+    case GET_USER_FAILURE:
+      return updateUser(state, action.username, {
+        user: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
+    case PUT_USER_REQUEST:
+      return updateUser(state, action.username, { updating: { isFetching: true, lastUpdated: moment().unix() } });
+    case PUT_USER_SUCCESS:
+      return updateUser(state, action.username, {
+        updating: { isFetching: false, lastUpdated: moment().unix(), updated: true },
+        user: { isFetching: false, lastUpdated: moment().unix(), ...action.user },
+      });
+    case PUT_USER_FAILURE:
+      return updateUser(state, action.username, {
+        updating: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
+    case SET_USER:
+      return updateUser(state, action.user.username, {
+        user: { ...action.user, isFetching: false, lastUpdated: moment().unix() },
+      });
+    case GET_USER_FLAIR_REQUEST:
+      return updateUser(state, action.username, { flair: { isFetching: true, lastUpdated: moment().unix() } });
+    case GET_USER_FLAIR_SUCCESS:
+      return updateUser(state, action.username, {
+        flair: { isFetching: false, lastUpdated: moment().unix(), items: action.flair },
+      });
+    case GET_USER_FLAIR_FAILURE:
+      return updateUser(state, action.username, {
+        flair: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
+    case GET_USER_STATS_REQUEST:
+      return updateUser(state, action.username, { stats: { isFetching: true, lastUpdated: moment().unix() } });
+    case GET_USER_STATS_SUCCESS:
+      return updateUser(state, action.username, {
+        stats: { isFetching: false, lastUpdated: moment().unix(), ...action.stats },
+      });
+    case GET_USER_STATS_FAILURE:
+      return updateUser(state, action.username, {
+        stats: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
+    case POST_PROFILE_PICTURE_REQUEST:
+      return updateUser(state, action.username, {
         uploadingProfilePicture: {
           isFetching: true,
           lastUpdated: moment().unix(),
           uploadedSize: 0,
           totalSize: action.totalSize,
         },
-      },
-    },
-  };
-}
-
-function postProfilePictureProgressReducer(
-  state: ProfileState,
-  action: PostProfilePictureProgressAction,
-): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
+      });
+    case POST_PROFILE_PICTURE_PROGRESS:
+      return updateUser(state, action.username, {
         uploadingProfilePicture: {
           isFetching: true,
           lastUpdated: moment().unix(),
           uploadedSize: action.uploadedSize,
           totalSize: action.totalSize,
         },
-      },
-    },
-  };
-}
-
-function postProfilePictureSuccessReducer(state: ProfileState, action: PostProfilePictureSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
+      });
+    case POST_PROFILE_PICTURE_SUCCESS:
+      return updateUser(state, action.username, {
         uploadingProfilePicture: {
           isFetching: false,
           lastUpdated: moment().unix(),
@@ -494,185 +288,43 @@ function postProfilePictureSuccessReducer(state: ProfileState, action: PostProfi
           uploadedSize: action.totalSize,
           totalSize: action.totalSize,
         },
-      },
-    },
-  };
-}
-
-function postProfilePictureFailureReducer(state: ProfileState, action: PostProfilePictureFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
+      });
+    case POST_PROFILE_PICTURE_FAILURE:
+      return updateUser(state, action.username, {
         uploadingProfilePicture: {
           isFetching: false,
           lastUpdated: moment().unix(),
           uploaded: false,
           serverError: action.serverError,
         },
-      },
-    },
-  };
-}
-
-function getUserMembershipsRequestReducer(state: ProfileState, action: GetUserMembershipsRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        memberships: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function getUserMembershipsSuccessReducer(state: ProfileState, action: GetUserMembershipsSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        memberships: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          teams: action.memberships,
-        },
-      },
-    },
-  };
-}
-
-function getUserMembershipsFailureReducer(state: ProfileState, action: GetUserMembershipsFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        memberships: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function putUserMembershipsRequestReducer(state: ProfileState, action: PutUserMembershipsRequestAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        updateMemberships: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function putUserMembershipsSuccessReducer(state: ProfileState, action: PutUserMembershipsSuccessAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
-        updateMemberships: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          updated: true,
-        },
-      },
-    },
-  };
-}
-
-function putUserMembershipsFailureReducer(state: ProfileState, action: PutUserMembershipsFailureAction): ProfileState {
-  const user = state.users[action.username] ?? {};
-  return {
-    ...state,
-    users: {
-      ...state.users,
-      [action.username]: {
-        ...user,
+      });
+    case GET_USER_MEMBERSHIPS_REQUEST:
+      return updateUser(state, action.username, { memberships: { isFetching: true, lastUpdated: moment().unix() } });
+    case GET_USER_MEMBERSHIPS_SUCCESS:
+      return updateUser(state, action.username, {
+        memberships: { isFetching: false, lastUpdated: moment().unix(), teams: action.memberships },
+      });
+    case GET_USER_MEMBERSHIPS_FAILURE:
+      return updateUser(state, action.username, {
+        memberships: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
+    case PUT_USER_MEMBERSHIPS_REQUEST:
+      return updateUser(state, action.username, {
+        updateMemberships: { isFetching: true, lastUpdated: moment().unix() },
+      });
+    case PUT_USER_MEMBERSHIPS_SUCCESS:
+      return updateUser(state, action.username, {
+        updateMemberships: { isFetching: false, lastUpdated: moment().unix(), updated: true },
+      });
+    case PUT_USER_MEMBERSHIPS_FAILURE:
+      return updateUser(state, action.username, {
         updateMemberships: {
           isFetching: false,
           lastUpdated: moment().unix(),
           updated: false,
           serverError: action.serverError,
         },
-      },
-    },
-  };
-}
-
-export default function reducer(state = initialState, action: ProfileActionTypes): ProfileState {
-  switch (action.type) {
-    case GET_USER_REQUEST:
-      return getUserRequestReducer(state, action);
-    case GET_USER_SUCCESS:
-      return getUserSuccessReducer(state, action);
-    case GET_USER_FAILURE:
-      return getUserFailureReducer(state, action);
-    case PUT_USER_REQUEST:
-      return putUserRequestReducer(state, action);
-    case PUT_USER_SUCCESS:
-      return putUserSuccessReducer(state, action);
-    case PUT_USER_FAILURE:
-      return putUserFailureReducer(state, action);
-    case SET_USER:
-      return setUserReducer(state, action);
-    case GET_USER_FLAIR_REQUEST:
-      return getUserFlairRequestReducer(state, action);
-    case GET_USER_FLAIR_SUCCESS:
-      return getUserFlairSuccessReducer(state, action);
-    case GET_USER_FLAIR_FAILURE:
-      return getUserFlairFailureReducer(state, action);
-    case GET_USER_STATS_REQUEST:
-      return getUserStatsRequestReducer(state, action);
-    case GET_USER_STATS_SUCCESS:
-      return getUserStatsSuccessReducer(state, action);
-    case GET_USER_STATS_FAILURE:
-      return getUserStatsFailureReducer(state, action);
-    case POST_PROFILE_PICTURE_REQUEST:
-      return postProfilePictureRequestReducer(state, action);
-    case POST_PROFILE_PICTURE_PROGRESS:
-      return postProfilePictureProgressReducer(state, action);
-    case POST_PROFILE_PICTURE_SUCCESS:
-      return postProfilePictureSuccessReducer(state, action);
-    case POST_PROFILE_PICTURE_FAILURE:
-      return postProfilePictureFailureReducer(state, action);
-    case GET_USER_MEMBERSHIPS_REQUEST:
-      return getUserMembershipsRequestReducer(state, action);
-    case GET_USER_MEMBERSHIPS_SUCCESS:
-      return getUserMembershipsSuccessReducer(state, action);
-    case GET_USER_MEMBERSHIPS_FAILURE:
-      return getUserMembershipsFailureReducer(state, action);
-    case PUT_USER_MEMBERSHIPS_REQUEST:
-      return putUserMembershipsRequestReducer(state, action);
-    case PUT_USER_MEMBERSHIPS_SUCCESS:
-      return putUserMembershipsSuccessReducer(state, action);
-    case PUT_USER_MEMBERSHIPS_FAILURE:
-      return putUserMembershipsFailureReducer(state, action);
+      });
     default:
       return state;
   }

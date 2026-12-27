@@ -37,23 +37,50 @@ class LogDao:
         return Log.query.filter_by(log_id=log_id).filter(Log.deleted.is_(False)).first()
 
     @staticmethod
+    def _user_statistic(
+        aggregate: str,
+        username: str,
+        interval: str = None,
+        week_start: WeekStart = "monday",
+        exercise_type: str = None,
+    ) -> Optional[RowMapping]:
+        """
+        Aggregate the exercise logs of a user.
+        :param aggregate: SQL of the selected aggregate.  Must be a constant from this file, never a request value.
+        :param username: Unique identifier for a user
+        :param interval: Time interval of the logs to count, or None for all time
+        :param week_start: An option for which day is used as the start of the week.
+        :param exercise_type: Type of exercise to filter the logs by, or None for all types
+        :return: The aggregate of the logs
+        """
+        query = f"""
+            SELECT {aggregate}
+            FROM logs
+            WHERE username=:username
+            AND deleted IS FALSE
+        """
+        params = {"username": username}
+
+        if exercise_type is not None:
+            query += " AND type=:exercise_type"
+            params["exercise_type"] = exercise_type
+
+        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
+        if date is not None:
+            query += " AND date >= :date"
+            params["date"] = date
+
+        # pylint: disable=no-member
+        return db.session.execute(text(query), params).mappings().first()
+
+    @staticmethod
     def get_user_miles(username: str) -> Optional[RowMapping]:
         """
         Get the total exercise miles for a user
         :param username: Unique identifier for a user
         :return: The total number of miles exercised
         """
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT SUM(miles) AS total 
-            FROM logs 
-            WHERE username=:username
-            AND deleted IS FALSE
-            """),
-            {"username": username},
-        )
-        return result.mappings().first()
+        return LogDao._user_statistic("SUM(miles) AS total", username)
 
     @staticmethod
     def get_user_miles_interval(
@@ -68,32 +95,9 @@ class LogDao:
         Both 'monday' and 'sunday' are valid options.
         :return: The total number of miles exercised
         """
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-
-        if date is None:
-            # pylint: disable=no-member
-            result: CursorResult = db.session.execute(
-                text("""
-                SELECT SUM(miles) AS total 
-                FROM logs 
-                WHERE username=:username
-                AND deleted IS FALSE
-                """),
-                {"username": username},
-            )
-        else:
-            result: CursorResult = db.session.execute(  # pylint: disable=no-member
-                text("""
-                SELECT SUM(miles) AS total 
-                FROM logs 
-                WHERE username=:username 
-                AND date >= :date
-                AND deleted IS FALSE
-                """),
-                {"username": username, "date": date},
-            )
-
-        return result.mappings().first()
+        return LogDao._user_statistic(
+            "SUM(miles) AS total", username, interval, week_start
+        )
 
     @staticmethod
     def get_user_miles_interval_by_type(
@@ -113,34 +117,9 @@ class LogDao:
         Both 'monday' and 'sunday' are valid options.
         :return: The total number of miles for the given exercise type
         """
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-
-        if date is None:
-            # pylint: disable=no-member
-            result: CursorResult = db.session.execute(
-                text("""
-                SELECT SUM(miles) AS total 
-                FROM logs 
-                WHERE username=:username
-                AND type=:exercise_type
-                AND deleted IS FALSE
-                """),
-                {"username": username, "exercise_type": exercise_type},
-            )
-        else:
-            result: CursorResult = db.session.execute(  # pylint: disable=no-member
-                text("""
-                SELECT SUM(miles) AS total 
-                FROM logs 
-                WHERE username=:username 
-                AND type=:exercise_type
-                AND date >= :date
-                AND deleted IS FALSE
-                """),
-                {"username": username, "date": date, "exercise_type": exercise_type},
-            )
-
-        return result.mappings().first()
+        return LogDao._user_statistic(
+            "SUM(miles) AS total", username, interval, week_start, exercise_type
+        )
 
     @staticmethod
     def get_user_avg_feel(username: str) -> Optional[RowMapping]:
@@ -149,17 +128,7 @@ class LogDao:
         :param username: Unique identifier for a user
         :return: The average feel
         """
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT AVG(feel) AS average 
-            FROM logs 
-            WHERE username=:username
-            AND deleted IS FALSE
-            """),
-            {"username": username},
-        )
-        return result.mappings().first()
+        return LogDao._user_statistic("AVG(feel) AS average", username)
 
     @staticmethod
     def get_user_avg_feel_interval(
@@ -173,32 +142,49 @@ class LogDao:
         Both 'monday' and 'sunday' are valid options.
         :return: The average feel during the interval
         """
+        return LogDao._user_statistic(
+            "AVG(feel) AS average", username, interval, week_start
+        )
+
+    @staticmethod
+    def _group_statistic(
+        aggregate: str,
+        group_name: str,
+        interval: str = None,
+        week_start: WeekStart = "monday",
+        exercise_type: str = None,
+    ) -> Optional[RowMapping]:
+        """
+        Aggregate the exercise logs of the accepted members of a group.
+        :param aggregate: SQL of the selected aggregate.  Must be a constant from this file, never a request value.
+        :param group_name: Name which uniquely identifies a group
+        :param interval: Time interval of the logs to count, or None for all time
+        :param week_start: An option for which day is used as the start of the week.
+        :param exercise_type: Type of exercise to filter the logs by, or None for all types
+        :return: The aggregate of the logs
+        """
+        query = f"""
+            SELECT {aggregate}
+            FROM logs
+            INNER JOIN groupmembers ON logs.username = groupmembers.username
+            WHERE group_name=:group_name
+            AND status='accepted'
+            AND logs.deleted IS FALSE
+            AND groupmembers.deleted IS FALSE
+        """
+        params = {"group_name": group_name}
+
+        if exercise_type is not None:
+            query += " AND type=:exercise_type"
+            params["exercise_type"] = exercise_type
+
         date = dates.get_start_date_interval(interval=interval, week_start=week_start)
+        if date is not None:
+            query += " AND date >= :date"
+            params["date"] = date
 
-        if date is None:
-            # pylint: disable=no-member
-            result: CursorResult = db.session.execute(
-                text("""
-                SELECT AVG(feel) AS average 
-                FROM logs 
-                WHERE username=:username
-                AND deleted IS FALSE
-                """),
-                {"username": username},
-            )
-        else:
-            result: CursorResult = db.session.execute(  # pylint: disable=no-member
-                text("""
-                SELECT AVG(feel) AS average 
-                FROM logs 
-                WHERE username=:username
-                AND date >= :date
-                AND deleted IS FALSE
-                """),
-                {"username": username, "date": date},
-            )
-
-        return result.mappings().first()
+        # pylint: disable=no-member
+        return db.session.execute(text(query), params).mappings().first()
 
     @staticmethod
     def get_group_miles(group_name: str) -> Optional[RowMapping]:
@@ -207,20 +193,7 @@ class LogDao:
         :param group_name: Unique name for a group.
         :return: The total number of miles exercised.
         """
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT SUM(miles) AS total 
-            FROM logs 
-            INNER JOIN groupmembers ON logs.username = groupmembers.username 
-            WHERE group_name=:group_name 
-            AND status='accepted'
-            AND logs.deleted IS FALSE
-            AND groupmembers.deleted IS FALSE
-            """),
-            {"group_name": group_name},
-        )
-        return result.mappings().first()
+        return LogDao._group_statistic("SUM(miles) AS total", group_name)
 
     @staticmethod
     def get_group_miles_interval(
@@ -235,39 +208,9 @@ class LogDao:
         Both 'monday' and 'sunday' are valid options.
         :return: The total number of miles exercised
         """
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-
-        if date is None:
-            # pylint: disable=no-member
-            result: CursorResult = db.session.execute(
-                text("""
-                SELECT SUM(miles) AS total 
-                FROM logs 
-                INNER JOIN groupmembers ON logs.username = groupmembers.username 
-                WHERE group_name=:group_name
-                AND status='accepted'
-                AND logs.deleted IS FALSE
-                AND groupmembers.deleted IS FALSE
-                """),
-                {"group_name": group_name},
-            )
-            return result.mappings().first()
-
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT SUM(miles) AS total 
-            FROM logs 
-            INNER JOIN groupmembers ON logs.username = groupmembers.username 
-            WHERE group_name=:group_name 
-            AND date >= :date 
-            AND status='accepted'
-            AND logs.deleted IS FALSE
-            AND groupmembers.deleted IS FALSE
-            """),
-            {"group_name": group_name, "date": date},
+        return LogDao._group_statistic(
+            "SUM(miles) AS total", group_name, interval, week_start
         )
-        return result.mappings().first()
 
     @staticmethod
     def get_group_miles_interval_by_type(
@@ -287,45 +230,9 @@ class LogDao:
         Both 'monday' and 'sunday' are valid options.
         :return: The total number of miles for the given exercise type
         """
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-
-        if date is None:
-            # pylint: disable=no-member
-            result: CursorResult = db.session.execute(
-                text("""
-                SELECT SUM(miles) AS total 
-                FROM logs 
-                INNER JOIN groupmembers ON logs.username = groupmembers.username 
-                WHERE group_name=:group_name 
-                AND type=:exercise_type
-                AND status='accepted'
-                AND logs.deleted IS FALSE
-                AND groupmembers.deleted IS FALSE
-                """),
-                {"group_name": group_name, "exercise_type": exercise_type},
-            )
-            return result.mappings().first()
-
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT SUM(miles) AS total 
-            FROM logs 
-            INNER JOIN groupmembers ON logs.username = groupmembers.username 
-            WHERE group_name=:group_name 
-            AND type=:exercise_type
-            AND date >= :date 
-            AND status='accepted'
-            AND logs.deleted IS FALSE
-            AND groupmembers.deleted IS FALSE
-            """),
-            {
-                "group_name": group_name,
-                "exercise_type": exercise_type,
-                "date": date,
-            },
+        return LogDao._group_statistic(
+            "SUM(miles) AS total", group_name, interval, week_start, exercise_type
         )
-        return result.mappings().first()
 
     @staticmethod
     def get_group_avg_feel(group_name: str) -> Optional[RowMapping]:
@@ -334,20 +241,7 @@ class LogDao:
         :param group_name: A name which uniquely identifies a group.
         :return: The average feel.
         """
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT AVG(feel) AS average 
-            FROM logs 
-            INNER JOIN groupmembers ON logs.username = groupmembers.username 
-            WHERE group_name=:group_name 
-            AND status='accepted'
-            AND logs.deleted IS FALSE
-            AND groupmembers.deleted IS FALSE
-            """),
-            {"group_name": group_name},
-        )
-        return result.mappings().first()
+        return LogDao._group_statistic("AVG(feel) AS average", group_name)
 
     @staticmethod
     def get_group_avg_feel_interval(
@@ -361,39 +255,9 @@ class LogDao:
         Both 'monday' and 'sunday' are valid options.
         :return: The average feel during the interval
         """
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-
-        if date is None:
-            # pylint: disable=no-member
-            result: CursorResult = db.session.execute(
-                text("""
-                SELECT AVG(feel) AS average 
-                FROM logs 
-                INNER JOIN groupmembers ON logs.username = groupmembers.username 
-                WHERE group_name=:group_name 
-                AND status='accepted'
-                AND logs.deleted IS FALSE
-                AND groupmembers.deleted IS FALSE
-                """),
-                {"group_name": group_name},
-            )
-            return result.mappings().first()
-
-        # pylint: disable=no-member
-        result: CursorResult = db.session.execute(
-            text("""
-            SELECT AVG(feel) AS average 
-            FROM logs 
-            INNER JOIN groupmembers ON logs.username = groupmembers.username 
-            WHERE group_name=:group_name 
-            AND date >= :date
-            AND status='accepted'
-            AND logs.deleted IS FALSE
-            AND groupmembers.deleted IS FALSE
-            """),
-            {"group_name": group_name, "date": date},
+        return LogDao._group_statistic(
+            "AVG(feel) AS average", group_name, interval, week_start
         )
-        return result.mappings().first()
 
     @staticmethod
     def get_log_feed(limit: int, offset: int, username: str) -> CursorResult:

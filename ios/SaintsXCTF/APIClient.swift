@@ -296,6 +296,18 @@ class APIClient {
         }
     }
 
+    /**
+     The object of an API response under `key`, or nil if the response can't be parsed.  A response without the key
+     gives an object with no values, as ObjectMapper maps an empty JSON object.
+     */
+    private static func mapped<T: BaseMappable>(_ json: String?, key: String) -> T? {
+        guard let body = try? JSONSerialization.jsonObject(with: Data((json ?? "").utf8)) as? [String: Any] else {
+            os_log("API Response JSON Parse Failed: %@", log: APIClient.logTag, type: .error, key)
+            return nil
+        }
+        return Mapper<T>().map(JSONObject: body[key] ?? [String: Any]())
+    }
+
     // MARK: - POST Requests
 
     /**
@@ -354,40 +366,9 @@ class APIClient {
         let logJSON = Mapper().toJSONString(log, prettyPrint: false)
 
         APIRequest.post(withURL: url, andJson: logJSON ?? "") {
-            (json) -> Void in
-
-            let jsonResponse = json ?? ""
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
-                    as? [String: Any]
-                {
-                    let logJsonDict = jsonDict["log"] ?? [:]
-
-                    let logJson = try JSONSerialization.data(withJSONObject: logJsonDict, options: [])
-                    let logJsonString = String(data: logJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let log: Log = Mapper<Log>().map(JSONString: logJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, log.toJSONString()!)
-
-                        OperationQueue.main.addOperation {
-                            completion(log)
-                        }
-                    } else {
-                        os_log("Log Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        OperationQueue.main.addOperation {
-                            completion(nil)
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+            json in
+            let saved: Log? = mapped(json, key: "log")
+            OperationQueue.main.addOperation { completion(saved) }
         }
     }
 
@@ -412,40 +393,9 @@ class APIClient {
         let commentJSON = Mapper().toJSONString(comment, prettyPrint: false)
 
         APIRequest.post(withURL: url, andJson: commentJSON ?? "") {
-            (json) -> Void in
-
-            let jsonResponse = json ?? ""
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
-                    as? [String: Any]
-                {
-                    let commentJsonDict = jsonDict["comment"] ?? [:]
-
-                    let commentJson = try JSONSerialization.data(withJSONObject: commentJsonDict, options: [])
-                    let commentJsonString = String(data: commentJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let comment: Comment = Mapper<Comment>().map(JSONString: commentJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, comment.toJSONString()!)
-
-                        OperationQueue.main.addOperation {
-                            completion(comment)
-                        }
-                    } else {
-                        os_log("Comment Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        OperationQueue.main.addOperation {
-                            completion(nil)
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+            json in
+            let saved: Comment? = mapped(json, key: "comment")
+            OperationQueue.main.addOperation { completion(saved) }
         }
     }
 
@@ -474,40 +424,9 @@ class APIClient {
         let userJSON = Mapper().toJSONString(user, prettyPrint: false)
 
         APIRequest.put(withURL: url, andJson: userJSON ?? "") {
-            (json: String?) -> Void in
-
-            let jsonResponse = json ?? ""
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
-                    as? [String: Any]
-                {
-                    let userJsonDict = jsonDict["user"] ?? [:]
-
-                    let userJson = try JSONSerialization.data(withJSONObject: userJsonDict, options: [])
-                    let userJsonString = String(data: userJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let user: User = Mapper<User>().map(JSONString: userJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, user.description)
-
-                        OperationQueue.main.addOperation {
-                            completion(user)
-                        }
-                    } else {
-                        os_log("User Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        // If no user exists, return an empty user object
-                        OperationQueue.main.addOperation {
-                            completion(nil)
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+            json in
+            let saved: User? = mapped(json, key: "user")
+            OperationQueue.main.addOperation { completion(saved) }
         }
     }
 
@@ -560,40 +479,9 @@ class APIClient {
         let logJSON = Mapper().toJSONString(log, prettyPrint: false)
 
         APIRequest.put(withURL: url, andJson: logJSON ?? "") {
-            (json) -> Void in
-
-            let jsonResponse = json ?? ""
-
-            do {
-                if let jsonDict = try JSONSerialization.jsonObject(with: Data(jsonResponse.utf8), options: [])
-                    as? [String: Any]
-                {
-                    let logJsonDict = jsonDict["log"] ?? [:]
-
-                    let logJson = try JSONSerialization.data(withJSONObject: logJsonDict, options: [])
-                    let logJsonString = String(data: logJson, encoding: String.Encoding.utf8) ?? "{}"
-
-                    if let log: Log = Mapper<Log>().map(JSONString: logJsonString) {
-                        os_log("%@", log: APIClient.logTag, type: .debug, log.toJSONString()!)
-
-                        OperationQueue.main.addOperation {
-                            completion(log)
-                        }
-                    } else {
-                        os_log("Log Conversion Failed.", log: APIClient.logTag, type: .error)
-
-                        OperationQueue.main.addOperation {
-                            completion(nil)
-                        }
-                    }
-                }
-            } catch {
-                os_log("API Response JSON Parse Failed.", log: APIClient.logTag, type: .error)
-
-                OperationQueue.main.addOperation {
-                    completion(nil)
-                }
-            }
+            json in
+            let saved: Log? = mapped(json, key: "log")
+            OperationQueue.main.addOperation { completion(saved) }
         }
     }
 

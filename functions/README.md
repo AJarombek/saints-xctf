@@ -19,7 +19,7 @@ npm test
 **Build and deploy the functions**
 
 `build.sh` creates the deployment packages in the `infrastructure/saints-xctf-com-fn` modules, where Terraform picks 
-them up.
+them up. It inlines the styles of `email.css` into the emails.
 
 ```bash
 ./build.sh

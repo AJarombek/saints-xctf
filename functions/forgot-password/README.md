@@ -19,7 +19,6 @@ node sendEmailNode andrew@jarombek.com abc123 andy Andrew Jarombek
 
 | Filename               | Description                                                                                  |
 |------------------------|----------------------------------------------------------------------------------------------|
-| `email.css`            | Stylesheet for the forgot password email.                                                    |
 | `email.html`           | HTML document for the forgot password email.                                                 |
 | `email.js`             | JavaScript code which sends the email.                                                       |
 | `sendEmailAWS.js`      | JavaScript code which invokes `email.js`.  This script is meant for execution on AWS Lambda. |

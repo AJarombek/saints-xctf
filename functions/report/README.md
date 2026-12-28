@@ -19,7 +19,6 @@ node sendEmailNode Andrew Jarombek "Test Report"
 
 | Filename               | Description                                                                                  |
 |------------------------|----------------------------------------------------------------------------------------------|
-| `email.css`            | Stylesheet for the report email.                                                             |
 | `email.html`           | HTML document for the report email.                                                          |
 | `email.js`             | JavaScript code which sends the email.                                                       |
 | `sendEmailAWS.js`      | JavaScript code which invokes `email.js`.  This script is meant for execution on AWS Lambda. |

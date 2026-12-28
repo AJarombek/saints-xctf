@@ -12,7 +12,7 @@ modules="$(cd ../infrastructure/saints-xctf-com-fn/modules && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-cp -R package.json package-lock.json inline-css.js aws-lambda-emails aws-lambda-pictures "$work"
+cp -R package.json package-lock.json inline-css.js email.css aws-lambda-emails aws-lambda-pictures "$work"
 (cd "$work" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error)
 
 # package <function directory> <zip file> <node module>...
@@ -27,9 +27,8 @@ package() {
         cp -RL "$work/node_modules/$module" "$stage/node_modules/"
     done
 
-    if [ -f "$stage/email.css" ]; then
+    if [ -f "$stage/email.html" ]; then
         node "$work/inline-css.js" "$directory" "$stage/email.html"
-        rm "$stage/email.css"
     fi
 
     # Fixed timestamps and order give the same zip file for the same code.

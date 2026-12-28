@@ -63,7 +63,7 @@ class TestSXCTFAsset(unittest.TestCase):
         self.assertTrue(
             all(
                 [
-                    len(contents) == 11,
+                    len(contents) == 13,
                     contents[0].get("Key") == "amazon-app-store.png",
                     contents[1].get("Key") == "app-store.png",
                     contents[2].get("Key") == "ben-f.jpg",
@@ -71,10 +71,12 @@ class TestSXCTFAsset(unittest.TestCase):
                     contents[4].get("Key") == "google-play-store.svg",
                     contents[5].get("Key") == "joe-s.jpg",
                     contents[6].get("Key") == "lisa-g.jpg",
-                    contents[7].get("Key") == "saintsxctf-vid.mp4",
-                    contents[8].get("Key") == "saintsxctf.png",
-                    contents[9].get("Key") == "thomas-c.jpg",
-                    contents[10].get("Key") == "trevor-b.jpg",
+                    contents[7].get("Key") == "mens-background.jpg",
+                    contents[8].get("Key") == "saintsxctf-vid.mp4",
+                    contents[9].get("Key") == "saintsxctf.png",
+                    contents[10].get("Key") == "thomas-c.jpg",
+                    contents[11].get("Key") == "trevor-b.jpg",
+                    contents[12].get("Key") == "womens-background.jpg",
                 ]
             )
         )

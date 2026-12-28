@@ -37,10 +37,10 @@ module.exports = {
   // These are the current levels. Raise them when coverage improves.
   coverageThreshold: {
     global: {
-      branches: 55,
-      functions: 69,
-      lines: 71,
-      statements: 71
+      branches: 62,
+      functions: 71,
+      lines: 77,
+      statements: 77
     }
   },
 };

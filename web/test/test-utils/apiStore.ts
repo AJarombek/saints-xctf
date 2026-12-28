@@ -1,5 +1,5 @@
 /**
- * A real Redux store with a fake API, for tests of the Redux modules.
+ * A real Redux store with a fake API, for tests of the Redux modules and the components that use them.
  * @author Andrew Jarombek
  * @since 12/23/2026
  */
@@ -27,6 +27,8 @@ let answers: Answer[] = [];
 export const answerWith = (...newAnswers: Answer[]): void => {
   answers = newAnswers;
 };
+
+export const getStore = (): Store => store;
 
 export const getState = (): RootState => store.getState();
 

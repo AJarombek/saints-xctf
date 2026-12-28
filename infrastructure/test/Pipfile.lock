@@ -18,20 +18,20 @@
     "default": {
         "boto3": {
             "hashes": [
-                "sha256:b9d0a13ee218f57a56d29d179af3d1f32b44ee60780cab62594648bb99a881eb",
-                "sha256:dca529420c690925ab33b4ff2e1e73902800ffd2dc97a2306f9c00685d14b2cd"
+                "sha256:0e86307c47e7306b8625554d3c611e5a13024864c7bca670dd25211f20977b22",
+                "sha256:a431015e3ceb770c82c8742c43ab0371045576f36931ed9701698602d20dd974"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==1.45.7"
+            "version": "==1.45.8"
         },
         "botocore": {
             "hashes": [
-                "sha256:792a8b1e0bb8b8468be4f75520410ab484f39d17a735eff4ea3a1c84388da3e6",
-                "sha256:dd1e5b2b43fa5025d6e6ad326cec4abe18b5513e34716a41ae540597afaf6d75"
+                "sha256:5f17347946d1d13293c2ffba1b8c3ea614adf7a1e55f15190db1325527f05464",
+                "sha256:af24fc2f48b7219ebf327d277c0f1be9bced28151f8a3635e98a5c3c8f4f48b6"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.45.7"
+            "version": "==1.45.8"
         },
         "jmespath": {
             "hashes": [
@@ -125,11 +125,11 @@
                 "sts"
             ],
             "hashes": [
-                "sha256:ee1f631d03d3d0072ae395cb41c913c5d4f55a754a5442e22828eb5dcf975d40",
-                "sha256:fc1a046036b6c4b2198f6dce84856398ae7f8360eca60a0ef73406a1d4bac942"
+                "sha256:1b04f1cb832dfaaaf43ba22eaa62c8f65e799c676fe284c89df59409cb930d2c",
+                "sha256:b6f6d1ef0f2d5ef98cbd6cc9df8fe726428290932bc1b8c472d20e9b0ca48f52"
             ],
             "markers": "python_version >= '3.9'",
-            "version": "==1.45.6"
+            "version": "==1.45.8"
         },
         "botocore-stubs": {
             "hashes": [

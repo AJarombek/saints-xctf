@@ -124,8 +124,6 @@ updates:
       - "/infrastructure/saints-xctf-com-fn/env/prod"
       - "/infrastructure/saints-xctf-com-uasset"
       - "/infrastructure/saints-xctf-com/env/all"
-      - "/infrastructure/synthetic-monitoring/env/all"
-      - "/infrastructure/synthetic-monitoring/env/prod"
     schedule:
       interval: "monthly"
     groups:

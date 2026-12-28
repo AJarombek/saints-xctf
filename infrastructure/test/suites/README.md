@@ -12,7 +12,6 @@ Python `unittest` test suites for SaintsXCTF AWS Infrastructure.
 | `testDatabaseDeployment.py`  | Test suite for a lambda function which deploys scripts to RDS databases.            |
 | `testDatabaseSnapshot.py`    | Test suite for the VPC endpoint that Lambda functions use.                          |
 | `testECS.py`                 | Test suite for ECS services and load balancers.                                     |
-| `testIAM.py`                 | Test suite for IAM roles and policies.                                              |
 | `testRoute53.py`             | Test suite for the applications Route53 DNS service.                                |
 | `testSecretsManager.py`      | Test suite for the Secrets Manager service.                                         |
 | `testSXCTF.py`               | Test suite for the `saintsxctf.com` AWS infrastructure.                             |
@@ -20,4 +19,3 @@ Python `unittest` test suites for SaintsXCTF AWS Infrastructure.
 | `testSXCTFAsset.py`          | Test suite for the `asset.saintsxctf.com` and `uasset.saintsxctf.com` S3 buckets.   |
 | `testSXCTFAuth.py`           | Test suite for the `auth.saintsxctf.com` API Gateway REST API and Lambda functions. |
 | `testSXCTFFn.py`             | Test suite for the `fn.saintsxctf.com` API Gateway REST API and Lambda functions.   |
-| `testSyntheticMonitoring.py` | Test suite for the web application's synthetic monitoring codebase.                 |

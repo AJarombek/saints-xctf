@@ -42,7 +42,6 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `database-deployment`    | ECS task and GitHub Actions role for deploying SQL scripts to RDS.            |
 | `database-snapshot`      | VPC endpoint that Lambda functions use to reach Secrets Manager.              |
 | `ecs`                    | ECS clusters and services and their corresponding load balancers.             |
-| `iam`                    | IAM policies used in the SaintsXCTF VPC.                                      |
 | `modules`                | Reusable Terraform modules, formerly in the `cloud-modules` repository.       |
 | `route53`                | Configures the DNS records for the application.                               |
 | `saints-xctf-com`        | ECR repositories for the images of the application front-end.                 |
@@ -51,8 +50,6 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `saints-xctf-com-auth`   | Authentication API and Lambda functions.                                      |
 | `saints-xctf-com-fn`     | API of Lambda functions used for different purposes including sending emails. |
 | `saints-xctf-com-uasset` | S3 bucket containing application users assets.                                |
-| `secrets-manager`        | Secrets for the SaintsXCTF application and infrastructure.                    |
-| `synthetic-monitoring`   | CloudWatch Synthetic Monitoring for end to end testing.                       |
 | `test`                   | Python AWS infrastructure test suite.                                         |
 
 ### Versions

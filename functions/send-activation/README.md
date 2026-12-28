@@ -19,7 +19,6 @@ node sendEmailNode andrew@jarombek.com abc123
 
 | Filename               | Description                                                                                  |
 |------------------------|----------------------------------------------------------------------------------------------|
-| `email.css`            | Stylesheet for the activation code email.                                                    |
 | `email.html`           | HTML document for the activation code email.                                                 |
 | `email.js`             | JavaScript code which sends the email.                                                       |
 | `sendEmailAWS.js`      | JavaScript code which invokes `email.js`.  This script is meant for execution on AWS Lambda. |

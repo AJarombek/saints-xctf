@@ -13,11 +13,10 @@ const [, , directory, output] = process.argv;
 
 (async () => {
     await cssInline.initWasm(fs.readFileSync(require.resolve('@css-inline/css-inline-wasm/index_bg.wasm')));
-    const read = (file) => fs.readFileSync(path.join(directory, file), 'utf8');
 
     // cssToAttributes adds the width, height and align attributes that older email clients read instead of CSS.
-    const html = cssInline.inline(read('email.html'), {
-        extraCss: read('email.css'),
+    const html = cssInline.inline(fs.readFileSync(path.join(directory, 'email.html'), 'utf8'), {
+        extraCss: fs.readFileSync(path.join(__dirname, 'email.css'), 'utf8'),
         styleTags: 'keep',
         linkTags: 'keep',
         cssToAttributes: true

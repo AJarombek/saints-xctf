@@ -19,7 +19,6 @@ node sendEmailNode andrew@jarombek.com Andrew Jarombek andy
 
 | Filename               | Description                                                                                  |
 |------------------------|----------------------------------------------------------------------------------------------|
-| `email.css`            | Stylesheet for the welcome email.                                                            |
 | `email.html`           | HTML document for the welcome email.                                                         |
 | `email.js`             | JavaScript code which sends the email.                                                       |
 | `sendEmailAWS.js`      | JavaScript code which invokes `email.js`.  This script is meant for execution on AWS Lambda. |

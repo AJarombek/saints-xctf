@@ -71,11 +71,14 @@ type RegistrationActionTypes =
 // Reducer
 const initialState: RegistrationState = {};
 
+// A request clears the last error, so the same error coming back again is still a change the page sees.
 function registerPersonalInfoRequestReducer(state: RegistrationState): RegistrationState {
   return {
     ...state,
     isFetching: true,
     lastUpdated: moment().unix(),
+    status: null,
+    serverError: null,
     stage: 0,
   };
 }
@@ -118,6 +121,8 @@ function registerCredentialsRequestReducer(state: RegistrationState): Registrati
     ...state,
     isFetching: true,
     lastUpdated: moment().unix(),
+    status: null,
+    serverError: null,
     stage: 1,
   };
 }

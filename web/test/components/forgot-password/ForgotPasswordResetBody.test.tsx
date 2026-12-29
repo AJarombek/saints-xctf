@@ -49,6 +49,21 @@ describe('ForgotPasswordResetBody', () => {
       ]);
     });
 
+    it.each([
+      ['too many attempts', { status: 429 }, 'Too many attempts. Wait a minute, then try again.'],
+      ['an invalid or expired code', invalidCode, 'This verification code is invalid or expired.'],
+      ['an error from the API', { status: 500, data: { error: 'The database is down.' } }, 'The database is down.']
+    ])('says why a code could not be checked: %s', async (_reason, answer, message) => {
+      renderReset();
+      answerWith(answer);
+      enter(CODE, 'abcd1234');
+      click('Submit');
+
+      expect(await screen.findByText(message)).toBeTruthy();
+      enter(CODE, 'abcd1235');
+      expect(screen.queryByText(message)).toBeNull();
+    });
+
     it('warns when the code is removed', () => {
       renderReset();
       enter(CODE, 'abcd1234');

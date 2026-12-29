@@ -709,7 +709,11 @@ export function validateForgotPasswordCode(code: string): AppThunk<Promise<Valid
       };
     } catch (error) {
       const { response } = error as ApiError;
-      const serverError = getErrorMessage(response);
+      // The API answers a code that's invalid or expired with a 400 and no error.
+      const serverError =
+        response?.status === 400 && !response.data?.error
+          ? 'This verification code is invalid or expired.'
+          : getErrorMessage(response);
 
       dispatch(getForgotPasswordCodeValidationFailure(code, serverError));
 

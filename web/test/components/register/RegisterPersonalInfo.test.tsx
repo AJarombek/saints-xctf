@@ -100,6 +100,19 @@ describe('RegisterPersonalInfo', () => {
     expect(await credentialsStage()).toBeTruthy();
   });
 
+  it('shows an error for a second email that a user has', async () => {
+    answerWith({ status: 200, data: {} });
+    enterPersonalInfo();
+    click('Continue');
+    await screen.findByText(EMAIL_IN_USE);
+
+    enter('Email', 'andy2@example.com');
+    expect(screen.queryByText(EMAIL_IN_USE)).toBeNull();
+    answerWith({ status: 200, data: {} });
+    click('Continue');
+    expect(await screen.findByText(EMAIL_IN_USE)).toBeTruthy();
+  });
+
   it('waits for the answer before the user can continue again', async () => {
     answerWith({ status: 200, data: {} });
     enterPersonalInfo();

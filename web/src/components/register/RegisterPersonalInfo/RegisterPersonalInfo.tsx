@@ -53,8 +53,6 @@ const RegisterPersonalInfo: React.FunctionComponent<Props> = ({ registration }) 
         setErrorStatus(null);
         setEmailStatus(ImageInputStatus.NONE);
     }
-
-    setLoading(false);
   }, [registration.status]);
 
   const onChangeEmail = (e: React.ChangeEvent<HTMLInputElement>): void => {
@@ -89,6 +87,8 @@ const RegisterPersonalInfo: React.FunctionComponent<Props> = ({ registration }) 
             autoComplete="firstName"
             maxLength={30}
             status={ImageInputStatus.NONE}
+            useCustomValue={true}
+            value={firstName}
           />
           <ImageInput
             onChange={(e): void => setLastName(e.target.value)}
@@ -99,6 +99,8 @@ const RegisterPersonalInfo: React.FunctionComponent<Props> = ({ registration }) 
             autoComplete=""
             maxLength={30}
             status={ImageInputStatus.NONE}
+            useCustomValue={true}
+            value={lastName}
           />
         </ImageInputSet>
         <ImageInput
@@ -110,6 +112,8 @@ const RegisterPersonalInfo: React.FunctionComponent<Props> = ({ registration }) 
           autoComplete=""
           maxLength={50}
           status={emailStatus}
+          useCustomValue={true}
+          value={email}
         />
       </div>
       {errorStatus && <p className="errorStatus">{errorStatus}</p>}

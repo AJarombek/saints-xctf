@@ -152,6 +152,41 @@ describe('RegisterCredentials', () => {
     expect(await registered()).toBeTruthy();
   });
 
+  it('shows an error for a second username that is taken', async () => {
+    answerWith({ status: 200, data: {} });
+    enterCredentials();
+    click('Register');
+    await screen.findByText(USERNAME_IN_USE);
+
+    enter('Username', 'andy2');
+    answerWith({ status: 200, data: {} });
+    click('Register');
+    expect(await screen.findByText(USERNAME_IN_USE)).toBeTruthy();
+  });
+
+  it('shows an error for a second wrong activation code', async () => {
+    const answers = [available, { status: 400, data: { error: WRONG_CODE } }];
+    answerWith(...answers);
+    enterCredentials();
+    click('Register');
+    await screen.findByText(WRONG_CODE);
+
+    enter('Activation Code', 'DEF456');
+    answerWith(...answers);
+    click('Register');
+    expect(await screen.findByText(WRONG_CODE)).toBeTruthy();
+  });
+
+  it('goes back to the first stage with what was entered', async () => {
+    click('Back');
+
+    const email = await screen.findByPlaceholderText<HTMLInputElement>('Email');
+    expect(email.value).toBe('andy@example.com');
+    expect(screen.getByPlaceholderText<HTMLInputElement>('First Name').value).toBe('Andy');
+    expect(screen.getByPlaceholderText<HTMLInputElement>('Last Name').value).toBe('Jarombek');
+    expect(button('Continue').disabled).toBe(false);
+  });
+
   it('goes back to the first stage', async () => {
     click('Back');
     expect(await screen.findByPlaceholderText('Email')).toBeTruthy();

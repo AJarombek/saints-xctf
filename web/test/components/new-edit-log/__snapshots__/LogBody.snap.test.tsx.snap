@@ -303,7 +303,6 @@ exports[`LogBody Snapshot Tests renders correctly 1`] = `
         className="stepSlider-0-2-30 stepSlider"
         data-cypress="stepSlider"
         onMouseDown={[Function]}
-        onTouchStart={[Function]}
         ref={
           {
             "current": null,

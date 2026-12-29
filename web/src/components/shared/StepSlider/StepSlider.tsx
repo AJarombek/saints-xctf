@@ -5,7 +5,7 @@
  */
 
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createUseStyles } from 'react-jss';
 import styles from './styles';
 import classNames from 'classnames';
@@ -26,23 +26,12 @@ const useStyles = createUseStyles<string, { stepCount: number; value: number }>(
 
 const StepSlider: React.FunctionComponent<Props> = ({ steps, value, onValueChange }) => {
   const sliderRef = useRef(null);
+  const [dragging, setDragging] = useState(false);
 
   const classes = useStyles({
     stepCount: steps?.length ?? 0,
     value,
   });
-
-  const removeEventListeners = (): void => {
-    window.removeEventListener('mousemove', handleChange);
-    window.removeEventListener('mouseup', onMouseUp);
-    window.removeEventListener('touchend', onMouseUp);
-  };
-
-  useEffect(() => {
-    return (): void => {
-      removeEventListeners();
-    };
-  }, [removeEventListeners]);
 
   const handleChange = (e: ReactMouseEvent | MouseEvent): void => {
     const stepCount = steps?.length ?? 1;
@@ -53,19 +42,23 @@ const StepSlider: React.FunctionComponent<Props> = ({ steps, value, onValueChang
     onValueChange(Math.min(Math.round(offsetAdjustedX / stepLength), stepCount - 1));
   };
 
-  const onTouchStart = (): void => {
-    window.addEventListener('touchend', onMouseUp);
-  };
+  // While the mouse is held down, follow it with the latest handleChange, whose onValueChange knows the current value.
+  useEffect(() => {
+    if (!dragging) return undefined;
+
+    const stopDragging = (): void => setDragging(false);
+    window.addEventListener('mousemove', handleChange);
+    window.addEventListener('mouseup', stopDragging);
+
+    return (): void => {
+      window.removeEventListener('mousemove', handleChange);
+      window.removeEventListener('mouseup', stopDragging);
+    };
+  });
 
   const onMouseDown = (e: ReactMouseEvent): void => {
     handleChange(e);
-
-    window.addEventListener('mousemove', handleChange);
-    window.addEventListener('mouseup', onMouseUp);
-  };
-
-  const onMouseUp = (): void => {
-    removeEventListeners();
+    setDragging(true);
   };
 
   return (
@@ -73,7 +66,6 @@ const StepSlider: React.FunctionComponent<Props> = ({ steps, value, onValueChang
       className={classNames(classes.stepSlider, 'stepSlider')}
       data-cypress="stepSlider"
       onMouseDown={onMouseDown}
-      onTouchStart={onTouchStart}
       ref={sliderRef}
     >
       <div className={classes.mainEdge}>

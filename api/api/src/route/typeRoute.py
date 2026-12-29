@@ -6,7 +6,7 @@ Date: 12/8/2022
 
 from typing import List
 
-from flask import Blueprint, Response, abort, request, redirect, url_for, jsonify
+from flask import Blueprint, Response, redirect, url_for, jsonify
 from flasgger import swag_from
 
 from dao.typeDao import TypeDao
@@ -21,11 +21,7 @@ def types_redirect() -> Response:
     Redirect endpoints looking for a resource named 'types' to the type routes.
     :return: Response object letting the caller know where to redirect the request to.
     """
-    if request.method == "GET":
-        """[GET] /v2/types"""
-        return redirect(url_for("type_route.types"), code=302)
-
-    return abort(404)
+    return redirect(url_for("type_route.types"), code=302)
 
 
 @type_route.route("/", methods=["GET"])
@@ -35,11 +31,7 @@ def types() -> Response:
     Endpoints for searching all the available exercise types.
     :return: JSON representation of a list of types and relevant metadata
     """
-    if request.method == "GET":
-        """[GET] /v2/types/"""
-        return types_get()
-
-    return abort(404)
+    return types_get()
 
 
 @type_route.route("/links", methods=["GET"])
@@ -49,11 +41,7 @@ def type_links() -> Response:
     Endpoint for information about the type API endpoints.
     :return: Metadata about the type API.
     """
-    if request.method == "GET":
-        """[GET] /v2/types/links"""
-        return type_links_get()
-
-    return abort(404)
+    return type_links_get()
 
 
 def types_get() -> Response:

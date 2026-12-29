@@ -6,7 +6,7 @@ Date: 11/29/2020
 
 from typing import List
 
-from flask import Blueprint, Response, abort, request, redirect, url_for, jsonify
+from flask import Blueprint, Response, redirect, url_for, jsonify
 from sqlalchemy.engine.cursor import CursorResult
 from flasgger import swag_from
 
@@ -27,11 +27,7 @@ def teams_redirect() -> Response:
     Redirect endpoints looking for a resource named 'teams' to the team routes.
     :return: Response object letting the caller know where to redirect the request to.
     """
-    if request.method == "GET":
-        """[GET] /v2/teams"""
-        return redirect(url_for("team_route.teams"), code=302)
-
-    return abort(404)
+    return redirect(url_for("team_route.teams"), code=302)
 
 
 @team_route.route("/", methods=["GET"])
@@ -42,11 +38,7 @@ def teams() -> Response:
     Endpoints for searching all the teams
     :return: JSON representation of a list of teams and relevant metadata
     """
-    if request.method == "GET":
-        """[GET] /v2/teams/"""
-        return teams_get()
-
-    return abort(404)
+    return teams_get()
 
 
 @team_route.route("/<name>", methods=["GET"])
@@ -58,11 +50,7 @@ def team(name) -> Response:
     :param name: Name of a team
     :return: JSON representation of a team and relevant metadata
     """
-    if request.method == "GET":
-        """[GET] /v2/teams/<name>"""
-        return team_by_name_get(name)
-
-    return abort(404)
+    return team_by_name_get(name)
 
 
 @team_route.route("/members/<team_name>", methods=["GET"])
@@ -74,11 +62,7 @@ def team_members(team_name) -> Response:
     :param team_name: Unique name which identifies a team.
     :return: JSON representation of the members of a team and related metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/teams/members/<team_name>"""
-        return team_members_by_team_name_get(team_name)
-
-    return abort(404)
+    return team_members_by_team_name_get(team_name)
 
 
 @team_route.route("/groups/<team_name>", methods=["GET"])
@@ -90,11 +74,7 @@ def team_groups(team_name) -> Response:
     :param team_name: Unique name which identifies a team.
     :return: JSON representation of the groups in a team and related metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/teams/groups/<team_name>"""
-        return team_groups_by_team_name_get(team_name)
-
-    return abort(404)
+    return team_groups_by_team_name_get(team_name)
 
 
 @team_route.route("/search/<text>/<limit>", methods=["GET"])
@@ -107,11 +87,7 @@ def search_teams(text, limit) -> Response:
     :param limit: The maximum number of teams to return.
     :return: JSON representation of a list of teams and their related metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/teams/search/<text>/<limit>"""
-        return search_teams_by_text_get(text, limit)
-
-    return abort(404)
+    return search_teams_by_text_get(text, limit)
 
 
 @team_route.route("/links", methods=["GET"])
@@ -121,11 +97,7 @@ def team_links() -> Response:
     Endpoint for information about the team API endpoints.
     :return: Metadata about the team API.
     """
-    if request.method == "GET":
-        """[GET] /v2/teams/links"""
-        return team_links_get()
-
-    return abort(404)
+    return team_links_get()
 
 
 def teams_get() -> Response:

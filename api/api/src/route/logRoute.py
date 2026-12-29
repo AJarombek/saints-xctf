@@ -104,11 +104,7 @@ def log_soft_with_id(log_id) -> Response:
     :param log_id: Unique identifier for an exercise log.
     :return: JSON representation of logs and relevant metadata.
     """
-    if request.method == "DELETE":
-        """[DELETE] /v2/logs/soft/<code>"""
-        return log_by_id_soft_delete(log_id)
-
-    return abort(404)
+    return log_by_id_soft_delete(log_id)
 
 
 @log_route.route("/links", methods=["GET"])
@@ -118,11 +114,7 @@ def log_links() -> Response:
     Endpoint for information about the log API endpoints.
     :return: Metadata about the log API.
     """
-    if request.method == "GET":
-        """[GET] /v2/logs/links"""
-        return log_links_get()
-
-    return abort(404)
+    return log_links_get()
 
 
 def logs_get() -> Response:

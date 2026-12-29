@@ -45,11 +45,7 @@ def groups_redirect() -> Response:
     Redirect endpoints looking for a resource named 'groups' to the group routes.
     :return: Response object letting the browser know where to redirect the request to.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups"""
-        return redirect(url_for("group_route.groups"), code=302)
-
-    return abort(404)
+    return redirect(url_for("group_route.groups"), code=302)
 
 
 @group_route.route("/", methods=["GET"])
@@ -60,11 +56,7 @@ def groups() -> Response:
     Endpoints for retrieving all the groups.
     :return: JSON representation of groups and relevant metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups"""
-        return groups_get()
-
-    return abort(404)
+    return groups_get()
 
 
 @group_route.route("/<team_name>/<group_name>", methods=["GET", "PUT"])
@@ -119,11 +111,7 @@ def team_by_group_id(group_id) -> Response:
     :param group_id: Unique id which identifies a group.
     :return: JSON representation of a team and relevant metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/team/<id>"""
-        return team_by_group_id_get(group_id)
-
-    return abort(404)
+    return team_by_group_id_get(group_id)
 
 
 @group_route.route("/members/<team_name>/<group_name>", methods=["GET"])
@@ -136,11 +124,7 @@ def group_members(team_name, group_name) -> Response:
     :param group_name: Unique name which identifies a group within a team.
     :return: JSON representation of the members of a group and related metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/members/<team_name>/<group_name>"""
-        return group_members_by_group_name_get(team_name, group_name)
-
-    return abort(404)
+    return group_members_by_group_name_get(team_name, group_name)
 
 
 @group_route.route("/members/<group_id>", methods=["GET"])
@@ -152,11 +136,7 @@ def group_members_by_id(group_id) -> Response:
     :param group_id: Unique id which identifies a group within a team.
     :return: JSON representation of the members of a group and related metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/members/<group_id>"""
-        return group_members_by_id_get(group_id)
-
-    return abort(404)
+    return group_members_by_id_get(group_id)
 
 
 @group_route.route("/members/<group_id>/<username>", methods=["PUT", "DELETE"])
@@ -190,11 +170,7 @@ def group_statistics(group_id) -> Response:
     :param group_id: Unique id which identifies a group within a team.
     :return: JSON representation of group statistics and additional data.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/statistics/<group_id>"""
-        return group_statistics_by_id_get(group_id)
-
-    return abort(404)
+    return group_statistics_by_id_get(group_id)
 
 
 @group_route.route("/leaderboard/<group_id>", methods=["GET"])
@@ -210,11 +186,7 @@ def group_leaderboard(group_id, interval=None) -> Response:
     :param interval: Time interval to get leaderboard info within.
     :return: JSON representation of group leaderboard info and additional data.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/leaderboard/<group_id>/<interval>"""
-        return group_leaderboard_get(group_id, interval)
-
-    return abort(404)
+    return group_leaderboard_get(group_id, interval)
 
 
 @group_route.route("/snapshot/<team_name>/<group_name>", methods=["GET"])
@@ -227,11 +199,7 @@ def group_snapshot(team_name, group_name) -> Response:
     :param group_name: Unique name which identifies a group within a team.
     :return: JSON representation of a group and additional data.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/snapshot/<team_name>/<group_name>"""
-        return group_snapshot_by_group_name_get(team_name, group_name)
-
-    return abort(404)
+    return group_snapshot_by_group_name_get(team_name, group_name)
 
 
 @group_route.route("/links", methods=["GET"])
@@ -241,11 +209,7 @@ def group_links() -> Response:
     Endpoint for information about the group API endpoints.
     :return: Metadata about the group API.
     """
-    if request.method == "GET":
-        """[GET] /v2/groups/links"""
-        return group_links_get()
-
-    return abort(404)
+    return group_links_get()
 
 
 def groups_get() -> Response:

@@ -7,7 +7,7 @@ Date: 7/4/2019
 
 from datetime import datetime, timedelta
 
-from flask import Blueprint, request, jsonify, Response, current_app, abort
+from flask import Blueprint, jsonify, Response, current_app, abort
 from flasgger import swag_from
 
 from utils.codes import generate_code
@@ -33,11 +33,7 @@ def forgot_password(username) -> Response:
     :param username: Username which uniquely identifies a User
     :return: JSON representation of a forgot password code and relevant metadata
     """
-    if request.method == "POST":
-        """[POST] /v2/forgot_password/<username|email>"""
-        return forgot_password_post(username)
-
-    return abort(404)
+    return forgot_password_post(username)
 
 
 @forgot_password_route.route("/validate/<code>", methods=["GET"])
@@ -48,11 +44,7 @@ def forgot_password_code_validation(code) -> Response:
     :param code: Forgot password code which will be validated
     :return: JSON representation of validation results and relevant metadata
     """
-    if request.method == "GET":
-        """[GET] /v2/forgot_password/validate/<code>"""
-        return forgot_password_validate_code_get(code)
-
-    return abort(404)
+    return forgot_password_validate_code_get(code)
 
 
 @forgot_password_route.route("/links", methods=["GET"])
@@ -62,11 +54,7 @@ def forgot_password_links() -> Response:
     Endpoint for information about the forgot password API endpoints.
     :return: Metadata about the forgot password API.
     """
-    if request.method == "GET":
-        """[GET] /v2/forgot_password/links"""
-        return forgot_password_links_get()
-
-    return abort(404)
+    return forgot_password_links_get()
 
 
 def forgot_password_post(username) -> Response:

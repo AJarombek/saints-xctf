@@ -37,11 +37,7 @@ def notifications_redirect() -> Response:
     Redirect endpoints looking for a resource named 'notifications' to the notification routes.
     :return: Response object letting the caller know where to redirect the request to.
     """
-    if request.method == "GET":
-        """[GET] /v2/notifications"""
-        return redirect(url_for("notification_route.notifications"), code=302)
-
-    return abort(404)
+    return redirect(url_for("notification_route.notifications"), code=302)
 
 
 @notification_route.route("/", methods=["GET"])
@@ -52,11 +48,7 @@ def notifications() -> Response:
     Endpoint for retrieving the notifications of the signed in user.
     :return: JSON representation of notifications and relevant metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/notifications/"""
-        return notifications_get()
-
-    return abort(404)
+    return notifications_get()
 
 
 @notification_route.route("/<notification_id>", methods=["GET", "PUT", "DELETE"])
@@ -94,11 +86,7 @@ def notification_soft_by_id(notification_id) -> Response:
     :param notification_id: Unique identifier for a notification.
     :return: JSON representation of notifications and relevant metadata.
     """
-    if request.method == "DELETE":
-        """[DELETE] /v2/notifications/soft/<code>"""
-        return notification_by_id_soft_delete(notification_id)
-
-    return abort(404)
+    return notification_by_id_soft_delete(notification_id)
 
 
 @notification_route.route("/links", methods=["GET"])
@@ -108,11 +96,7 @@ def notification_links() -> Response:
     Endpoint for information about the notification API endpoints.
     :return: Metadata about the notification API.
     """
-    if request.method == "GET":
-        """[GET] /v2/notifications/links"""
-        return notification_links_get()
-
-    return abort(404)
+    return notification_links_get()
 
 
 def notifications_get() -> Response:

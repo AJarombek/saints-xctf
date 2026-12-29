@@ -64,6 +64,12 @@ describe('ForgotPasswordResetBody', () => {
       expect(screen.queryByText(message)).toBeNull();
     });
 
+    it('goes to the home page when cancelled', () => {
+      renderReset();
+      click('Cancel');
+      expect(currentPath()).toBe('/');
+    });
+
     it('warns when the code is removed', () => {
       renderReset();
       enter(CODE, 'abcd1234');
@@ -89,6 +95,12 @@ describe('ForgotPasswordResetBody', () => {
       renderReset('?code=abcd1234');
       await passwordForm();
       requests.length = 0;
+    });
+
+    it('goes to the home page without changing the password when cancelled', async () => {
+      click('Cancel');
+      expect(currentPath()).toBe('/');
+      expect(requests).toHaveLength(0);
     });
 
     it('changes the password, and leads to the sign in page', async () => {

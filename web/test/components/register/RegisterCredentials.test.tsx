@@ -5,11 +5,11 @@
  */
 
 import React from 'react';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import Register from '../../../src/containers/Register';
 import { registerPersonalInfo } from '../../../src/redux/modules/registration';
 import { answerWith, dispatch, requests, setupApiStore } from '../../test-utils/apiStore';
-import { button, click, enter, inputStatus, renderPage } from '../../test-utils/formPages';
+import { button, click, currentPath, enter, inputStatus, renderPage } from '../../test-utils/formPages';
 
 const USERNAME_IN_USE = 'A user already exists with this username.';
 const WRONG_CODE = 'The activation code is invalid or expired.';
@@ -74,6 +74,16 @@ describe('RegisterCredentials', () => {
     enter(input, value);
     expect(inputStatus(input)).toBe('warning');
     expect(button('Register').disabled).toBe(true);
+  });
+
+  it('leads to the sign in page once registered', async () => {
+    answerWith(available, created);
+    enterCredentials();
+    click('Register');
+    await registered();
+
+    fireEvent.click(document.querySelector('[data-cypress="signInLink"]'));
+    expect(currentPath()).toBe('/signin');
   });
 
   it('warns when the password is changed after it was confirmed', () => {

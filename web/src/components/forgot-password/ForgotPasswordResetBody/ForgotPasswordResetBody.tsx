@@ -179,6 +179,7 @@ const ForgotPasswordResetBody: React.FunctionComponent<Props> = () => {
             <Link to="/forgotpassword" className={classes.link} data-cypress="requestCode">
               Request Another Code
             </Link>
+            {errorStatus && <p className="errorStatus">{errorStatus}</p>}
             <div className="form-buttons">
               <AJButton type="text" onClick={(): void | Promise<void> => navigate('/')}>
                 Cancel

@@ -247,6 +247,7 @@ exports[`RegisterBody Snapshot Tests renders correctly - personal info stage 1`]
                 }
               }
               type="text"
+              value=""
             />
             <div>
               <div
@@ -277,6 +278,7 @@ exports[`RegisterBody Snapshot Tests renders correctly - personal info stage 1`]
                 }
               }
               type="text"
+              value=""
             />
             <div>
               <div
@@ -308,6 +310,7 @@ exports[`RegisterBody Snapshot Tests renders correctly - personal info stage 1`]
             }
           }
           type="text"
+          value=""
         />
         <div>
           <div

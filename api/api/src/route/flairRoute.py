@@ -8,7 +8,6 @@ from datetime import datetime
 
 from flask import (
     Blueprint,
-    abort,
     request,
     jsonify,
     redirect,
@@ -34,11 +33,7 @@ def flair_redirect() -> Response:
     Redirect endpoints looking for a resource named 'flair' to the flair routes.
     :return: Response object letting the browser know where to redirect the request to.
     """
-    if request.method == "POST":
-        """[POST] /v2/flair"""
-        return redirect(url_for("flair_route.flair"), code=307)
-
-    return abort(404)
+    return redirect(url_for("flair_route.flair"), code=307)
 
 
 @flair_route.route("/", methods=["POST"])
@@ -49,11 +44,7 @@ def flair():
     Endpoint for creating flair.
     :return: JSON representation of user's flair and relevant metadata.
     """
-    if request.method == "POST":
-        """[GET] /v2/flair/"""
-        return flair_post()
-
-    return abort(404)
+    return flair_post()
 
 
 @flair_route.route("/links", methods=["GET"])
@@ -63,11 +54,7 @@ def flair_links() -> Response:
     Endpoint for information about the flair API endpoints.
     :return: Metadata about the flair API.
     """
-    if request.method == "GET":
-        """[GET] /v2/flair/links"""
-        return flair_links_get()
-
-    return abort(404)
+    return flair_links_get()
 
 
 def flair_post():

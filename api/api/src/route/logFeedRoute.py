@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 7/10/2019
 """
 
-from flask import Blueprint, abort, request, jsonify, Response
+from flask import Blueprint, request, jsonify, Response
 from flasgger import swag_from
 from sqlalchemy.engine.cursor import CursorResult
 
@@ -30,11 +30,7 @@ def log_feed(filter_by, bucket, limit, offset):
     :param offset: The number of logs to skip from the results of this filter before returning
     :return: JSON representation of exercise logs and relevant metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/log_feed"""
-        return log_feed_get(filter_by, bucket, limit, offset)
-
-    return abort(404)
+    return log_feed_get(filter_by, bucket, limit, offset)
 
 
 @log_feed_route.route("/links", methods=["GET"])
@@ -44,11 +40,7 @@ def log_feed_links() -> Response:
     Endpoint for information about the log feed API endpoints.
     :return: Metadata about the log feed API.
     """
-    if request.method == "GET":
-        """[GET] /v2/log_feed/links"""
-        return log_feed_links_get()
-
-    return abort(404)
+    return log_feed_links_get()
 
 
 def log_feed_get(filter_by, bucket, limit, offset) -> Response:

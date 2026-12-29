@@ -47,11 +47,7 @@ def session_links() -> Response:
     Endpoint for information about the session API endpoints.
     :return: Metadata about the session API.
     """
-    if request.method == "GET":
-        """[GET] /v2/session/links"""
-        return session_links_get()
-
-    return abort(404)
+    return session_links_get()
 
 
 def session_post() -> Response:

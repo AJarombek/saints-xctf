@@ -41,11 +41,7 @@ def activation_code_redirect() -> Response:
     Redirect endpoints looking for a resource named 'activation_code' to the activation code routes.
     :return: Response object letting the browser know where to redirect the request to.
     """
-    if request.method == "POST":
-        """[POST] /v2/activation_code"""
-        return redirect(url_for("activation_code_route.activation_code"), code=307)
-
-    return abort(404)
+    return redirect(url_for("activation_code_route.activation_code"), code=307)
 
 
 @activation_code_route.route("/", methods=["POST"])
@@ -56,11 +52,7 @@ def activation_code() -> Response:
     Endpoint for creating new activation codes.
     :return: JSON representation of activation codes and relevant metadata.
     """
-    if request.method == "POST":
-        """[POST] /v2/activation_code/"""
-        return activation_code_post()
-
-    return abort(404)
+    return activation_code_post()
 
 
 @activation_code_route.route("/<code>", methods=["GET", "DELETE"])
@@ -93,11 +85,7 @@ def activation_code_exists_by_code(code) -> Response:
     :param code: Random characters that make up an activation code.
     :return: JSON representation of an activation code and relevant metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/activation_code/exists/<code>"""
-        return activation_code_exists_get(code)
-
-    return abort(404)
+    return activation_code_exists_get(code)
 
 
 @activation_code_route.route("/soft/<code>", methods=["DELETE"])
@@ -109,11 +97,7 @@ def activation_code_soft_by_code(code) -> Response:
     :param code: Random characters that make up an activation code.
     :return: JSON representation of activation codes and relevant metadata.
     """
-    if request.method == "DELETE":
-        """[DELETE] /v2/activation_code/soft/<code>"""
-        return activation_code_by_code_soft_delete(code)
-
-    return abort(404)
+    return activation_code_by_code_soft_delete(code)
 
 
 @activation_code_route.route("/links", methods=["GET"])
@@ -123,11 +107,7 @@ def activation_code_links() -> Response:
     Endpoint for information about the activation code API endpoints.
     :return: Metadata about the activation code API.
     """
-    if request.method == "GET":
-        """[GET] /v2/activation_code/links"""
-        return activation_code_links_get()
-
-    return abort(404)
+    return activation_code_links_get()
 
 
 def can_manage_code(code: Code) -> bool:

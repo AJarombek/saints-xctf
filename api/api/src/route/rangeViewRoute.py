@@ -4,7 +4,7 @@ Author: Andrew Jarombek
 Date: 8/3/2019
 """
 
-from flask import Blueprint, abort, request, jsonify, Response
+from flask import Blueprint, jsonify, Response
 from flasgger import swag_from
 
 from decorators import auth_required
@@ -30,11 +30,7 @@ def range_view(filter_by, bucket, exercise_types, start, end):
     :param end: The last date to include in the exercise log feed.
     :return: JSON representation of a log feed and relevant metadata.
     """
-    if request.method == "GET":
-        """[GET] /v2/range_view"""
-        return range_view_get(filter_by, bucket, exercise_types, start, end)
-
-    return abort(404)
+    return range_view_get(filter_by, bucket, exercise_types, start, end)
 
 
 @range_view_route.route("/links", methods=["GET"])
@@ -44,11 +40,7 @@ def range_view_links() -> Response:
     Endpoint for information about the range view API endpoints.
     :return: Metadata about the range view API.
     """
-    if request.method == "GET":
-        """[GET] /v2/range_view/links"""
-        return range_view_links_get()
-
-    return abort(404)
+    return range_view_links_get()
 
 
 def range_view_get(filter_by, bucket, exercise_types, start, end) -> Response:

@@ -101,11 +101,7 @@ def comment_soft_by_code(comment_id) -> Response:
     :param comment_id: Unique identifier for a comment.
     :return: JSON representation of comments and relevant metadata.
     """
-    if request.method == "DELETE":
-        """[DELETE] /v2/comments/soft/<code>"""
-        return comment_with_id_soft_delete(comment_id)
-
-    return abort(404)
+    return comment_with_id_soft_delete(comment_id)
 
 
 @comment_route.route("/links", methods=["GET"])
@@ -115,11 +111,7 @@ def comment_links() -> Response:
     Endpoint for information about the comment API endpoints.
     :return: Metadata about the comment API.
     """
-    if request.method == "GET":
-        """[GET] /v2/comments/links"""
-        return comment_links_get()
-
-    return abort(404)
+    return comment_links_get()
 
 
 def comments_get():

@@ -124,11 +124,7 @@ def user_soft_by_username(username) -> Response:
     :param username: Username of a User.
     :return: JSON representation of users and relevant metadata.
     """
-    if request.method == "DELETE":
-        """[DELETE] /v2/users/soft/<username>"""
-        return user_by_username_soft_delete(username)
-
-    return abort(404)
+    return user_by_username_soft_delete(username)
 
 
 @user_route.route("/snapshot/<username>", methods=["GET"])
@@ -141,11 +137,7 @@ def user_snapshot(username) -> Response:
     :param username: Username (or email) of a User
     :return: JSON representation of a user and relevant metadata
     """
-    if request.method == "GET":
-        """[GET] /v2/users/snapshot/<username>"""
-        return user_snapshot_by_username_get(username)
-
-    return abort(404)
+    return user_snapshot_by_username_get(username)
 
 
 @user_route.route("/groups/<username>", methods=["GET"])
@@ -157,11 +149,7 @@ def user_groups(username) -> Response:
     :param username: Username (or email) of a User
     :return: JSON representation of a list of group memberships
     """
-    if request.method == "GET":
-        """[GET] /v2/users/groups/<username>"""
-        return user_groups_by_username_get(username)
-
-    return abort(404)
+    return user_groups_by_username_get(username)
 
 
 @user_route.route("/teams/<username>", methods=["GET"])
@@ -173,11 +161,7 @@ def user_teams(username) -> Response:
     :param username: Username (or email) of a User
     :return: JSON representation of a list of team memberships
     """
-    if request.method == "GET":
-        """[GET] /v2/users/teams/<username>"""
-        return user_teams_by_username_get(username)
-
-    return abort(404)
+    return user_teams_by_username_get(username)
 
 
 @user_route.route("/memberships/<username>", methods=["GET", "PUT"])
@@ -210,11 +194,7 @@ def user_notifications(username) -> Response:
     :param username: Username (or email) of a User
     :return: JSON representation of a list of notifications
     """
-    if request.method == "GET":
-        """[GET] /v2/users/notifications/<username>"""
-        return user_notifications_by_username_get(username)
-
-    return abort(404)
+    return user_notifications_by_username_get(username)
 
 
 @user_route.route("/flair/<username>", methods=["GET"])
@@ -226,11 +206,7 @@ def user_flair(username) -> Response:
     :param username: Username (or email) of a User
     :return: JSON representation of a list of flair objects
     """
-    if request.method == "GET":
-        """[GET] /v2/users/flair/<username>"""
-        return user_flair_by_username_get(username)
-
-    return abort(404)
+    return user_flair_by_username_get(username)
 
 
 @user_route.route("/statistics/<username>", methods=["GET"])
@@ -242,11 +218,7 @@ def user_statistics(username) -> Response:
     :param username: Username (or email) of a User
     :return: JSON representation of a users exercise statistics.
     """
-    if request.method == "GET":
-        """[GET] /v2/users/statistics/<username>"""
-        return user_statistics_by_username_get(username)
-
-    return abort(404)
+    return user_statistics_by_username_get(username)
 
 
 @user_route.route("/<username>/change_password", methods=["PUT"])
@@ -257,11 +229,7 @@ def user_change_password(username) -> Response:
     :param username: Username which uniquely identifies a user.
     :return: JSON with the result of the password change.
     """
-    if request.method == "PUT":
-        """[GET] /v2/users/<username>/change_password"""
-        return user_change_password_by_username_put(username)
-
-    return abort(404)
+    return user_change_password_by_username_put(username)
 
 
 @user_route.route("/<username>/update_last_login", methods=["PUT"])
@@ -273,11 +241,7 @@ def user_update_last_login(username) -> Response:
     :param username: Username which uniquely identifies a user.
     :return: JSON with the result of the last login update
     """
-    if request.method == "PUT":
-        """[PUT] /v2/users/<username>/update_last_login"""
-        return user_update_last_login_by_username_put(username)
-
-    return abort(404)
+    return user_update_last_login_by_username_put(username)
 
 
 @user_route.route("/lookup/<username>", methods=["GET"])
@@ -289,11 +253,7 @@ def user_lookup(username) -> Response:
     :param username: Username (or email) of a User.
     :return: JSON representation of the result of a user lookup.
     """
-    if request.method == "GET":
-        """[GET] /v2/users/lookup/<username>"""
-        return user_lookup_by_username_get(username)
-
-    return abort(404)
+    return user_lookup_by_username_get(username)
 
 
 @user_route.route("/links", methods=["GET"])
@@ -303,11 +263,7 @@ def user_links() -> Response:
     Endpoint for information about the user API endpoints.
     :return: Metadata about the user API.
     """
-    if request.method == "GET":
-        """[GET] /v2/users/links"""
-        return user_links_get()
-
-    return abort(404)
+    return user_links_get()
 
 
 def users_get() -> Response:

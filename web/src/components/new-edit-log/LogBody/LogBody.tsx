@@ -45,6 +45,10 @@ const feelList = [
 
 const exerciseTypes = ['Run', 'Bike', 'Swim', 'Other'];
 const metricTypes = ['Miles', 'Kilometers', 'Meters'];
+// The list's options are counted from 1.
+const optionOf = (options: string[], value: string): number =>
+  Math.max(options.findIndex((option) => option.toLowerCase() === value) + 1, 1);
+
 const feelSteps = [
   { value: 1, color: FeelColors[0] },
   { value: 2, color: FeelColors[1] },
@@ -76,7 +80,6 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
   const [distance, setDistance] = useState('');
   const [distanceStatus, setDistanceStatus] = useState<ImageInputStatus>(ImageInputStatus.NONE);
   const [metric, setMetric] = useState(metricTypes[0].toLowerCase());
-  const [time, setTime] = useState('');
   const [formattedTime, setFormattedTime] = useState('');
   const [timeStatus, setTimeStatus] = useState<ImageInputStatus>(ImageInputStatus.NONE);
   const [feel, setFeel] = useState(5);
@@ -84,6 +87,8 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
   const [logCreatedSuccess, setLogCreatedSuccess] = useState(false);
   const [errorCreatingLog, setErrorCreatingLog] = useState(false);
   const [errorUpdatingLog, setErrorUpdatingLog] = useState(false);
+
+  const saving = existingLog ? !!updateLogs?.[existingLog.log_id]?.isFetching : !!newLog?.isFetching;
 
   const classes = useStyles({ feel });
 
@@ -97,20 +102,15 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
   useEffect(() => {
     if (existingLog && existingLog.log_id) {
       setName(existingLog.name);
-      setLocation(existingLog.location);
+      setLocation(existingLog.location ?? '');
       setDate(existingLog.date);
       setType(existingLog.type);
-      setDistance(existingLog.distance.toFixed(2));
+      // Logs created with only a time have no distance (from the apps) or a distance of 0 (from the website).
+      setDistance(existingLog.distance ? existingLog.distance.toFixed(2) : '');
       setMetric(existingLog.metric);
-      setFormattedTime(existingLog.time);
+      setFormattedTime(existingLog.time ?? '');
       setFeel(+existingLog.feel - 1);
-      setDescription(existingLog.description);
-
-      const time = existingLog.time
-        ?.split('')
-        ?.filter((c) => c !== ':')
-        ?.reduce((time, char) => time + char, '');
-      setTime(time);
+      setDescription(existingLog.description ?? '');
     }
   }, [existingLog]);
 
@@ -136,7 +136,6 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
     setDateStatus(ImageInputStatus.NONE);
     setDistance('');
     setDistanceStatus(ImageInputStatus.NONE);
-    setTime('');
     setFormattedTime('');
     setTimeStatus(ImageInputStatus.NONE);
     setFeel(5);
@@ -180,52 +179,52 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
     }
   };
 
+  /**
+   * Marks a negative distance, a log with neither a distance nor a time, and when submitting, a time with 60 or more
+   * minutes or seconds (while typing, 36:25 is 3:62 for a moment).  Returns whether the distance and the time can be
+   * saved.
+   */
+  const checkDistanceAndTime = (newDistance: string, newFormattedTime: string, submitting = false): boolean => {
+    const distanceValid = +newDistance >= 0;
+    const timeValid = newFormattedTime.split(':').every((part, index, parts) => index < parts.length - 2 || +part < 60);
+    const missing = !(+newDistance > 0) && !/[1-9]/.test(newFormattedTime);
+
+    setDistanceStatus(
+      !distanceValid ? ImageInputStatus.FAILURE : missing ? ImageInputStatus.WARNING : ImageInputStatus.NONE,
+    );
+    setTimeStatus(
+      !timeValid && submitting ? ImageInputStatus.FAILURE : missing ? ImageInputStatus.WARNING : ImageInputStatus.NONE,
+    );
+    return distanceValid && timeValid && !missing;
+  };
+
   const onChangeDistance = (e: ChangeEvent<HTMLInputElement>): void => {
     const newDistance = e.target.value;
     setDistance(newDistance);
-
-    if (newDistance) {
-      setDistanceStatus(ImageInputStatus.NONE);
-      setTimeStatus(ImageInputStatus.NONE);
-    } else if (!time) {
-      setDistanceStatus(ImageInputStatus.WARNING);
-      setTimeStatus(ImageInputStatus.WARNING);
-    }
+    checkDistanceAndTime(newDistance, formattedTime);
   };
 
   const onChangeTime = (e: ChangeEvent<HTMLInputElement>): void => {
-    const value = e.target.value;
-    if (!value) {
-      setTime('');
-      setFormattedTime('');
+    const isNumber = /\d/;
 
-      setDistanceStatus(ImageInputStatus.WARNING);
-      setTimeStatus(ImageInputStatus.WARNING);
-    } else {
-      const isNumber = /\d/;
+    const newTime = e.target.value
+      .split('')
+      .filter((char) => isNumber.test(char))
+      .reduce((time, char) => time + char, '');
 
-      const newTime = value
+    if (newTime.length > 6) return;
+
+    let newFormattedTime = newTime;
+
+    if (newTime.length) {
+      newFormattedTime = newFormattedTime
         .split('')
-        .filter((char) => isNumber.test(char))
-        .reduce((time, char) => time + char, '');
-
-      let newFormattedTime = newTime;
-
-      if (newTime.length <= 6) {
-        if (newTime.length) {
-          newFormattedTime = newFormattedTime
-            .split('')
-            .map((char, index) => ((newFormattedTime.length - index) % 2 || !index ? char : `:${char}`))
-            .reduce((time, slice) => time + slice);
-        }
-
-        setTime(newTime);
-        setFormattedTime(newFormattedTime);
-      }
-
-      setDistanceStatus(ImageInputStatus.NONE);
-      setTimeStatus(ImageInputStatus.NONE);
+        .map((char, index) => ((newFormattedTime.length - index) % 2 || !index ? char : `:${char}`))
+        .reduce((time, slice) => time + slice);
     }
+
+    setFormattedTime(newFormattedTime);
+    checkDistanceAndTime(distance, newFormattedTime);
   };
 
   const onCreate = async (): Promise<void> => {
@@ -251,23 +250,25 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
     await dispatch(
       putLog(
         existingLog.log_id,
-        name,
-        location,
+        name.trim(),
+        location.trim(),
         date,
         type,
         +(+distance).toFixed(2),
         metric,
         '00:00:00'.slice(0, 8 - formattedTime.length) + formattedTime,
         feel + 1,
-        description,
+        description.trim(),
       ),
     );
   };
 
   const onSubmit = (): void => {
+    if (saving) return;
+
     let failedValidation = false;
 
-    if (!name) {
+    if (!name.trim()) {
       setNameStatus(ImageInputStatus.FAILURE);
       failedValidation = true;
     }
@@ -277,9 +278,7 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
       failedValidation = true;
     }
 
-    if (!distance && !time) {
-      setDistanceStatus(ImageInputStatus.WARNING);
-      setTimeStatus(ImageInputStatus.WARNING);
+    if (!checkDistanceAndTime(distance, formattedTime, true)) {
       failedValidation = true;
     }
 
@@ -363,7 +362,7 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
           <p className={classes.inputTitle}>Exercise Type</p>
           <AJSelect
             options={exerciseTypes?.map((type) => ({ content: type, value: type.toLowerCase() })) ?? []}
-            defaultOption={type ? exerciseTypes.indexOf(type.charAt(0).toUpperCase() + type.slice(1)) + 1 : 1}
+            defaultOption={optionOf(exerciseTypes, type)}
             className={classNames(classes.select, 'exerciseTypeSelect')}
             onClickListOption={(item: { content: string; value: string }): void => setType(item.value)}
           />
@@ -372,6 +371,7 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
           <div
             className={classNames(
               classes.distanceInput,
+              distanceStatus === ImageInputStatus.FAILURE && classes.inputError,
               distanceStatus === ImageInputStatus.WARNING && classes.inputWarning,
             )}
           >
@@ -389,7 +389,7 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
               />
               <AJSelect
                 options={metricTypes?.map((type) => ({ content: type, value: type.toLowerCase() })) ?? []}
-                defaultOption={1}
+                defaultOption={optionOf(metricTypes, metric)}
                 className={classNames(classes.select, 'exerciseMetricSelect')}
                 onClickListOption={(item: { content: string; value: string }): void => setMetric(item.value)}
               />
@@ -399,11 +399,17 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
               hidden={distanceStatus === ImageInputStatus.NONE}
               data-cypress="distanceInputTip"
             >
-              A distance is required if no time is entered.
+              {distanceStatus === ImageInputStatus.FAILURE
+                ? 'A distance may not be negative.'
+                : 'A distance is required if no time is entered.'}
             </p>
           </div>
           <div
-            className={classNames(classes.timeInput, timeStatus === ImageInputStatus.WARNING && classes.inputWarning)}
+            className={classNames(
+              classes.timeInput,
+              timeStatus === ImageInputStatus.FAILURE && classes.inputError,
+              timeStatus === ImageInputStatus.WARNING && classes.inputWarning,
+            )}
           >
             <p className={classes.inputTitle}>Time</p>
             <ImageInput
@@ -416,7 +422,9 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
               status={timeStatus}
             />
             <p className={classes.inputTip} hidden={timeStatus === ImageInputStatus.NONE} data-cypress="timeInputTip">
-              A time is required if no distance is entered.
+              {timeStatus === ImageInputStatus.FAILURE
+                ? 'Minutes and seconds must be less than 60.'
+                : 'A time is required if no distance is entered.'}
             </p>
           </div>
         </div>
@@ -448,7 +456,7 @@ const LogBody: React.FunctionComponent<Props> = ({ user, existingLog }) => {
         <div className={classes.actions}>
           <AJButton
             type="contained"
-            disabled={false}
+            disabled={saving}
             onClick={onSubmit}
             className={classNames(classes.submitButton, existingLog ? classes.editButton : classes.createButton)}
           >

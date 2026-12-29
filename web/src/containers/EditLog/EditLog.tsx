@@ -50,7 +50,10 @@ const EditLog: React.FunctionComponent<Props> = () => {
 
   return (
     <SignedInPage className={classes.editLog} headers={defaultHeaders} ready={logValidated}>
-      {(user) => (errorNotFound ? <NotFound fullPage={true} /> : <LogBody user={user} existingLog={log} />)}
+      {(user) =>
+        // A log that doesn't exist or couldn't be loaded has a serverError instead of its values.
+        errorNotFound || log?.serverError ? <NotFound fullPage={true} /> : <LogBody user={user} existingLog={log} />
+      }
     </SignedInPage>
   );
 };

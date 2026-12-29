@@ -6,7 +6,10 @@
 
 import React from 'react';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { Route, Routes } from 'react-router-dom';
 import LogBody from '../../../src/components/new-edit-log/LogBody';
+import EditLog from '../../../src/containers/EditLog/EditLog';
+import { signIn } from '../../../src/redux/modules/auth';
 import { getRangeView } from '../../../src/redux/modules/rangeView';
 import { Log, LogType, Metric } from '../../../src/redux/types';
 import { answerWith, dispatch, getState, requests, setupApiStore } from '../../test-utils/apiStore';
@@ -80,6 +83,8 @@ const expectRequests = async (count: number): Promise<void> => {
   await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
   expect(requests).toHaveLength(count);
 };
+
+const metricTypes = ['Miles', 'Kilometers', 'Meters'];
 
 const renderNewLog = (): void => renderPage(<LogBody user={andy} />);
 const renderExistingLog = (): void => renderPage(<LogBody user={andy} existingLog={existingLog} />);
@@ -244,6 +249,61 @@ describe('LogBody', () => {
       expect(tips()).toEqual([]);
     });
 
+    it('does not warn about the time when there is a distance', () => {
+      enter({ distance: '5', time: '3000' });
+      enter({ time: '' });
+      expect(tips()).toEqual([]);
+    });
+
+    it.each([
+      ['a blank name', { name: '  ' }],
+      ['99 seconds', { distance: '', time: '99' }],
+      ['60 minutes', { distance: '', time: '6000' }],
+      ['a negative distance', { distance: '-5' }],
+      ['a distance of zero and no time', { distance: '0' }]
+    ])('is not sent with %s', async (_invalid, invalid: Values) => {
+      enter({ name: 'Run', distance: '5' });
+      enter(invalid);
+      click('Create');
+      await expectRequests(0);
+    });
+
+    it.each([
+      ['-5', '', 'A distance may not be negative.'],
+      ['', '99', 'Minutes and seconds must be less than 60.']
+    ])('says what is wrong with the distance "%s" and the time "%s"', (distance, time, tip) => {
+      enter({ name: 'Run', distance, time });
+      click('Create');
+      expect(screen.getByText(tip).hidden).toBe(false);
+    });
+
+    it('does not mark the time while it is typed', () => {
+      enter({ name: 'Run', time: '362' });
+      expect(tips()).toEqual([]);
+    });
+
+    it('sends an hour of 99 minutes', async () => {
+      answerWith(created);
+      enter({ name: 'Run', time: '995959' });
+      click('Create');
+      await screen.findByText(CREATED);
+      expect(requests[0].data).toMatchObject({ time: '99:59:59' });
+    });
+
+    it('follows the mouse while the feel is dragged', () => {
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1000);
+      fireEvent.mouseDown(document.querySelector('.stepSlider'), { clientX: 550 });
+
+      ['Fairly Good', 'Good', 'Great', 'Fantastic', 'Average'].forEach((feel, index) => {
+        fireEvent.mouseMove(window, { clientX: index < 4 ? 650 + index * 100 : 550 });
+        expect(screen.getByText(feel)).toBeTruthy();
+      });
+
+      fireEvent.mouseUp(window);
+      fireEvent.mouseMove(window, { clientX: 950 });
+      expect(screen.getByText('Average')).toBeTruthy();
+    });
+
     it('is empty after a save, and can create another log', async () => {
       answerWith(created);
       enter({ name: 'Run', location: 'Riverside, CT', distance: '5', time: '3000', description: 'Sunny' });
@@ -406,6 +466,14 @@ describe('LogBody', () => {
       expect(currentPath()).toBe('/start');
     });
 
+    it('trims the values', async () => {
+      answerWith(updated);
+      enter({ name: '  Track ', location: ' Boston, MA ', description: ' Rainy\n' });
+      click('Submit Changes');
+      await waitFor(() => expect(currentPath()).toBe('/dashboard'));
+      expect(requests[0].data).toMatchObject({ name: 'Track', location: 'Boston, MA', description: 'Rainy' });
+    });
+
     it.each([
       ['the server fails', [failed]],
       ['there is no connection', []]
@@ -443,6 +511,79 @@ describe('LogBody', () => {
       renderExistingLog();
       expect(screen.queryByText(UPDATE_ERROR)).toBeNull();
     });
+  });
+
+  describe('for an existing log without', () => {
+    it('a distance, from the apps', async () => {
+      answerWith(updated);
+      renderPage(<LogBody user={andy} existingLog={{ ...existingLog, distance: null }} />);
+      expect(entered()).toMatchObject({ name: 'Bike Path', distance: '', time: '1:02:03' });
+
+      click('Submit Changes');
+      await waitFor(() => expect(currentPath()).toBe('/dashboard'));
+      expect(requests[0].data).toMatchObject({ distance: 0, time: '01:02:03' });
+    });
+
+    it('a time', async () => {
+      answerWith(updated);
+      renderPage(<LogBody user={andy} existingLog={{ ...existingLog, time: null }} />);
+      expect(entered()).toMatchObject({ distance: '20.50', time: '' });
+
+      click('Submit Changes');
+      await waitFor(() => expect(currentPath()).toBe('/dashboard'));
+      expect(requests[0].data).toMatchObject({ distance: 20.5, time: '00:00:00' });
+    });
+
+    it('a distance, from the website, is not saved once its time is removed', async () => {
+      renderPage(<LogBody user={andy} existingLog={{ ...existingLog, distance: 0 }} />);
+      expect(entered()).toMatchObject({ distance: '' });
+
+      enter({ time: '' });
+      click('Submit Changes');
+      expect(tips()).toEqual([DISTANCE_TIP, TIME_TIP]);
+      await expectRequests(0);
+    });
+  });
+
+  it.each([
+    [Metric.MILES, 'Miles'],
+    [Metric.KILOMETERS, 'Kilometers'],
+    [Metric.METERS, 'Meters']
+  ])('shows the metric %s of an existing log', (metric, label) => {
+    renderPage(<LogBody user={andy} existingLog={{ ...existingLog, metric }} />);
+    metricTypes.filter((other) => other !== label).forEach((other) => expect(screen.queryByText(other)).toBeNull());
+    expect(screen.getByText(label)).toBeTruthy();
+  });
+
+  it.each([
+    ['a new log', renderNewLog, 'Create', created],
+    ['an existing log', renderExistingLog, 'Submit Changes', updated]
+  ])('is sent once when the button for %s is clicked twice', async (_log, renderForm, submit, answer) => {
+    answerWith(answer);
+    renderForm();
+    enter({ name: 'Run', distance: '5' });
+    click(submit);
+    click(submit);
+    await expectRequests(1);
+  });
+
+  it('has no form when the log cannot be loaded', async () => {
+    answerWith(
+      { status: 201, data: { signed_in: true, username: 'andy' } },
+      { status: 200, data: { user: andy } }
+    );
+    await dispatch(signIn('andy', 'password'));
+
+    answerWith({ status: 404, data: { error: 'the log does not exist' } });
+    renderPage(
+      <Routes>
+        <Route path="/log/edit/:id" element={<EditLog />} />
+      </Routes>,
+      '/log/edit/7'
+    );
+    await waitFor(() => expect(getState().logs.items[7]?.serverError).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Submit Changes' })).toBeNull();
+    expect(screen.getByText('Page Not Found')).toBeTruthy();
   });
 
   it.each([

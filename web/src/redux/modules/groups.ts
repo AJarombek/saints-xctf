@@ -21,6 +21,7 @@ import { fn } from '../../datasources/fnRequest';
 import type { AppThunk } from '../store';
 import type { AxiosProgressEvent } from 'axios';
 import type { ApiError } from '../../datasources/apiRequest';
+import { replaceEntry } from '../../utils/replaceEntry';
 import { timeout } from '../../utils/timeout';
 import { s3 } from '../../datasources/s3Request';
 
@@ -213,23 +214,6 @@ const initialState: GroupState = {
   uploadingGroupPicture: {},
   updating: {},
 };
-
-/**
- * Replace one group's entry in a part of the state, and keep all others as they are.
- * @param state The state before the action.
- * @param key The part of the state to update.
- * @param groupId The ID of the group that the entry belongs to.
- * @param entry The new entry. To keep fields of the previous entry, spread it into the new one.
- * @return The state after the action.
- */
-function replaceEntry<K extends keyof GroupState>(
-  state: GroupState,
-  key: K,
-  groupId: number,
-  entry: GroupState[K][string],
-): GroupState {
-  return { ...state, [key]: { ...state[key], [groupId]: entry } };
-}
 
 export default function reducer(state = initialState, action: GroupActionTypes): GroupState {
   switch (action.type) {

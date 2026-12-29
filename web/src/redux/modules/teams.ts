@@ -10,6 +10,7 @@ import type { Group, Team, TeamState } from '../types';
 import type { Dispatch } from 'redux';
 import type { AppThunk } from '../store';
 import type { ApiError } from '../../datasources/apiRequest';
+import { replaceEntry } from '../../utils/replaceEntry';
 
 // Actions
 const GET_TEAM_GROUPS_REQUEST = 'saints-xctf-web/teams/GET_TEAM_GROUPS_REQUEST';
@@ -69,117 +70,40 @@ const initialState: TeamState = {
   search: {},
 };
 
-function getTeamGroupsRequestReducer(state: TeamState, action: GetTeamGroupsRequestAction): TeamState {
-  const existingTeamState = state.team[action.teamName] ?? {};
-
-  return {
-    ...state,
-    team: {
-      ...state.team,
-      [action.teamName]: {
-        ...existingTeamState,
-        groups: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function getTeamGroupsSuccessReducer(state: TeamState, action: GetTeamGroupsSuccessAction): TeamState {
-  const existingTeamState = state.team[action.teamName] ?? {};
-
-  return {
-    ...state,
-    team: {
-      ...state.team,
-      [action.teamName]: {
-        ...existingTeamState,
-        groups: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          items: action.groups,
-        },
-      },
-    },
-  };
-}
-
-function getTeamGroupsFailureReducer(state: TeamState, action: GetTeamGroupsFailureAction): TeamState {
-  const existingTeamState = state.team[action.teamName] ?? {};
-
-  return {
-    ...state,
-    team: {
-      ...state.team,
-      [action.teamName]: {
-        ...existingTeamState,
-        groups: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-export function getSearchTeamsRequestReducer(state: TeamState, action: SearchTeamsRequestAction): TeamState {
-  return {
-    ...state,
-    search: {
-      ...state.search,
-      [action.text]: {
-        isFetching: true,
-        lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-export function getSearchTeamsSuccessReducer(state: TeamState, action: SearchTeamsSuccessAction): TeamState {
-  return {
-    ...state,
-    search: {
-      ...state.search,
-      [action.text]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        items: action.teams,
-      },
-    },
-  };
-}
-
-export function getSearchTeamsFailureReducer(state: TeamState, action: SearchTeamsFailureAction): TeamState {
-  return {
-    ...state,
-    search: {
-      ...state.search,
-      [action.text]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        serverError: action.serverError,
-      },
-    },
-  };
-}
-
 export default function reducer(state = initialState, action: TeamActionTypes): TeamState {
   switch (action.type) {
     case GET_TEAM_GROUPS_REQUEST:
-      return getTeamGroupsRequestReducer(state, action);
+      return replaceEntry(state, 'team', action.teamName, {
+        ...state.team[action.teamName],
+        groups: { isFetching: true, lastUpdated: moment().unix() },
+      });
     case GET_TEAM_GROUPS_SUCCESS:
-      return getTeamGroupsSuccessReducer(state, action);
+      return replaceEntry(state, 'team', action.teamName, {
+        ...state.team[action.teamName],
+        groups: { isFetching: false, lastUpdated: moment().unix(), items: action.groups },
+      });
     case GET_TEAM_GROUPS_FAILURE:
-      return getTeamGroupsFailureReducer(state, action);
+      return replaceEntry(state, 'team', action.teamName, {
+        ...state.team[action.teamName],
+        groups: { isFetching: false, lastUpdated: moment().unix(), serverError: action.serverError },
+      });
     case SEARCH_TEAMS_REQUEST:
-      return getSearchTeamsRequestReducer(state, action);
+      return replaceEntry(state, 'search', action.text, {
+        isFetching: true,
+        lastUpdated: moment().unix(),
+      });
     case SEARCH_TEAMS_SUCCESS:
-      return getSearchTeamsSuccessReducer(state, action);
+      return replaceEntry(state, 'search', action.text, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        items: action.teams,
+      });
     case SEARCH_TEAMS_FAILURE:
-      return getSearchTeamsFailureReducer(state, action);
+      return replaceEntry(state, 'search', action.text, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        serverError: action.serverError,
+      });
     default:
       return state;
   }

@@ -10,6 +10,7 @@ import type { GroupMember, GroupMembers, MembershipsState } from '../types';
 import moment from 'moment';
 import type { AppThunk } from '../store';
 import type { ApiError } from '../../datasources/apiRequest';
+import { replaceEntry } from '../../utils/replaceEntry';
 
 // Actions
 const GET_GROUP_MEMBERSHIPS_REQUEST = 'saints-xctf-web/memberships/GET_GROUP_MEMBERSHIPS_REQUEST';
@@ -93,202 +94,80 @@ const initialState: MembershipsState = {
   deleteMemberships: {},
 };
 
-function getGroupMembershipsRequestReducer(state: MembershipsState): MembershipsState {
-  return {
-    ...state,
-    groups: {
-      isFetching: true,
-      lastUpdated: moment().unix(),
-      items: null,
-    },
-  };
-}
-
-function getGroupMembershipsSuccessReducer(
-  state: MembershipsState,
-  action: GetGroupMembershipsSuccessAction,
-): MembershipsState {
-  return {
-    ...state,
-    groups: {
-      isFetching: false,
-      lastUpdated: moment().unix(),
-      items: action.memberships,
-      serverError: null,
-    },
-  };
-}
-
-function getGroupMembershipsFailureReducer(
-  state: MembershipsState,
-  action: GetGroupMembershipsFailureAction,
-): MembershipsState {
-  return {
-    ...state,
-    groups: {
-      isFetching: false,
-      lastUpdated: moment().unix(),
-      items: null,
-      serverError: action.serverError,
-    },
-  };
-}
-
-function putGroupMembershipRequestReducer(
-  state: MembershipsState,
-  action: PutGroupMembershipRequestAction,
-): MembershipsState {
-  const existingGroupIdState = state.updateMemberships[action.groupId] ?? {};
-
-  return {
-    ...state,
-    updateMemberships: {
-      ...state.updateMemberships,
-      [action.groupId]: {
-        ...existingGroupIdState,
-        [action.username]: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function putGroupMembershipSuccessReducer(
-  state: MembershipsState,
-  action: PutGroupMembershipSuccessAction,
-): MembershipsState {
-  const existingGroupIdState = state.updateMemberships[action.groupId] ?? {};
-
-  return {
-    ...state,
-    updateMemberships: {
-      ...state.updateMemberships,
-      [action.groupId]: {
-        ...existingGroupIdState,
-        [action.username]: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          updated: true,
-        },
-      },
-    },
-  };
-}
-
-function putGroupMembershipFailureReducer(
-  state: MembershipsState,
-  action: PutGroupMembershipFailureAction,
-): MembershipsState {
-  const existingGroupIdState = state.updateMemberships[action.groupId] ?? {};
-
-  return {
-    ...state,
-    updateMemberships: {
-      ...state.updateMemberships,
-      [action.groupId]: {
-        ...existingGroupIdState,
-        [action.username]: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          updated: false,
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
-function deleteGroupMembershipRequestReducer(
-  state: MembershipsState,
-  action: DeleteGroupMembershipRequestAction,
-): MembershipsState {
-  const existingGroupIdState = state.deleteMemberships[action.groupId] ?? {};
-
-  return {
-    ...state,
-    deleteMemberships: {
-      ...state.deleteMemberships,
-      [action.groupId]: {
-        ...existingGroupIdState,
-        [action.username]: {
-          isFetching: true,
-          lastUpdated: moment().unix(),
-        },
-      },
-    },
-  };
-}
-
-function deleteGroupMembershipSuccessReducer(
-  state: MembershipsState,
-  action: DeleteGroupMembershipSuccessAction,
-): MembershipsState {
-  const existingGroupIdState = state.deleteMemberships[action.groupId] ?? {};
-
-  return {
-    ...state,
-    deleteMemberships: {
-      ...state.deleteMemberships,
-      [action.groupId]: {
-        ...existingGroupIdState,
-        [action.username]: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          deleted: true,
-        },
-      },
-    },
-  };
-}
-
-function deleteGroupMembershipFailureReducer(
-  state: MembershipsState,
-  action: DeleteGroupMembershipFailureAction,
-): MembershipsState {
-  const existingGroupIdState = state.deleteMemberships[action.groupId] ?? {};
-
-  return {
-    ...state,
-    deleteMemberships: {
-      ...state.deleteMemberships,
-      [action.groupId]: {
-        ...existingGroupIdState,
-        [action.username]: {
-          isFetching: false,
-          lastUpdated: moment().unix(),
-          deleted: false,
-          serverError: action.serverError,
-        },
-      },
-    },
-  };
-}
-
 export default function reducer(
   state: MembershipsState = initialState,
   action: MembershipsActionTypes,
 ): MembershipsState {
   switch (action.type) {
     case GET_GROUP_MEMBERSHIPS_REQUEST:
-      return getGroupMembershipsRequestReducer(state);
+      return {
+        ...state,
+        groups: {
+          isFetching: true,
+          lastUpdated: moment().unix(),
+          items: null,
+        },
+      };
     case GET_GROUP_MEMBERSHIPS_SUCCESS:
-      return getGroupMembershipsSuccessReducer(state, action);
+      return {
+        ...state,
+        groups: {
+          isFetching: false,
+          lastUpdated: moment().unix(),
+          items: action.memberships,
+          serverError: null,
+        },
+      };
     case GET_GROUP_MEMBERSHIPS_FAILURE:
-      return getGroupMembershipsFailureReducer(state, action);
+      return {
+        ...state,
+        groups: {
+          isFetching: false,
+          lastUpdated: moment().unix(),
+          items: null,
+          serverError: action.serverError,
+        },
+      };
     case PUT_GROUP_MEMBERSHIP_REQUEST:
-      return putGroupMembershipRequestReducer(state, action);
+      return replaceEntry(state, 'updateMemberships', action.groupId, {
+        ...state.updateMemberships[action.groupId],
+        [action.username]: { isFetching: true, lastUpdated: moment().unix() },
+      });
     case PUT_GROUP_MEMBERSHIP_SUCCESS:
-      return putGroupMembershipSuccessReducer(state, action);
+      return replaceEntry(state, 'updateMemberships', action.groupId, {
+        ...state.updateMemberships[action.groupId],
+        [action.username]: { isFetching: false, lastUpdated: moment().unix(), updated: true },
+      });
     case PUT_GROUP_MEMBERSHIP_FAILURE:
-      return putGroupMembershipFailureReducer(state, action);
+      return replaceEntry(state, 'updateMemberships', action.groupId, {
+        ...state.updateMemberships[action.groupId],
+        [action.username]: {
+          isFetching: false,
+          lastUpdated: moment().unix(),
+          updated: false,
+          serverError: action.serverError,
+        },
+      });
     case DELETE_GROUP_MEMBERSHIP_REQUEST:
-      return deleteGroupMembershipRequestReducer(state, action);
+      return replaceEntry(state, 'deleteMemberships', action.groupId, {
+        ...state.deleteMemberships[action.groupId],
+        [action.username]: { isFetching: true, lastUpdated: moment().unix() },
+      });
     case DELETE_GROUP_MEMBERSHIP_SUCCESS:
-      return deleteGroupMembershipSuccessReducer(state, action);
+      return replaceEntry(state, 'deleteMemberships', action.groupId, {
+        ...state.deleteMemberships[action.groupId],
+        [action.username]: { isFetching: false, lastUpdated: moment().unix(), deleted: true },
+      });
     case DELETE_GROUP_MEMBERSHIP_FAILURE:
-      return deleteGroupMembershipFailureReducer(state, action);
+      return replaceEntry(state, 'deleteMemberships', action.groupId, {
+        ...state.deleteMemberships[action.groupId],
+        [action.username]: {
+          isFetching: false,
+          lastUpdated: moment().unix(),
+          deleted: false,
+          serverError: action.serverError,
+        },
+      });
     default:
       return state;
   }

@@ -21,6 +21,7 @@ import type { Dispatch } from 'redux';
 import moment from 'moment';
 import type { AppThunk } from '../store';
 import type { ApiError } from '../../datasources/apiRequest';
+import { replaceEntry } from '../../utils/replaceEntry';
 
 // Actions
 const GET_LOG_REQUEST = 'saints-xctf-web/logs/GET_LOG_REQUEST';
@@ -220,10 +221,20 @@ const initialState: LogsState = {
   newComments: {} as NewComments,
 };
 
-function logFeedRequestReducer(state: LogsState, action: LogFeedRequestAction): LogsState {
+/**
+ * Update the page of the log feed that an action is about, and keep the feed's other pages. Other feeds are dropped.
+ * @param state The state before the action.
+ * @param action An action with the filter, bucket and page of a log feed.
+ * @param update Creates the new page from the previous one, which is undefined the first time.
+ * @return The state after the action.
+ */
+function updateFeedPage(
+  state: LogsState,
+  action: LogFeedRequestAction | LogFeedSuccessAction | LogFeedFailureAction | AddCommentToFeedAction,
+  update: (previous?: LogFeedPage) => LogFeedPage,
+): LogsState {
   const feedName = `${action.filterBy}-${action.bucket}`;
-  const existingPages = state.feeds[feedName]?.pages ?? {};
-  const existingPage = existingPages[action.page] ?? {};
+  const pages = state.feeds[feedName]?.pages;
 
   return {
     ...state,
@@ -232,336 +243,37 @@ function logFeedRequestReducer(state: LogsState, action: LogFeedRequestAction): 
         filterBy: action.filterBy,
         bucket: action.bucket,
         pages: {
-          ...existingPages,
-          [action.page]: {
-            ...existingPage,
-            isFetching: true,
-            lastUpdated: moment().unix(),
-          },
+          ...pages,
+          [action.page]: update(pages?.[action.page]),
         },
-      },
-    },
-  };
-}
-
-function logFeedSuccessReducer(state: LogsState, action: LogFeedSuccessAction): LogsState {
-  const feedName = `${action.filterBy}-${action.bucket}`;
-  const existingPages = state.feeds[feedName]?.pages ?? {};
-  const existingPage = existingPages[action.page] ?? {};
-
-  return {
-    ...state,
-    feeds: {
-      [feedName]: {
-        filterBy: action.filterBy,
-        bucket: action.bucket,
-        pages: {
-          ...existingPages,
-          [action.page]: {
-            ...existingPage,
-            isFetching: false,
-            lastUpdated: moment().unix(),
-            items: action.logs,
-            pages: action.pages,
-            serverError: null,
-          },
-        },
-      },
-    },
-  };
-}
-
-function logFeedFailureReducer(state: LogsState, action: LogFeedFailureAction): LogsState {
-  const feedName = `${action.filterBy}-${action.bucket}`;
-  const existingPages = state.feeds[feedName]?.pages ?? {};
-  const existingPage = existingPages[action.page] ?? {};
-
-  return {
-    ...state,
-    feeds: {
-      [feedName]: {
-        filterBy: action.filterBy,
-        bucket: action.bucket,
-        pages: {
-          ...existingPages,
-          [action.page]: {
-            ...existingPage,
-            isFetching: false,
-            lastUpdated: moment().unix(),
-            serverError: action.serverError,
-          },
-        },
-      },
-    },
-  };
-}
-
-function getLogRequestReducer(state: LogsState, action: GetLogRequestAction): LogsState {
-  return {
-    ...state,
-    items: {
-      [action.id]: {
-        isFetching: true,
-        lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-function getLogSuccessReducer(state: LogsState, action: GetLogSuccessAction): LogsState {
-  return {
-    ...state,
-    items: {
-      [action.id]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        ...action.log,
-        comments: action.comments,
-      },
-    },
-  };
-}
-
-function getLogFailureReducer(state: LogsState, action: GetLogFailureAction): LogsState {
-  return {
-    ...state,
-    items: {
-      [action.id]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function postLogRequestReducer(state: LogsState): LogsState {
-  return {
-    ...state,
-    newLog: {
-      isFetching: true,
-      lastUpdated: moment().unix(),
-    },
-  };
-}
-
-function postLogSuccessReducer(state: LogsState): LogsState {
-  return {
-    ...state,
-    newLog: {
-      isFetching: false,
-      lastUpdated: moment().unix(),
-      created: true,
-      serverError: null,
-    },
-  };
-}
-
-function postLogFailureReducer(state: LogsState, action: PostLogFailureAction): LogsState {
-  return {
-    ...state,
-    newLog: {
-      isFetching: false,
-      lastUpdated: moment().unix(),
-      created: false,
-      serverError: action.serverError,
-    },
-  };
-}
-
-function invalidateLogCreatedReducer(state: LogsState): LogsState {
-  return {
-    ...state,
-    newLog: {
-      ...state.newLog,
-      didInvalidate: true,
-    },
-  };
-}
-
-function putLogRequestReducer(state: LogsState, action: PutLogRequestAction): LogsState {
-  return {
-    ...state,
-    updateLogs: {
-      ...state.updateLogs,
-      [action.id]: {
-        isFetching: true,
-        lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-function putLogSuccessReducer(state: LogsState, action: PutLogSuccessAction): LogsState {
-  return {
-    ...state,
-    updateLogs: {
-      ...state.updateLogs,
-      [action.id]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        updated: true,
-        serverError: null,
-      },
-    },
-  };
-}
-
-function putLogFailureReducer(state: LogsState, action: PutLogFailureAction): LogsState {
-  return {
-    ...state,
-    updateLogs: {
-      ...state.updateLogs,
-      [action.id]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        updated: false,
-        serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function invalidateLogUpdatedReducer(state: LogsState, action: InvalidateLogUpdatedAction): LogsState {
-  const updateLog = state.updateLogs[action.id] ?? {};
-  return {
-    ...state,
-    updateLogs: {
-      ...state.updateLogs,
-      [action.id]: {
-        ...updateLog,
-        didInvalidate: true,
-      },
-    },
-  };
-}
-
-function deleteLogRequestReducer(state: LogsState, action: DeleteLogRequestAction): LogsState {
-  return {
-    ...state,
-    deletedLogs: {
-      ...state.deletedLogs,
-      [action.id]: {
-        isFetching: true,
-        lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-function deleteLogSuccessReducer(state: LogsState, action: DeleteLogSuccessAction): LogsState {
-  return {
-    ...state,
-    deletedLogs: {
-      ...state.deletedLogs,
-      [action.id]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        deleted: true,
-        serverError: null,
-      },
-    },
-  };
-}
-
-function deleteLogFailureReducer(state: LogsState, action: DeleteLogFailureAction): LogsState {
-  return {
-    ...state,
-    deletedLogs: {
-      ...state.deletedLogs,
-      [action.id]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        deleted: false,
-        serverError: action.serverError,
-      },
-    },
-  };
-}
-
-function postCommentRequestReducer(state: LogsState, action: PostCommentRequestAction): LogsState {
-  const existingNewComments = state.newComments ?? {};
-  return {
-    ...state,
-    newComments: {
-      ...existingNewComments,
-      [action.logId]: {
-        isFetching: true,
-        lastUpdated: moment().unix(),
-      },
-    },
-  };
-}
-
-function postCommentSuccessReducer(state: LogsState, action: PostCommentSuccessAction): LogsState {
-  const existingNewComments = state.newComments ?? {};
-  return {
-    ...state,
-    newComments: {
-      ...existingNewComments,
-      [action.logId]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        created: true,
-        serverError: null,
-      },
-    },
-  };
-}
-
-function postCommentFailureReducer(state: LogsState, action: PostCommentFailureAction): LogsState {
-  const existingNewComments = state.newComments ?? {};
-  return {
-    ...state,
-    newComments: {
-      ...existingNewComments,
-      [action.logId]: {
-        isFetching: false,
-        lastUpdated: moment().unix(),
-        created: false,
-        serverError: action.serverError,
       },
     },
   };
 }
 
 function addCommentToFeedReducer(state: LogsState, action: AddCommentToFeedAction): LogsState {
-  const feedName = `${action.filterBy}-${action.bucket}`;
-  const existingPages = state.feeds[feedName]?.pages ?? {};
-  const existingPage = existingPages[action.page] ?? ({} as LogFeedPage);
-
-  const newItems = [...existingPage.items];
-  newItems[action.index].comments = [
-    {
-      comment_id: -1,
-      username: action.username,
-      first: action.first,
-      last: action.last,
-      log_id: action.logId,
-      time: moment().format('YYYY-MM-DD HH:mm:ss'),
-      content: action.content,
-    },
-    ...newItems[action.index].comments,
-  ];
-
-  return {
-    ...state,
-    feeds: {
-      [feedName]: {
-        filterBy: action.filterBy,
-        bucket: action.bucket,
-        pages: {
-          ...existingPages,
-          [action.page]: {
-            ...existingPage,
-            isFetching: false,
-            lastUpdated: moment().unix(),
-            items: newItems,
-          },
-        },
+  return updateFeedPage(state, action, (previous) => {
+    const newItems = [...previous.items];
+    newItems[action.index].comments = [
+      {
+        comment_id: -1,
+        username: action.username,
+        first: action.first,
+        last: action.last,
+        log_id: action.logId,
+        time: moment().format('YYYY-MM-DD HH:mm:ss'),
+        content: action.content,
       },
-    },
-  };
+      ...newItems[action.index].comments,
+    ];
+
+    return {
+      ...previous,
+      isFetching: false,
+      lastUpdated: moment().unix(),
+      items: newItems,
+    };
+  });
 }
 
 function addCommentReducer(state: LogsState, action: AddCommentAction): LogsState {
@@ -660,45 +372,158 @@ export function logFeedFailure(
 export default function reducer(state: LogsState = initialState, action: LogsActionTypes): LogsState {
   switch (action.type) {
     case LOG_FEED_REQUEST:
-      return logFeedRequestReducer(state, action);
+      return updateFeedPage(state, action, (previous) => ({
+        ...previous,
+        isFetching: true,
+        lastUpdated: moment().unix(),
+      }));
     case LOG_FEED_SUCCESS:
-      return logFeedSuccessReducer(state, action);
+      return updateFeedPage(state, action, (previous) => ({
+        ...previous,
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        items: action.logs,
+        pages: action.pages,
+        serverError: null,
+      }));
     case LOG_FEED_FAILURE:
-      return logFeedFailureReducer(state, action);
+      return updateFeedPage(state, action, (previous) => ({
+        ...previous,
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        serverError: action.serverError,
+      }));
     case GET_LOG_REQUEST:
-      return getLogRequestReducer(state, action);
+      return {
+        ...state,
+        items: {
+          [action.id]: {
+            isFetching: true,
+            lastUpdated: moment().unix(),
+          },
+        },
+      };
     case GET_LOG_SUCCESS:
-      return getLogSuccessReducer(state, action);
+      return {
+        ...state,
+        items: {
+          [action.id]: {
+            isFetching: false,
+            lastUpdated: moment().unix(),
+            ...action.log,
+            comments: action.comments,
+          },
+        },
+      };
     case GET_LOG_FAILURE:
-      return getLogFailureReducer(state, action);
+      return {
+        ...state,
+        items: {
+          [action.id]: {
+            isFetching: false,
+            lastUpdated: moment().unix(),
+            serverError: action.serverError,
+          },
+        },
+      };
     case POST_LOG_REQUEST:
-      return postLogRequestReducer(state);
+      return {
+        ...state,
+        newLog: {
+          isFetching: true,
+          lastUpdated: moment().unix(),
+        },
+      };
     case POST_LOG_SUCCESS:
-      return postLogSuccessReducer(state);
+      return {
+        ...state,
+        newLog: {
+          isFetching: false,
+          lastUpdated: moment().unix(),
+          created: true,
+          serverError: null,
+        },
+      };
     case POST_LOG_FAILURE:
-      return postLogFailureReducer(state, action);
+      return {
+        ...state,
+        newLog: {
+          isFetching: false,
+          lastUpdated: moment().unix(),
+          created: false,
+          serverError: action.serverError,
+        },
+      };
     case INVALIDATE_LOG_CREATED:
-      return invalidateLogCreatedReducer(state);
+      return {
+        ...state,
+        newLog: {
+          ...state.newLog,
+          didInvalidate: true,
+        },
+      };
     case PUT_LOG_REQUEST:
-      return putLogRequestReducer(state, action);
+      return replaceEntry(state, 'updateLogs', action.id, {
+        isFetching: true,
+        lastUpdated: moment().unix(),
+      });
     case PUT_LOG_SUCCESS:
-      return putLogSuccessReducer(state, action);
+      return replaceEntry(state, 'updateLogs', action.id, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        updated: true,
+        serverError: null,
+      });
     case PUT_LOG_FAILURE:
-      return putLogFailureReducer(state, action);
+      return replaceEntry(state, 'updateLogs', action.id, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        updated: false,
+        serverError: action.serverError,
+      });
     case INVALIDATE_LOG_UPDATED:
-      return invalidateLogUpdatedReducer(state, action);
+      return replaceEntry(state, 'updateLogs', action.id, {
+        ...state.updateLogs[action.id],
+        didInvalidate: true,
+      });
     case DELETE_LOG_REQUEST:
-      return deleteLogRequestReducer(state, action);
+      return replaceEntry(state, 'deletedLogs', action.id, {
+        isFetching: true,
+        lastUpdated: moment().unix(),
+      });
     case DELETE_LOG_SUCCESS:
-      return deleteLogSuccessReducer(state, action);
+      return replaceEntry(state, 'deletedLogs', action.id, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        deleted: true,
+        serverError: null,
+      });
     case DELETE_LOG_FAILURE:
-      return deleteLogFailureReducer(state, action);
+      return replaceEntry(state, 'deletedLogs', action.id, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        deleted: false,
+        serverError: action.serverError,
+      });
     case POST_COMMENT_REQUEST:
-      return postCommentRequestReducer(state, action);
+      return replaceEntry(state, 'newComments', action.logId, {
+        isFetching: true,
+        lastUpdated: moment().unix(),
+      });
     case POST_COMMENT_SUCCESS:
-      return postCommentSuccessReducer(state, action);
+      return replaceEntry(state, 'newComments', action.logId, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        created: true,
+        serverError: null,
+      });
     case POST_COMMENT_FAILURE:
-      return postCommentFailureReducer(state, action);
+      return replaceEntry(state, 'newComments', action.logId, {
+        isFetching: false,
+        lastUpdated: moment().unix(),
+        created: false,
+        serverError: action.serverError,
+      });
     case ADD_COMMENT_TO_FEED:
       return addCommentToFeedReducer(state, action);
     case ADD_COMMENT:

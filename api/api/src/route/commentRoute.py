@@ -204,16 +204,7 @@ def comment_post():
         return response
 
     comment_to_add.time = datetime.now()
-    comment_to_add.created_date = datetime.now()
-    comment_to_add.created_app = "saints-xctf-api"
-    comment_to_add.created_user = None
-    comment_to_add.modified_date = None
-    comment_to_add.modified_app = None
-    comment_to_add.modified_user = None
-    comment_to_add.deleted_date = None
-    comment_to_add.deleted_app = None
-    comment_to_add.deleted_user = None
-    comment_to_add.deleted = False
+    comment_to_add.mark_created()
 
     comment_added_successfully: bool = CommentDao.add_comment(
         new_comment=comment_to_add
@@ -472,11 +463,7 @@ def comment_with_id_soft_delete(comment_id):
         return response
 
     # Update the comment model to reflect the soft delete
-    existing_comment.deleted = True
-    existing_comment.deleted_date = datetime.now()
-    existing_comment.deleted_app = "saints-xctf-api"
-    existing_comment.modified_date = datetime.now()
-    existing_comment.modified_app = "saints-xctf-api"
+    existing_comment.mark_deleted()
 
     is_deleted: bool = CommentDao.soft_delete_comment(existing_comment)
 

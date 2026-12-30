@@ -239,16 +239,7 @@ def logs_post() -> Response:
             log_to_add.pace = calculate_mile_pace(log_to_add.miles, log_to_add.time)
 
     log_to_add.time_created = datetime.now()
-    log_to_add.created_date = datetime.now()
-    log_to_add.created_app = "saints-xctf-api"
-    log_to_add.created_user = None
-    log_to_add.modified_date = None
-    log_to_add.modified_app = None
-    log_to_add.modified_user = None
-    log_to_add.deleted_date = None
-    log_to_add.deleted_app = None
-    log_to_add.deleted_user = None
-    log_to_add.deleted = False
+    log_to_add.mark_created()
 
     log_added_successfully = LogDao.add_log(new_log=log_to_add)
 
@@ -560,11 +551,7 @@ def log_by_id_soft_delete(log_id) -> Response:
         return response
 
     # Update the comment model to reflect the soft delete
-    existing_log.deleted = True
-    existing_log.deleted_date = datetime.now()
-    existing_log.deleted_app = "saints-xctf-api"
-    existing_log.modified_date = datetime.now()
-    existing_log.modified_app = "saints-xctf-api"
+    existing_log.mark_deleted()
 
     is_deleted: bool = LogDao.soft_delete_log(existing_log)
 

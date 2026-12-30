@@ -366,17 +366,8 @@ def user_post() -> Response:
 
     now = datetime.now()
     user_to_add.member_since = now.date()
-    user_to_add.created_date = now
     user_to_add.last_signin = now
-    user_to_add.created_app = "saints-xctf-api"
-    user_to_add.created_user = None
-    user_to_add.modified_date = None
-    user_to_add.modified_app = None
-    user_to_add.modified_user = None
-    user_to_add.deleted_date = None
-    user_to_add.deleted_app = None
-    user_to_add.deleted_user = None
-    user_to_add.deleted = False
+    user_to_add.mark_created(now=now)
     username = user_to_add.username
 
     try:
@@ -606,11 +597,7 @@ def user_by_username_soft_delete(username) -> Response:
         return response
 
     # Update the user model to reflect the soft delete
-    existing_user.deleted = True
-    existing_user.deleted_date = datetime.now()
-    existing_user.deleted_app = "saints-xctf-api"
-    existing_user.modified_date = datetime.now()
-    existing_user.modified_app = "saints-xctf-api"
+    existing_user.mark_deleted()
 
     is_deleted: bool = UserDao.soft_delete_user(existing_user)
 

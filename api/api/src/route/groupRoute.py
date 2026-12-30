@@ -23,6 +23,7 @@ from sqlalchemy.engine import RowMapping
 
 from decorators import auth_required
 from utils.jwt import get_claims
+from utils.statistics import compile_statistics
 from model.Group import Group
 from model.GroupData import GroupData
 from model.GroupMemberData import GroupMemberData
@@ -1079,76 +1080,10 @@ def compile_group_statistics(group_object: Group):
     Query group statistics and combine them into a single map.
     :param group_object: A group object containing information such as the preferred week start date.
     """
-    group_name = group_object.group_name
-
-    miles: Optional[RowMapping] = LogDao.get_group_miles(group_name)
-    miles_past_year: Optional[RowMapping] = LogDao.get_group_miles_interval(
-        group_name, "year"
+    return compile_statistics(
+        LogDao.get_group_miles_interval,
+        LogDao.get_group_miles_interval_by_type,
+        LogDao.get_group_avg_feel_interval,
+        group_object.group_name,
+        group_object.week_start,
     )
-    miles_past_month: Optional[RowMapping] = LogDao.get_group_miles_interval(
-        group_name, "month"
-    )
-    miles_past_week: Optional[RowMapping] = LogDao.get_group_miles_interval(
-        group_name, "week", week_start=group_object.week_start
-    )
-    run_miles: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
-        group_name, "run"
-    )
-    run_miles_past_year: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
-        group_name, "run", "year"
-    )
-    run_miles_past_month: Optional[RowMapping] = (
-        LogDao.get_group_miles_interval_by_type(group_name, "run", "month")
-    )
-    run_miles_past_week: Optional[RowMapping] = LogDao.get_group_miles_interval_by_type(
-        group_name, "run", "week", week_start=group_object.week_start
-    )
-    all_time_feel: Optional[RowMapping] = LogDao.get_group_avg_feel(group_name)
-    year_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
-        group_name, "year"
-    )
-    month_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
-        group_name, "month"
-    )
-    week_feel: Optional[RowMapping] = LogDao.get_group_avg_feel_interval(
-        group_name, "week", week_start=group_object.week_start
-    )
-
-    return {
-        "miles_all_time": float(0 if miles["total"] is None else miles["total"]),
-        "miles_past_year": float(
-            0 if miles_past_year["total"] is None else miles_past_year["total"]
-        ),
-        "miles_past_month": float(
-            0 if miles_past_month["total"] is None else miles_past_month["total"]
-        ),
-        "miles_past_week": float(
-            0 if miles_past_week["total"] is None else miles_past_week["total"]
-        ),
-        "run_miles_all_time": float(
-            0 if run_miles["total"] is None else run_miles["total"]
-        ),
-        "run_miles_past_year": float(
-            0 if run_miles_past_year["total"] is None else run_miles_past_year["total"]
-        ),
-        "run_miles_past_month": float(
-            0
-            if run_miles_past_month["total"] is None
-            else run_miles_past_month["total"]
-        ),
-        "run_miles_past_week": float(
-            0 if run_miles_past_week["total"] is None else run_miles_past_week["total"]
-        ),
-        "feel_all_time": float(
-            0 if all_time_feel["average"] is None else all_time_feel["average"]
-        ),
-        "feel_past_year": float(
-            0 if year_feel["average"] is None else year_feel["average"]
-        ),
-        "feel_past_month": float(
-            0 if month_feel["average"] is None else month_feel["average"]
-        ),
-        "feel_past_week": float(
-            0 if week_feel["average"] is None else week_feel["average"]
-        ),
-    }

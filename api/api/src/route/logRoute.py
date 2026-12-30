@@ -31,6 +31,20 @@ from utils.notifications import notify_log
 log_route = Blueprint("log_route", __name__, url_prefix="/v2/logs")
 
 
+def log_to_dict(log: Log) -> dict:
+    """
+    An exercise log as JSON, with its date, time and pace as text.
+    :param log: The exercise log.
+    :return: The log's fields.
+    """
+    log_dict = LogData(log).__dict__
+    return log_dict | {
+        key: str(log_dict[key])
+        for key in ("date", "time", "pace")
+        if log_dict.get(key) is not None
+    }
+
+
 @log_route.route("", methods=["GET", "POST"])
 @auth_required()
 def logs_redirect() -> Response:
@@ -138,7 +152,7 @@ def logs_get() -> Response:
     log_dicts = []
 
     for log in logs_data:
-        log_dict: dict = LogData(log).__dict__
+        log_dict = log_to_dict(log)
         log_comments = CommentDao.get_comments_by_log_id(log.log_id)
 
         comment_dicts = []
@@ -150,13 +164,6 @@ def logs_get() -> Response:
             comment_dicts.append(comment_dict)
 
         log_dict["comments"] = comment_dicts
-
-        if log_dict.get("date") is not None:
-            log_dict["date"] = str(log_dict["date"])
-        if log_dict.get("time") is not None:
-            log_dict["time"] = str(log_dict["time"])
-        if log_dict.get("pace") is not None:
-            log_dict["pace"] = str(log_dict["pace"])
 
         log_dicts.append(log_dict)
 
@@ -248,14 +255,7 @@ def logs_post() -> Response:
     if log_added_successfully:
         log_added: Log = LogDao.get_log_by_id(log_id=log_to_add.log_id)
 
-        log_dict: dict = LogData(log_added).__dict__
-
-        if log_dict.get("date") is not None:
-            log_dict["date"] = str(log_dict["date"])
-        if log_dict.get("time") is not None:
-            log_dict["time"] = str(log_dict["time"])
-        if log_dict.get("pace") is not None:
-            log_dict["pace"] = str(log_dict["pace"])
+        log_dict = log_to_dict(log_added)
 
         notify_log(log_added.log_id, jwt_username, log_added.description)
 
@@ -294,14 +294,7 @@ def log_by_id_get(log_id) -> Response:
 
             comment_dicts.append(comment_dict)
 
-        log_dict = LogData(log).__dict__
-
-        if log_dict.get("date") is not None:
-            log_dict["date"] = str(log_dict["date"])
-        if log_dict.get("time") is not None:
-            log_dict["time"] = str(log_dict["time"])
-        if log_dict.get("pace") is not None:
-            log_dict["pace"] = str(log_dict["pace"])
+        log_dict = log_to_dict(log)
 
         response = jsonify(
             {"self": f"/v2/logs/{log_id}", "log": log_dict, "comments": comment_dicts}
@@ -385,14 +378,7 @@ def log_by_id_put(log_id) -> Response:
         if is_updated:
             updated_log: Log = LogDao.get_log_by_id(log_id=new_log.log_id)
 
-            log_dict: dict = LogData(updated_log).__dict__
-
-            if log_dict.get("date") is not None:
-                log_dict["date"] = str(log_dict["date"])
-            if log_dict.get("time") is not None:
-                log_dict["time"] = str(log_dict["time"])
-            if log_dict.get("pace") is not None:
-                log_dict["pace"] = str(log_dict["pace"])
+            log_dict = log_to_dict(updated_log)
 
             notify_log(
                 updated_log.log_id,

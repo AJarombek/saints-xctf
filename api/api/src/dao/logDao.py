@@ -74,15 +74,6 @@ class LogDao:
         return db.session.execute(text(query), params).mappings().first()
 
     @staticmethod
-    def get_user_miles(username: str) -> Optional[RowMapping]:
-        """
-        Get the total exercise miles for a user
-        :param username: Unique identifier for a user
-        :return: The total number of miles exercised
-        """
-        return LogDao._user_statistic("SUM(miles) AS total", username)
-
-    @staticmethod
     def get_user_miles_interval(
         username: str, interval: str = None, week_start: WeekStart = "monday"
     ) -> Optional[RowMapping]:
@@ -120,15 +111,6 @@ class LogDao:
         return LogDao._user_statistic(
             "SUM(miles) AS total", username, interval, week_start, exercise_type
         )
-
-    @staticmethod
-    def get_user_avg_feel(username: str) -> Optional[RowMapping]:
-        """
-        Retrieve the average feel statistic for a user
-        :param username: Unique identifier for a user
-        :return: The average feel
-        """
-        return LogDao._user_statistic("AVG(feel) AS average", username)
 
     @staticmethod
     def get_user_avg_feel_interval(
@@ -187,15 +169,6 @@ class LogDao:
         return db.session.execute(text(query), params).mappings().first()
 
     @staticmethod
-    def get_group_miles(group_name: str) -> Optional[RowMapping]:
-        """
-        Get the total exercise miles for all the users in a group.
-        :param group_name: Unique name for a group.
-        :return: The total number of miles exercised.
-        """
-        return LogDao._group_statistic("SUM(miles) AS total", group_name)
-
-    @staticmethod
     def get_group_miles_interval(
         group_name: str, interval: str = None, week_start: WeekStart = "monday"
     ) -> Optional[RowMapping]:
@@ -233,15 +206,6 @@ class LogDao:
         return LogDao._group_statistic(
             "SUM(miles) AS total", group_name, interval, week_start, exercise_type
         )
-
-    @staticmethod
-    def get_group_avg_feel(group_name: str) -> Optional[RowMapping]:
-        """
-        Retrieve the average feel statistic for a group.
-        :param group_name: A name which uniquely identifies a group.
-        :return: The average feel.
-        """
-        return LogDao._group_statistic("AVG(feel) AS average", group_name)
 
     @staticmethod
     def get_group_avg_feel_interval(

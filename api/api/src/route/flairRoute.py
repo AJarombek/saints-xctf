@@ -4,8 +4,6 @@ Author: Andrew Jarombek
 Date: 7/5/2019
 """
 
-from datetime import datetime
-
 from flask import (
     Blueprint,
     request,
@@ -112,16 +110,7 @@ def flair_post():
 
     flair_data = Flair({"username": username, "flair": flair_content})
 
-    flair_data.created_date = datetime.now()
-    flair_data.created_app = "saints-xctf-api"
-    flair_data.created_user = None
-    flair_data.modified_date = None
-    flair_data.modified_app = None
-    flair_data.modified_user = None
-    flair_data.deleted_date = None
-    flair_data.deleted_app = None
-    flair_data.deleted_user = None
-    flair_data.deleted = False
+    flair_data.mark_created()
 
     flair_added: bool = FlairDao.add_flair(flair_data)
 

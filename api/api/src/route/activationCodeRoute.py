@@ -174,16 +174,7 @@ def activation_code_post() -> Response:
         return response
 
     # The created date must be accurate, don't trust the date coming from the client.
-    code_to_add.created_date = datetime.now()
-    code_to_add.created_app = "saints-xctf-api"
-    code_to_add.created_user = jwt_username
-    code_to_add.modified_date = None
-    code_to_add.modified_app = None
-    code_to_add.modified_user = None
-    code_to_add.deleted_date = None
-    code_to_add.deleted_app = None
-    code_to_add.deleted_user = None
-    code_to_add.deleted = False
+    code_to_add.mark_created(user=jwt_username)
 
     code_added_successfully: bool = ActivationCodeDao.add_activation_code(
         new_code=code_to_add
@@ -382,11 +373,7 @@ def activation_code_by_code_soft_delete(code: str) -> Response:
         return response
 
     # Update the activation code model to reflect the soft delete
-    existing_code.deleted = True
-    existing_code.deleted_date = datetime.now()
-    existing_code.deleted_app = "saints-xctf-api"
-    existing_code.modified_date = datetime.now()
-    existing_code.modified_app = "saints-xctf-api"
+    existing_code.mark_deleted()
 
     is_deleted = ActivationCodeDao.soft_delete_code(existing_code)
 

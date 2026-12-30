@@ -376,11 +376,7 @@ def notification_by_id_soft_delete(notification_id) -> Response:
         return response
 
     # Update the notification model to reflect the soft delete
-    existing_notification.deleted = True
-    existing_notification.deleted_date = datetime.now()
-    existing_notification.deleted_app = "saints-xctf-api"
-    existing_notification.modified_date = datetime.now()
-    existing_notification.modified_app = "saints-xctf-api"
+    existing_notification.mark_deleted()
 
     is_deleted: bool = NotificationDao.soft_delete_notification(existing_notification)
 

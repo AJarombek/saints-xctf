@@ -16,6 +16,9 @@ on:
 
   workflow_dispatch:
 
+  # iOS Release runs these before it releases the app
+  workflow_call:
+
 permissions:
   contents: read
 

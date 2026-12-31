@@ -34,19 +34,31 @@ TEST_RUNNER_STUB_PORT=9090 xcodebuild test-without-building ...
 
 ### Release a Version
 
-Xcode Cloud builds the app for a tag that starts with `ios/v`, signs it and sends it to TestFlight.
+The **iOS Release** workflow (`.github/workflows/ios-release.yml`) releases the app from `main` to TestFlight.  It runs
+the iOS checks, then pushes a tag such as `ios/v2.3.0-12` (the app's `MARKETING_VERSION` and the run's number).  Xcode
+Cloud builds, signs and uploads the app for every tag that starts with `ios/v`, so only push one by hand to release.
 
-1. Change `MARKETING_VERSION` of the app in Xcode, and add the version to the list below.
-2. Merge the change, then push a tag:
+1. Change `MARKETING_VERSION` of the app in Xcode, and add the version to the list below.  The App Store refuses a
+   version it already has, so raise it after each release that reaches the App Store.
+2. Merge the change, then run the workflow on `main`:
 
    ```bash
-   git tag ios/v2.3.0 origin/main
-   git push origin ios/v2.3.0
+   gh workflow run ios-release.yml --ref main
    ```
 
+   It waits for Xcode Cloud's result.  Apple then takes a few minutes to process the build for TestFlight.
 3. Try the build in TestFlight, then submit it for review in App Store Connect.
 
-The Xcode Cloud workflow is configured in App Store Connect.  It sets the build number by itself.
+Xcode Cloud sets the build number by itself.  Its workflow is configured in App Store Connect, under Xcode Cloud >
+Manage Workflows, by an Admin or App Manager:
+
+- Name: `Release`.  The iOS Release workflow only counts the results of a workflow with that name.
+- Start conditions: only Tag Changes, with "Tags beginning with" `ios/v`.  With Branch Changes, every merge to `main`
+  starts a build.
+- Actions: only Archive - iOS, with the scheme `SaintsXCTF` and the deployment preparation "TestFlight and App Store".
+- Post-actions: TestFlight Internal Testing, with the group of testers.
+
+`ci_scripts/ci_post_clone.sh` runs after Xcode Cloud clones the repository.  It installs the CocoaPods packages.
 
 ### Releases
 

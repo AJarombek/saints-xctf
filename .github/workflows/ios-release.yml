@@ -1,0 +1,108 @@
+# GitHub Action that releases the iOS app from main to TestFlight.  Start it by hand with the Run workflow button.
+# It checks the version, runs the iOS checks, then pushes a tag (ios/v<version>-<run number>).  Xcode Cloud's Release
+# workflow builds, signs and uploads the app for a tag that starts with ios/v, and this waits for its result.
+# Setup and details: "Release a Version" in ios/README.md.
+# Author: Andrew Jarombek
+# Date: 12/31/2026
+
+name: iOS Release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-release
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Check the setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.app.outputs.version }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the Branch and the Version
+        id: app
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Releases run from main, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+          version=$(grep -o 'MARKETING_VERSION = [^;]*' ios/SaintsXCTF.xcodeproj/project.pbxproj | cut -d' ' -f3 | sort -u)
+          if ! [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
+            echo "::error::The app's MARKETING_VERSION ($version) isn't one version the App Store accepts, like 2.3.0."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: iOS Checks
+    needs: setup
+    uses: ./.github/workflows/ios-checks.yml
+
+  release:
+    name: Xcode Cloud
+    needs: [setup, checks]
+    runs-on: ubuntu-latest
+    # If this runs out, Xcode Cloud carries on: look at the build in App Store Connect before starting another.
+    timeout-minutes: 120
+    permissions:
+      contents: write # push the tag
+      statuses: read # read Xcode Cloud's result
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ios/v${{ needs.setup.outputs.version }}-${{ github.run_number }}
+
+    steps:
+      # Xcode Cloud reports on the commit, which can have the result of an earlier release, so only newer statuses
+      # count.  Its other workflows report on the same commit, so only the Release workflow's statuses count.
+      - name: Push the Tag and Wait for Xcode Cloud
+        run: |
+          latest() {
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses?per_page=100" --jq "
+              [.[] | select(.creator.login == \"xcode-cloud[bot]\" and (.context | endswith(\"| Release\")) and .id > $1)]
+              | max_by(.id) // empty | \"\(.id) \(.state) \(.target_url)\""
+          }
+          before=$(latest 0)
+          before=${before%% *}
+
+          # A rerun finds its own tag, which already started a build.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2> /dev/null; then
+            echo "::error::$TAG already exists.  Start a new run instead of rerunning this one."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          echo "Pushed $TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          started=''
+          while true; do
+            sleep 30
+            # A failed request is tried again on the next round.
+            read -r _ state url <<< "$(latest "${before:-0}" || true)"
+            case "$state" in
+              success)
+                echo "Xcode Cloud finished: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              failure | error)
+                echo "::error::Xcode Cloud's build failed: $url"
+                exit 1
+                ;;
+              pending) started=yes ;;
+              *)
+                if [ -z "$started" ] && [ "$SECONDS" -gt 1200 ]; then
+                  echo "::error::Xcode Cloud hasn't started after 20 minutes.  Check its Release workflow in App Store Connect."
+                  exit 1
+                fi
+                ;;
+            esac
+            echo "$(date +%T) ${state:-no status}"
+          done

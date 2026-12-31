@@ -5,15 +5,12 @@
  */
 
 import { api } from '../../datasources/apiRequest';
-import { fn } from '../../datasources/fnRequest';
 import moment from 'moment';
 import type { Dispatch } from 'redux';
 import type { Flair, ProfileState, TeamGroupMapping, TeamMembership, User, UserDetails, Stats } from '../types';
 import type { AppThunk } from '../store';
-import type { AxiosProgressEvent } from 'axios';
 import type { ApiError } from '../../datasources/apiRequest';
-import { timeout } from '../../utils/timeout';
-import { s3 } from '../../datasources/s3Request';
+import { uploadPicture } from '../../datasources/s3Request';
 
 // Actions
 const GET_USER_REQUEST = 'saints-xctf-web/profile/GET_USER_REQUEST';
@@ -598,44 +595,12 @@ export function uploadProfilePicture(username: string, file: File): AppThunk<Pro
     dispatch(postProfilePictureRequest(username, file.size));
 
     try {
-      const signedUrlResponse = await fn.post('/uasset/signed-url/user', { username, contentType: file.type });
-
-      const { key, uploadUrl }: { key: string; uploadUrl: string } = signedUrlResponse.data;
-
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-
-      while (reader.readyState === reader.LOADING) {
-        await timeout(100);
-      }
-
-      const image: string = reader.result as string;
-      const binary = atob(image.split(',')[1]);
-
-      const dataArray = [];
-      for (let i = 0; i < binary.length; i++) {
-        dataArray.push(binary.charCodeAt(i));
-      }
-
-      const data = new Blob([new Uint8Array(dataArray)], { type: file.type });
-
-      const options = {
-        onUploadProgress: (progressEvent: AxiosProgressEvent): void => {
-          const { loaded: uploadedSize, total: totalSize } = progressEvent;
-          dispatch(postProfilePictureProgress(username, totalSize, uploadedSize));
-        },
-        headers: {
-          'Content-Type': file.type,
-        },
-      };
-
-      const s3UploadUrl = uploadUrl.replace('https://s3.amazonaws.com/', '');
-      await s3.put(s3UploadUrl, data, options);
+      const pictureName = await uploadPicture('user', { username }, file, (totalSize, uploadedSize) =>
+        dispatch(postProfilePictureProgress(username, totalSize, uploadedSize)),
+      );
 
       dispatch(postProfilePictureSuccess(username, file.size));
-
-      const keyPath = key.split('/');
-      return keyPath[keyPath.length - 1];
+      return pictureName;
     } catch {
       const serverError = 'An unexpected error occurred.';
 

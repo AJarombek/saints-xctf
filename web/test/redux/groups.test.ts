@@ -129,6 +129,7 @@ describe('groups', () => {
 
     expect(requests[0].data).toEqual({ groupId: 1, contentType: 'image/png' });
     expect(requests[1]).toMatchObject({ method: 'put', url: 'bucket/2.png?signed' });
+    expect(requests[1].data).toBe(picture);
     expect(getState().groups.uploadingGroupPicture[1]).toMatchObject({ isFetching: false, uploaded: true });
   });
 

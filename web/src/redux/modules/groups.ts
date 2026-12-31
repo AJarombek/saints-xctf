@@ -17,13 +17,10 @@ import type {
   Team,
 } from '../types';
 import type { Dispatch } from 'redux';
-import { fn } from '../../datasources/fnRequest';
 import type { AppThunk } from '../store';
-import type { AxiosProgressEvent } from 'axios';
 import type { ApiError } from '../../datasources/apiRequest';
 import { replaceEntry } from '../../utils/replaceEntry';
-import { timeout } from '../../utils/timeout';
-import { s3 } from '../../datasources/s3Request';
+import { uploadPicture } from '../../datasources/s3Request';
 
 // Actions
 const GET_GROUP_REQUEST = 'saints-xctf-web/groups/GET_GROUP_REQUEST';
@@ -670,44 +667,12 @@ export function uploadGroupPicture(groupId: number, file: File): AppThunk<Promis
     dispatch(postGroupPictureRequest(groupId));
 
     try {
-      const signedUrlResponse = await fn.post('/uasset/signed-url/group', { groupId, contentType: file.type });
-
-      const { key, uploadUrl }: { key: string; uploadUrl: string } = signedUrlResponse.data;
-
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-
-      while (reader.readyState === reader.LOADING) {
-        await timeout(100);
-      }
-
-      const image: string = reader.result as string;
-      const binary = atob(image.split(',')[1]);
-
-      const dataArray = [];
-      for (let i = 0; i < binary.length; i++) {
-        dataArray.push(binary.charCodeAt(i));
-      }
-
-      const data = new Blob([new Uint8Array(dataArray)], { type: file.type });
-
-      const options = {
-        onUploadProgress: (progressEvent: AxiosProgressEvent): void => {
-          const { loaded: uploadedSize, total: totalSize } = progressEvent;
-          dispatch(postGroupPictureProgress(groupId, totalSize, uploadedSize));
-        },
-        headers: {
-          'Content-Type': file.type,
-        },
-      };
-
-      const s3UploadUrl = uploadUrl.replace('https://s3.amazonaws.com/', '');
-      await s3.put(s3UploadUrl, data, options);
+      const pictureName = await uploadPicture('group', { groupId }, file, (totalSize, uploadedSize) =>
+        dispatch(postGroupPictureProgress(groupId, totalSize, uploadedSize)),
+      );
 
       dispatch(postGroupPictureSuccess(groupId));
-
-      const keyPath = key.split('/');
-      return keyPath[keyPath.length - 1];
+      return pictureName;
     } catch {
       const serverError = 'An unexpected error occurred.';
 

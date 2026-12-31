@@ -79,6 +79,17 @@ class UserDao:
         )
 
     @staticmethod
+    def find_user(username: str) -> Optional[User]:
+        """
+        Find a user by their username, or by their email if no username matches.
+        :param username: Username or email which uniquely identifies the user.
+        :return: The user, or None if there's no such user.
+        """
+        return UserDao.get_user_by_username(username) or UserDao.get_user_by_email(
+            username
+        )
+
+    @staticmethod
     def update_user(username: str, user: User) -> bool:
         """
         Update a user in the database.  This function does NOT update passwords.

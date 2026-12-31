@@ -19,7 +19,7 @@ from flask import (
     redirect,
     url_for,
 )
-from sqlalchemy.engine import RowMapping
+from sqlalchemy.engine import Row, RowMapping
 from sqlalchemy.engine.cursor import CursorResult
 from sqlalchemy.exc import SQLAlchemyError
 from flasgger import swag_from
@@ -288,14 +288,8 @@ def users_get() -> Response:
     user_dicts = []
 
     for user_data in all_users:
-        user_dict = UserData(user_data).__dict__
+        user_dict = user_to_dict(user_data, is_own_account=False)
         user_dict["this_user"] = f'/v2/users/{user_dict["username"]}'
-
-        if user_dict.get("member_since") is not None:
-            user_dict["member_since"] = str(user_dict["member_since"])
-        if user_dict.get("last_signin") is not None:
-            user_dict["last_signin"] = str(user_dict["last_signin"])
-
         user_dicts.append(user_dict)
 
     response = jsonify({"self": "/v2/users", "users": user_dicts})
@@ -408,14 +402,8 @@ def user_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    user_data: User = UserDao.get_user_by_username(username=username)
+    user_data: Optional[User] = UserDao.find_user(username)
 
-    # If the user cant be found, try searching the email column in the database
-    if user_data is None:
-        email = username
-        user_data: User = UserDao.get_user_by_email(email=email)
-
-    # If the user still can't be found, return with an error code
     if user_data is None:
         response = jsonify(
             {
@@ -428,12 +416,7 @@ def user_by_username_get(username) -> Response:
         return response
 
     is_own_account = get_claims(request).get("sub") == user_data.username
-    user_dict: dict = UserData(user_data, include_private=is_own_account).__dict__
-
-    if user_dict.get("member_since") is not None:
-        user_dict["member_since"] = str(user_dict["member_since"])
-    if user_dict.get("last_signin") is not None:
-        user_dict["last_signin"] = str(user_dict["last_signin"])
+    user_dict = user_to_dict(user_data, is_own_account)
 
     response = jsonify({"self": f"/v2/users/{username}", "user": user_dict})
     response.status_code = 200
@@ -628,14 +611,8 @@ def user_snapshot_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    user_data: User = UserDao.get_user_by_username(username=username)
+    user_data: Optional[User] = UserDao.find_user(username)
 
-    # If the user cant be found, try searching the email column in the database
-    if user_data is None:
-        email = username
-        user_data: User = UserDao.get_user_by_email(email=email)
-
-    # If the user still can't be found, return with an error code
     if user_data is None:
         response = jsonify(
             {
@@ -648,25 +625,14 @@ def user_snapshot_by_username_get(username) -> Response:
         return response
 
     is_own_account = get_claims(request).get("sub") == user_data.username
-    user_dict: dict = UserData(user_data, include_private=is_own_account).__dict__
-
-    if user_dict.get("member_since") is not None:
-        user_dict["member_since"] = str(user_dict["member_since"])
-    if user_dict.get("last_signin") is not None:
-        user_dict["last_signin"] = str(user_dict["last_signin"])
+    user_dict = user_to_dict(user_data, is_own_account)
 
     username = user_dict["username"]
     groups: CursorResult = GroupMemberDao.get_user_groups(username=username)
     group_list = []
 
     for group in groups:
-        group_dict = {
-            "id": group.id,
-            "group_name": group.group_name,
-            "group_title": group.group_title,
-            "status": group.status,
-            "user": group.user,
-        }
+        group_dict = group_membership_dict(group)
         newest_log: Optional[RowMapping] = GroupDao.get_newest_log_date(
             group.group_name
         )
@@ -720,18 +686,7 @@ def user_groups_by_username_get(username) -> Response:
     :return: A response object for the GET API request.
     """
     groups: CursorResult = GroupMemberDao.get_user_groups(username=username)
-    group_list = []
-
-    for group in groups:
-        group_list.append(
-            {
-                "id": group.id,
-                "group_name": group.group_name,
-                "group_title": group.group_title,
-                "status": group.status,
-                "user": group.user,
-            }
-        )
+    group_list = [group_membership_dict(group) for group in groups]
 
     response = jsonify({"self": f"/v2/users/groups/{username}", "groups": group_list})
     response.status_code = 200
@@ -932,14 +887,8 @@ def user_statistics_by_username_get(username) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    user_data: User = UserDao.get_user_by_username(username=username)
+    user_data: Optional[User] = UserDao.find_user(username)
 
-    # If the user cant be found, try searching the email column in the database
-    if user_data is None:
-        email = username
-        user_data: User = UserDao.get_user_by_email(email=email)
-
-    # If the user still can't be found, return with an error code
     if user_data is None:
         response = jsonify(
             {
@@ -1080,14 +1029,8 @@ def user_lookup_by_username_get(username: str) -> Response:
     :param username: Username that uniquely identifies a user.
     :return: A response object for the GET API request.
     """
-    existing_user: User = UserDao.get_user_by_username(username=username)
+    existing_user: Optional[User] = UserDao.find_user(username)
 
-    # If the user cant be found, try searching the email column in the database
-    if existing_user is None:
-        email = username
-        existing_user: User = UserDao.get_user_by_email(email=email)
-
-    # If the user still can't be found, return with an error code
     if existing_user is None:
         response = jsonify(
             {
@@ -1208,6 +1151,36 @@ def user_links_get() -> Response:
 """
 Helper Methods
 """
+
+
+def user_to_dict(user_data: User, is_own_account: bool) -> dict:
+    """
+    A user as JSON, with its dates as text.
+    :param user_data: The user.
+    :param is_own_account: Whether the user is the one making the request, who also sees the private fields.
+    :return: The user's fields.
+    """
+    user_dict = UserData(user_data, include_private=is_own_account).__dict__
+    return user_dict | {
+        key: str(user_dict[key])
+        for key in ("member_since", "last_signin")
+        if user_dict.get(key) is not None
+    }
+
+
+def group_membership_dict(group: Row) -> dict:
+    """
+    A user's membership of a group as JSON.
+    :param group: A row from GroupMemberDao.get_user_groups().
+    :return: The group's name and the user's role in it.
+    """
+    return {
+        "id": group.id,
+        "group_name": group.group_name,
+        "group_title": group.group_title,
+        "status": group.status,
+        "user": group.user,
+    }
 
 
 def compile_user_statistics(user_data: UserData, username: str) -> dict:

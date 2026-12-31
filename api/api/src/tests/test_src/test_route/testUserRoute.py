@@ -538,6 +538,17 @@ class TestUserRoute(TestSuite):
             self.assertNotIn("email", user, msg=route)
             self.assertNotIn("notifications", user, msg=route)
 
+    def test_user_by_username_get_route_200_email(self) -> None:
+        """
+        Prove that a user is found by their email address when no username matches it.
+        """
+        response: Response = self.client.get(
+            "/v2/users/andy@example.com",
+            headers={"Authorization": f"Bearer {self.jwt}"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json().get("user").get("username"), "andy")
+
     def test_user_by_username_get_route_forbidden(self) -> None:
         """
         Test performing a forbidden HTTP GET request on the '/v2/users/<username>' route.

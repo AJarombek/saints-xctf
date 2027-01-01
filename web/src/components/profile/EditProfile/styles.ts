@@ -7,6 +7,18 @@
 import color from 'color';
 import Mixins from '../../../styles/mixins';
 
+const stackedInputs = {
+  twoInputs: {
+    flexDirection: 'column',
+  },
+  firstNameInput: Mixins.mobileInput(),
+  lastNameInput: Mixins.mobileInput(),
+  emailInput: Mixins.mobileInput(),
+  classYearInput: Mixins.mobileInput(),
+  locationInput: Mixins.mobileInput(),
+  favoriteEventInput: Mixins.mobileInput(),
+};
+
 export default {
   editProfile: {},
   title: {
@@ -85,29 +97,7 @@ export default {
       width: 'auto',
     },
   },
-  '@media screen and (max-width: 840px)': {
-    twoInputs: {
-      flexDirection: 'column',
-    },
-    firstNameInput: {
-      ...Mixins.mobileInput(),
-    },
-    lastNameInput: {
-      ...Mixins.mobileInput(),
-    },
-    emailInput: {
-      ...Mixins.mobileInput(),
-    },
-    classYearInput: {
-      ...Mixins.mobileInput(),
-    },
-    locationInput: {
-      ...Mixins.mobileInput(),
-    },
-    favoriteEventInput: {
-      ...Mixins.mobileInput(),
-    },
-  },
+  '@media screen and (max-width: 840px)': stackedInputs,
   '@media screen and (max-width: 750px)': {
     twoInputs: {
       flexDirection: 'row',
@@ -143,27 +133,7 @@ export default {
         fontSize: 14,
       },
     },
-    twoInputs: {
-      flexDirection: 'column',
-    },
-    firstNameInput: {
-      ...Mixins.mobileInput(),
-    },
-    lastNameInput: {
-      ...Mixins.mobileInput(),
-    },
-    emailInput: {
-      ...Mixins.mobileInput(),
-    },
-    classYearInput: {
-      ...Mixins.mobileInput(),
-    },
-    locationInput: {
-      ...Mixins.mobileInput(),
-    },
-    favoriteEventInput: {
-      ...Mixins.mobileInput(),
-    },
+    ...stackedInputs,
   },
   '@media screen and (max-width: 390px)': {
     title: {

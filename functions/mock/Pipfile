@@ -12,7 +12,7 @@ verify_ssl = true
 
 [packages]
 flask = "~=3.1"
-flask-cors = "~=6.0"
+flask-cors = "~=6.1"
 uwsgi = "~=2.0.31"
 
 [requires]

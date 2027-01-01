@@ -14,7 +14,7 @@ verify_ssl = true
 bcrypt = "~=5.1"
 cryptography = "~=51.0"
 flask = "~=3.1"
-flask-cors = "~=6.0"
+flask-cors = "~=6.1"
 pyjwt = "~=2.15"
 pymysql = {extras = ["rsa"], version = "~=1.2"}
 sqlalchemy = "~=2.1"

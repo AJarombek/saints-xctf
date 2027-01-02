@@ -143,6 +143,7 @@ describe('profile', () => {
 
     expect(requests[0].data).toEqual({ username: 'andy', contentType: 'image/png' });
     expect(requests[1]).toMatchObject({ method: 'put', url: 'bucket/1.png?signed' });
+    expect(requests[1].data).toBe(picture);
     expect(sizes).toEqual([0, 1, picture.size]);
     expect(getState().profile.users.andy.uploadingProfilePicture).toMatchObject({ isFetching: false, uploaded: true });
   });

@@ -19,7 +19,7 @@ from flask import (
 )
 from flasgger import swag_from
 from sqlalchemy.engine.cursor import CursorResult
-from sqlalchemy.engine import RowMapping
+from sqlalchemy.engine import Row, RowMapping
 
 from decorators import auth_required
 from utils.jwt import get_claims
@@ -562,17 +562,7 @@ def group_members_by_group_name_get(team_name: str, group_name: str) -> Response
         response.status_code = 400
         return response
 
-    group_members_list = [
-        {
-            "username": member.username,
-            "first": member.first,
-            "last": member.last,
-            "member_since": member.member_since,
-            "user": member.user,
-            "status": member.status,
-        }
-        for member in group_members_data
-    ]
+    group_members_list = [group_member_dict(member) for member in group_members_data]
 
     response = jsonify(
         {
@@ -607,17 +597,7 @@ def group_members_by_id_get(group_id: str) -> Response:
         response.status_code = 400
         return response
 
-    group_members_list = [
-        {
-            "username": member.username,
-            "first": member.first,
-            "last": member.last,
-            "member_since": member.member_since,
-            "user": member.user,
-            "status": member.status,
-        }
-        for member in group_members_data
-    ]
+    group_members_list = [group_member_dict(member) for member in group_members_data]
 
     response = jsonify(
         {
@@ -948,17 +928,7 @@ def group_snapshot_by_group_name_get(team_name: str, group_name: str) -> Respons
     group_members_data: CursorResult = GroupMemberDao.get_group_members(
         group_name=group_name, team_name=team_name
     )
-    group_members_list = [
-        {
-            "username": member.username,
-            "first": member.first,
-            "last": member.last,
-            "member_since": member.member_since,
-            "user": member.user,
-            "status": member.status,
-        }
-        for member in group_members_data
-    ]
+    group_members_list = [group_member_dict(member) for member in group_members_data]
 
     # All group statistics are queried separately but combined into a single map
     statistics = compile_group_statistics(group_object=group_data)
@@ -1073,6 +1043,22 @@ def group_links_get() -> Response:
 """
 Helper Methods
 """
+
+
+def group_member_dict(member: Row) -> dict:
+    """
+    A member of a group as JSON.
+    :param member: A row from GroupMemberDao.get_group_members() or get_group_members_by_id().
+    :return: The member's name and their role in the group.
+    """
+    return {
+        "username": member.username,
+        "first": member.first,
+        "last": member.last,
+        "member_since": member.member_since,
+        "user": member.user,
+        "status": member.status,
+    }
 
 
 def compile_group_statistics(group_object: Group):

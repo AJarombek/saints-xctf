@@ -6,6 +6,7 @@ Date: 7/4/2019
 """
 
 from datetime import datetime, timedelta
+from typing import Optional
 
 from flask import Blueprint, jsonify, Response, current_app, abort
 from flasgger import swag_from
@@ -63,12 +64,7 @@ def forgot_password_post(username) -> Response:
     :param username: Uniquely identifies a user.
     :return: JSON with the resulting Forgot Password object and relevant metadata.
     """
-    user: User = UserDao.get_user_by_username(username=username)
-
-    # If the user cant be found, try searching the email column in the database
-    if user is None:
-        email = username
-        user: User = UserDao.get_user_by_email(email=email)
+    user: Optional[User] = UserDao.find_user(username)
 
     # The answer doesn't depend on whether the account exists.
     response = jsonify({"self": f"/v2/forgot_password/{username}", "created": True})

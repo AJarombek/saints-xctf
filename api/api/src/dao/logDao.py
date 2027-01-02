@@ -37,6 +37,35 @@ class LogDao:
         return Log.query.filter_by(log_id=log_id).filter(Log.deleted.is_(False)).first()
 
     @staticmethod
+    def _statistic(
+        query: str,
+        params: dict,
+        interval: Optional[str],
+        week_start: WeekStart,
+        exercise_type: Optional[str],
+    ) -> Optional[RowMapping]:
+        """
+        Filter a statistics query by exercise type and time interval, and run it.
+        :param query: SQL that aggregates exercise logs, ending in a WHERE clause that says whose logs to read.
+        :param params: Parameters of the query
+        :param interval: Time interval of the logs to count, or None for all time
+        :param week_start: An option for which day is used as the start of the week.
+        :param exercise_type: Type of exercise to filter the logs by, or None for all types
+        :return: The aggregate of the logs
+        """
+        if exercise_type is not None:
+            query += " AND type=:exercise_type"
+            params["exercise_type"] = exercise_type
+
+        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
+        if date is not None:
+            query += " AND date >= :date"
+            params["date"] = date
+
+        # pylint: disable=no-member
+        return db.session.execute(text(query), params).mappings().first()
+
+    @staticmethod
     def _user_statistic(
         aggregate: str,
         username: str,
@@ -59,19 +88,9 @@ class LogDao:
             WHERE username=:username
             AND deleted IS FALSE
         """
-        params = {"username": username}
-
-        if exercise_type is not None:
-            query += " AND type=:exercise_type"
-            params["exercise_type"] = exercise_type
-
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-        if date is not None:
-            query += " AND date >= :date"
-            params["date"] = date
-
-        # pylint: disable=no-member
-        return db.session.execute(text(query), params).mappings().first()
+        return LogDao._statistic(
+            query, {"username": username}, interval, week_start, exercise_type
+        )
 
     @staticmethod
     def get_user_miles_interval(
@@ -154,19 +173,9 @@ class LogDao:
             AND logs.deleted IS FALSE
             AND groupmembers.deleted IS FALSE
         """
-        params = {"group_name": group_name}
-
-        if exercise_type is not None:
-            query += " AND type=:exercise_type"
-            params["exercise_type"] = exercise_type
-
-        date = dates.get_start_date_interval(interval=interval, week_start=week_start)
-        if date is not None:
-            query += " AND date >= :date"
-            params["date"] = date
-
-        # pylint: disable=no-member
-        return db.session.execute(text(query), params).mappings().first()
+        return LogDao._statistic(
+            query, {"group_name": group_name}, interval, week_start, exercise_type
+        )
 
     @staticmethod
     def get_group_miles_interval(
